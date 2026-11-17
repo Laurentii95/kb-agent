@@ -1,0 +1,3 @@
+[submodule ".claude/project-rules"]
+	path = .claude/project-rules
+	url = https://github.com/Laurentii95/project-rules.git
