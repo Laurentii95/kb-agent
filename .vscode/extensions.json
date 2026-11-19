@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "esbenp.prettier-vscode",
+    "pflannery.vscode-versionlens",
+    "dbaeumer.vscode-eslint",
+    "angular.ng-template",
+    "ms-vscode-remote.remote-wsl",
+    "ms-vscode-remote.remote-containers",
+    "ms-azuretools.vscode-containers",
+    "eamodio.gitlens",
+    "github.vscode-pull-request-github"
+  ]
+}
