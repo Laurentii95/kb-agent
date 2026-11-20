@@ -34,6 +34,7 @@ class ReportingMissingTranslationHandler implements MissingTranslationHandler {
 /**
  * Provides runtime translations: loads the JSON translation files, starts in the browser language when supported,
  * keeps `<html lang>` in sync with the current language and registers the locale data used by the pipes.
+ *
  * @returns The providers to add to the application configuration; they need `provideHttpClient()`.
  */
 export function provideI18n(): EnvironmentProviders {

@@ -67,6 +67,8 @@ module.exports = defineConfig([
       '@angular-eslint/prefer-host-metadata-property': 'error',
       // Dependencies are injected through the constructor; inject() only where there is none.
       '@angular-eslint/prefer-inject': 'off',
+      // OnPush is Angular's default since v22, so components never set `changeDetection`.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/no-unused-vars': 'error',

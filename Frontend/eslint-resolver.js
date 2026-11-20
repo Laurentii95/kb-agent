@@ -15,6 +15,7 @@ module.exports = {
   interfaceVersion: 2,
   /**
    * Resolves an import to a file.
+   *
    * @param {string} source The imported module, as written in the import.
    * @param {string} file The importing file.
    * @returns {{ found: boolean, path?: string | null }} The resolved file, if found.

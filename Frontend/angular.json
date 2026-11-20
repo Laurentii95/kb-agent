@@ -16,8 +16,7 @@
     },
     "@schematics/angular:component": {
       "style": "scss",
-      "type": "component",
-      "changeDetection": "OnPush"
+      "type": "component"
     },
     "@schematics/angular:directive": {
       "type": "directive"

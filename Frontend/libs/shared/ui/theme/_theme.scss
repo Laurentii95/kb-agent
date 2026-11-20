@@ -19,6 +19,7 @@ $_font-family: (
 );
 
 /// Applies the Material 3 theme of an app, in light and dark, to the whole document.
+///
 /// @param $primary-palette The app's primary palette (`_{app}-colors.scss`).
 /// @param $tertiary-palette The app's tertiary palette (`_{app}-colors.scss`).
 @mixin theme($primary-palette, $tertiary-palette) {

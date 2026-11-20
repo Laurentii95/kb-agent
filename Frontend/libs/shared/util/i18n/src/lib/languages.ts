@@ -9,8 +9,9 @@ function isSupportedLanguage(language: string): language is SupportedLanguage {
 
 /**
  * Chooses the language to start with from the browser preferences.
- * @param browserLanguages The browser languages in order of preference (e.g. `navigator.languages`).
- * @returns The first supported language, ignoring regional variants (`de-CH` → `de`), or the fallback language.
+ *
+ * @param browserLanguages The browser languages, in order of preference.
+ * @returns The first supported language, ignoring regional variants, or the fallback language.
  */
 export function initialLanguage(
   browserLanguages: readonly string[],
