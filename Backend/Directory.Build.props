@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Nullable warnings and high or critical vulnerable packages fail the build (coding.md, cyber-security.md). -->
+    <WarningsAsErrors>$(WarningsAsErrors);nullable;NU1903;NU1904</WarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Updated only by the release commit (git-workflow.md, Images and releases). -->
+    <Version>0.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    <!-- Infrastructure is the only project allowed to disable query filters (backend.md, Data access). -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.QueryFilters.txt"
+                     Condition="'$(MSBuildProjectName)' != 'Backend.Infrastructure'" />
+  </ItemGroup>
+</Project>

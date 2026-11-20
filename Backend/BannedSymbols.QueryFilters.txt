@@ -1,0 +1,2 @@
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters``1(System.Linq.IQueryable{``0});Query filters may be disabled only in Infrastructure, with a justification (backend.md, Data access)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters``1(System.Linq.IQueryable{``0},System.Collections.Generic.IReadOnlyCollection{System.String});Query filters may be disabled only in Infrastructure, with a justification (backend.md, Data access)
