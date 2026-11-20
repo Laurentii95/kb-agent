@@ -37,6 +37,12 @@
     },
     {
       "path": "./apps/admin/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/util/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/util/i18n/tsconfig.spec.json"
     }
   ]
 }

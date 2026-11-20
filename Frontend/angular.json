@@ -58,6 +58,11 @@
               {
                 "glob": "**/*",
                 "input": "apps/web/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "libs/shared/util/i18n/i18n",
+                "output": "i18n"
               }
             ],
             "styles": [
@@ -121,6 +126,11 @@
               {
                 "glob": "**/*",
                 "input": "apps/admin/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "libs/shared/util/i18n/i18n",
+                "output": "i18n"
               }
             ],
             "styles": [
@@ -166,6 +176,32 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "shared-util-i18n": {
+      "projectType": "library",
+      "root": "libs/shared/util/i18n",
+      "sourceRoot": "libs/shared/util/i18n/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/shared/util/i18n/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/shared/util/i18n/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/shared/util/i18n/tsconfig.spec.json"
+          }
         }
       }
     }
