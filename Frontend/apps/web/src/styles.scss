@@ -1,0 +1,4 @@
+@use 'shared/ui/theme' as theme;
+@use 'shared/ui/theme/web-colors' as colors;
+
+@include theme.theme(colors.$primary-palette, colors.$tertiary-palette);

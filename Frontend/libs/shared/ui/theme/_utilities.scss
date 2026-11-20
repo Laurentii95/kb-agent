@@ -1,0 +1,125 @@
+// Fixed set of global utility classes. Values are Material system variables,
+// resolved by the browser at runtime, so light and dark themes need no recompilation.
+
+$_spacing: (
+  0: 0,
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  6: 24px,
+  8: 32px,
+);
+
+$_type-roles: (display, headline, title, body, label);
+$_type-sizes: (large, medium, small);
+
+$_text-colors: (primary, on-surface, on-surface-variant, error);
+
+$_surfaces: (
+  surface: (
+    surface,
+    on-surface,
+  ),
+  surface-container: (
+    surface-container,
+    on-surface,
+  ),
+  primary-container: (
+    primary-container,
+    on-primary-container,
+  ),
+);
+
+// Layout
+.flex {
+  display: flex;
+}
+.inline-flex {
+  display: inline-flex;
+}
+.grid {
+  display: grid;
+}
+.flex-col {
+  flex-direction: column;
+}
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex-grow: 1;
+}
+.items-start {
+  align-items: flex-start;
+}
+.items-center {
+  align-items: center;
+}
+.items-end {
+  align-items: flex-end;
+}
+.justify-start {
+  justify-content: flex-start;
+}
+.justify-center {
+  justify-content: center;
+}
+.justify-end {
+  justify-content: flex-end;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.mx-auto {
+  margin-inline: auto;
+}
+
+// Spacing
+@each $step, $size in $_spacing {
+  .gap-#{$step} {
+    gap: $size;
+  }
+  .p-#{$step} {
+    padding: $size;
+  }
+  .px-#{$step} {
+    padding-inline: $size;
+  }
+  .py-#{$step} {
+    padding-block: $size;
+  }
+  .m-#{$step} {
+    margin: $size;
+  }
+  .mt-#{$step} {
+    margin-top: $size;
+  }
+  .mb-#{$step} {
+    margin-bottom: $size;
+  }
+}
+
+// Typography
+@each $role in $_type-roles {
+  @each $size in $_type-sizes {
+    .text-#{$role}-#{$size} {
+      font: var(--mat-sys-#{$role}-#{$size});
+      letter-spacing: var(--mat-sys-#{$role}-#{$size}-tracking);
+    }
+  }
+}
+
+// Colors
+@each $color in $_text-colors {
+  .text-#{$color} {
+    color: var(--mat-sys-#{$color});
+  }
+}
+
+@each $name, $pair in $_surfaces {
+  .#{$name} {
+    background: var(--mat-sys-#{nth($pair, 1)});
+    color: var(--mat-sys-#{nth($pair, 2)});
+  }
+}
