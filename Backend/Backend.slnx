@@ -3,5 +3,6 @@
     <Project Path="src/Backend.Domain/Backend.Domain.csproj" />
     <Project Path="src/Backend.Application/Backend.Application.csproj" />
     <Project Path="src/Backend.Infrastructure/Backend.Infrastructure.csproj" />
+    <Project Path="src/Backend.Api/Backend.Api.csproj" />
   </Folder>
 </Solution>

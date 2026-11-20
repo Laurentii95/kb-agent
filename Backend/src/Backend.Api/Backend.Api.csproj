@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- The internal OpenAPI document is written here at build time and committed (frontend.md, API access). -->
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Backend.Application\Backend.Application.csproj" />
+    <ProjectReference Include="..\Backend.Infrastructure\Backend.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- The generator names every document but v1 {project}_{document}.json, and skips generation on incremental
+       builds; the frontend client is generated from openapi/internal.json. "internal" is InternalApi.DocumentName. -->
+  <Target Name="RenameInternalOpenApiDocument" AfterTargets="GenerateOpenApiDocuments">
+    <Move SourceFiles="$(OpenApiDocumentsDirectory)/$(MSBuildProjectName)_internal.json"
+          DestinationFiles="$(OpenApiDocumentsDirectory)/internal.json"
+          Condition="Exists('$(OpenApiDocumentsDirectory)/$(MSBuildProjectName)_internal.json')" />
+  </Target>
+
+</Project>
