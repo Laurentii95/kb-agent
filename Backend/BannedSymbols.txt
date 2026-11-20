@@ -1,0 +1,4 @@
+P:System.DateTime.Now;Read the current time from the injected TimeProvider (coding.md, Dates and times)
+P:System.DateTime.UtcNow;Read the current time from the injected TimeProvider (coding.md, Dates and times)
+P:System.DateTimeOffset.Now;Read the current time from the injected TimeProvider (coding.md, Dates and times)
+P:System.DateTimeOffset.UtcNow;Read the current time from the injected TimeProvider (coding.md, Dates and times)
