@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import internalApiDocument from '../../../../../../../Backend/src/Backend.Api/openapi/internal.json';
 
 /**
