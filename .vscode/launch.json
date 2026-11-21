@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Attaches to the API started by Infra/.docker/compose.yml, through the debugger of the development image.
+      "name": "Attach to api (Compose)",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "Backend.Api",
+      "pipeTransport": {
+        "pipeProgram": "docker",
+        "pipeArgs": ["exec", "-i", "api"],
+        "debuggerPath": "/vsdbg/vsdbg",
+        "pipeCwd": "${workspaceFolder}",
+        "quoteArgs": false
+      },
+      "sourceFileMap": { "/src": "${workspaceFolder}" }
+    },
+    {
+      // Starts the dev server if needed, then opens the app in a debuggable browser.
+      "name": "Open web (localhost:4200)",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "start web",
+      "url": "http://localhost:4200/",
+      "webRoot": "${workspaceFolder}/Frontend"
+    },
+    {
+      "name": "Open admin (localhost:4201)",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "start admin",
+      "url": "http://localhost:4201/admin/",
+      "webRoot": "${workspaceFolder}/Frontend"
+    }
+  ]
+}
