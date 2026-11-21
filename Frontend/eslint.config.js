@@ -7,10 +7,8 @@ const angular = require('angular-eslint');
 const boundaries = require('eslint-plugin-boundaries');
 const { importX } = require('eslint-plugin-import-x');
 
-// Resolves the `#kb-agent/*` aliases from tsconfig.json, for the cycle and boundary rules.
 const RESOLVER = { [path.join(__dirname, 'eslint-resolver.js')]: {} };
 
-// Library types each library type may depend on.
 const ALLOWED_LIBRARY_TYPES = {
   feature: ['feature', 'ui', 'data-access', 'util'],
   ui: ['ui', 'util'],
@@ -34,7 +32,6 @@ module.exports = defineConfig([
     plugins: { boundaries, 'import-x': importX },
     settings: {
       'import-x/resolver': RESOLVER,
-      // import-x parses the imported TypeScript files to follow the import graph (no-cycle).
       'import-x/extensions': ['.ts', '.js'],
       'import-x/parsers': { '@typescript-eslint/parser': ['.ts'] },
       'import/resolver': RESOLVER,
@@ -65,9 +62,7 @@ module.exports = defineConfig([
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/prefer-output-emitter-ref': 'error',
       '@angular-eslint/prefer-host-metadata-property': 'error',
-      // Dependencies are injected through the constructor; inject() only where there is none.
       '@angular-eslint/prefer-inject': 'off',
-      // OnPush is Angular's default since v22, so components never set `changeDetection`.
       '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
@@ -125,7 +120,6 @@ module.exports = defineConfig([
   },
   {
     files: ['**/*.html'],
-    // The apps' index.html files are host pages, not Angular templates.
     ignores: ['apps/*/src/index.html'],
     extends: [
       angular.configs.templateRecommended,

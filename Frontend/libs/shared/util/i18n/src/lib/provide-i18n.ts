@@ -19,11 +19,9 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { firstValueFrom } from 'rxjs';
 import { FALLBACK_LANGUAGE, initialLanguage } from './languages';
 
-// Path where each app serves the translation files (see the `assets` of its build in angular.json).
 const TRANSLATIONS_PATH = 'i18n/';
 const TRANSLATIONS_EXTENSION = '.json';
 
-// Reached only when a key is missing in the fallback language too: it is a bug, not a missing translation.
 class ReportingMissingTranslationHandler implements MissingTranslationHandler {
   handle(params: MissingTranslationHandlerParams): string {
     console.error(`Missing translation key: ${params.key}`);

@@ -1,6 +1,3 @@
-// Fixed set of global utility classes. Values are Material system variables,
-// resolved by the browser at runtime, so light and dark themes need no recompilation.
-
 $_spacing: (
   0: 0,
   1: 4px,
@@ -31,7 +28,6 @@ $_surfaces: (
   ),
 );
 
-// Layout
 .flex {
   display: flex;
 }
@@ -75,7 +71,6 @@ $_surfaces: (
   margin-inline: auto;
 }
 
-// Spacing
 @each $step, $size in $_spacing {
   .gap-#{$step} {
     gap: $size;
@@ -100,7 +95,6 @@ $_surfaces: (
   }
 }
 
-// Typography
 @each $role in $_type-roles {
   @each $size in $_type-sizes {
     .text-#{$role}-#{$size} {
@@ -110,7 +104,6 @@ $_surfaces: (
   }
 }
 
-// Colors
 @each $color in $_text-colors {
   .text-#{$color} {
     color: var(--mat-sys-#{$color});

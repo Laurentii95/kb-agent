@@ -1,8 +1,4 @@
 // @ts-check
-// Import resolver shared by eslint-plugin-boundaries and eslint-plugin-import-x: the import-x
-// node resolver, reading the `#kb-agent/*` aliases from tsconfig.json. It is a file loaded by path,
-// exposed with the legacy resolver interface (version 2), because eslint-plugin-boundaries reads only
-// the legacy `import/resolver` setting, which takes names and paths, not resolver objects.
 const path = require('node:path');
 const { createNodeResolver } = require('eslint-plugin-import-x');
 

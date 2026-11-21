@@ -1,6 +1,5 @@
 @use '@angular/material' as mat;
 
-// System fonts: no web font is downloaded from a third party.
 $_font-family: (
   plain-family: (
     system-ui,
@@ -24,7 +23,6 @@ $_font-family: (
 /// @param $tertiary-palette The app's tertiary palette (`_{app}-colors.scss`).
 @mixin theme($primary-palette, $tertiary-palette) {
   html {
-    // The browser picks light or dark from `prefers-color-scheme`.
     color-scheme: light dark;
 
     @include mat.theme(

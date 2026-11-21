@@ -1,12 +1,9 @@
-# Compiled output
 /dist
 /out-tsc
 
-# Node
 /node_modules
 npm-debug.log
 
-# Angular
 /.angular/cache
 /coverage
 __screenshots__/
