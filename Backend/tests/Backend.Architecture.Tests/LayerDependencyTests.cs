@@ -7,8 +7,6 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace Backend.Architecture.Tests;
 
-// The layers have no types until their first features: the rules must hold on empty layers too, so they do not
-// require positive results. The layers are selected by loaded assembly, so an empty match cannot hide a typo.
 public sealed partial class LayerDependencyTests
 {
     private static readonly IObjectProvider<IType> Domain =
@@ -43,7 +41,6 @@ public sealed partial class LayerDependencyTests
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 
-    // External types are not part of the loaded architecture, so they are matched on the dependency targets.
     [Fact]
     public void Application_does_not_use_aspnetcore_or_npgsql() =>
         Types().That().Are(Application).Should()

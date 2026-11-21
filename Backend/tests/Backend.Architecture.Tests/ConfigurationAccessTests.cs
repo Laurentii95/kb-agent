@@ -5,7 +5,6 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace Backend.Architecture.Tests;
 
-// BannedApiAnalyzers 4.14.0 and later do not report indexer access, so IConfiguration["..."] is checked here.
 public sealed class ConfigurationAccessTests
 {
     private const string ConfigurationNamespace = "Microsoft.Extensions.Configuration.";

@@ -14,7 +14,6 @@ var app = builder.Build();
 
 app.UseRequestLogging();
 
-// The internal API is not documented publicly: its document and Swagger UI exist only for local development.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

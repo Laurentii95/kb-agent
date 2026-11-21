@@ -22,8 +22,6 @@ public static class InternalApi
     public static RouteGroupBuilder MapInternalApi(this IEndpointRouteBuilder app)
         => app.MapGroup(RoutePrefix).WithGroupName(DocumentName);
 
-    // Endpoint contracts are nested records named Request and Response: prefixing the endpoint class
-    // gives unique schema names (CreateCollectionResponse) for the generated frontend client.
     private static string? CreateSchemaReferenceId(System.Text.Json.Serialization.Metadata.JsonTypeInfo typeInfo)
         => typeInfo.Type.DeclaringType is { } endpoint
             ? endpoint.Name + typeInfo.Type.Name

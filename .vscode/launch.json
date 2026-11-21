@@ -2,7 +2,6 @@
   "version": "0.2.0",
   "configurations": [
     {
-      // Attaches to the API started by Infra/.docker/compose.yml, through the debugger of the development image.
       "name": "Attach to api (Compose)",
       "type": "coreclr",
       "request": "attach",
@@ -17,7 +16,6 @@
       "sourceFileMap": { "/src": "${workspaceFolder}" }
     },
     {
-      // Starts the dev server if needed, then opens the app in a debuggable browser.
       "name": "Open web (localhost:4200)",
       "type": "chrome",
       "request": "launch",
