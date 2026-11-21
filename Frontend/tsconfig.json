@@ -43,6 +43,12 @@
     },
     {
       "path": "./libs/shared/util/i18n/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/util/api-contract/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/util/api-contract/tsconfig.spec.json"
     }
   ]
 }
