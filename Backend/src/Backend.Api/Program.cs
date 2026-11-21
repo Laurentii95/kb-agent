@@ -1,4 +1,5 @@
 using Backend.Api.Endpoints.Internal;
+using Backend.Application;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Observability;
 
@@ -7,6 +8,7 @@ const string ServiceName = "api";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddObservability(ServiceName);
+builder.Services.AddApplication();
 builder.Services.AddProbes();
 builder.Services.AddInternalApiOpenApi();
 

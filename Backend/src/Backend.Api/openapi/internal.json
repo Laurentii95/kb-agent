@@ -4,5 +4,46 @@
     "title": "Backend.Api | internal",
     "version": "1.0.0"
   },
-  "paths": { }
+  "paths": {
+    "/api/internal/info": {
+      "get": {
+        "tags": [
+          "Info"
+        ],
+        "operationId": "GetInfo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetInfoResponse": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Info"
+    }
+  ]
 }

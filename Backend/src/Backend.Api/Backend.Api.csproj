@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
+    <OpenApiGenerationEnvironment>Development</OpenApiGenerationEnvironment>
     <UserSecretsId>kb-agent</UserSecretsId>
   </PropertyGroup>
 

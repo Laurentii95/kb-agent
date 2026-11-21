@@ -1,3 +1,4 @@
+using Backend.Api.Endpoints.Internal.Info;
 using Microsoft.AspNetCore.OpenApi;
 
 namespace Backend.Api.Endpoints.Internal;
@@ -20,7 +21,13 @@ public static class InternalApi
     /// <param name="app">The application route builder.</param>
     /// <returns>The internal API route group.</returns>
     public static RouteGroupBuilder MapInternalApi(this IEndpointRouteBuilder app)
-        => app.MapGroup(RoutePrefix).WithGroupName(DocumentName);
+    {
+        var api = app.MapGroup(RoutePrefix).WithGroupName(DocumentName);
+
+        api.MapInfo();
+
+        return api;
+    }
 
     private static string? CreateSchemaReferenceId(System.Text.Json.Serialization.Metadata.JsonTypeInfo typeInfo)
         => typeInfo.Type.DeclaringType is { } endpoint
