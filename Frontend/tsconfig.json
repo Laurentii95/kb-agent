@@ -49,6 +49,12 @@
     },
     {
       "path": "./libs/shared/util/api-contract/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/data-access/http/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/data-access/http/tsconfig.spec.json"
     }
   ]
 }
