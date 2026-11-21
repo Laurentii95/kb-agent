@@ -1,3 +1,4 @@
+using Backend.Infrastructure.HealthChecks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,7 +59,8 @@ public static class ObservabilityExtensions
                 .AddAttributes([new(EnvironmentAttribute, environmentName)]))
             .WithTracing(tracing => tracing
                 .AddSource(OwnInstrumentation)
-                .AddAspNetCoreInstrumentation()
+                .AddAspNetCoreInstrumentation(aspNetCore => aspNetCore.Filter =
+                    context => !context.Request.Path.StartsWithSegments(HealthCheckExtensions.PathPrefix))
                 .AddHttpClientInstrumentation())
             .WithMetrics(metrics => metrics
                 .AddMeter(OwnInstrumentation)
