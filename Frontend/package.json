@@ -5,6 +5,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:web": "ng serve web",
+    "start:admin": "ng serve admin",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
