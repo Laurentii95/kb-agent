@@ -6,6 +6,7 @@
     <Project Path="src/Backend.Api/Backend.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Backend.Api.Tests/Backend.Api.Tests.csproj" />
     <Project Path="tests/Backend.Architecture.Tests/Backend.Architecture.Tests.csproj" />
   </Folder>
 </Solution>
