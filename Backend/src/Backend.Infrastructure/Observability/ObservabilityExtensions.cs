@@ -1,6 +1,12 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OpenTelemetry;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Serilog;
 using Serilog.Templates;
 
@@ -12,21 +18,59 @@ public static class ObservabilityExtensions
     private const string JsonLogTemplate =
         "{ {timestamp: @t, level: @l, message: @m, exception: @x, trace_id: @tr, span_id: @sp, ..@p} }\n";
 
-    /// <summary>Writes structured JSON logs to stdout, enriched with the service, its version and the environment.</summary>
+    private const string OwnInstrumentation = "Backend.*";
+
+    private const string EnvironmentAttribute = "deployment.environment.name";
+
+    /// <summary>
+    /// Writes structured JSON logs to stdout and exports traces and metrics over OTLP, all identified by the service,
+    /// its version and the environment.
+    /// </summary>
     /// <param name="builder">The host builder of the process.</param>
     /// <param name="serviceName">The name of the process, the same as its container image.</param>
     /// <returns>The same builder, for chaining.</returns>
     public static IHostApplicationBuilder AddObservability(this IHostApplicationBuilder builder, string serviceName)
     {
         var appVersion = new AppVersion();
+        var environmentName = builder.Environment.EnvironmentName;
 
-        builder.Services.AddSerilog(logger => logger
-            .ReadFrom.Configuration(builder.Configuration)
-            .Enrich.FromLogContext()
-            .Enrich.WithProperty("service", serviceName)
-            .Enrich.WithProperty("service.version", appVersion.Version)
-            .Enrich.WithProperty("environment", builder.Environment.EnvironmentName)
-            .WriteTo.Console(new ExpressionTemplate(JsonLogTemplate)));
+        builder.Services.AddOptions<ObservabilityOptions>()
+            .BindConfiguration(ObservabilityOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        var options = builder.Configuration.GetSection(ObservabilityOptions.SectionName).Get<ObservabilityOptions>()
+            ?? new ObservabilityOptions();
+
+        builder.Services.AddSerilog(
+            logger => logger
+                .ReadFrom.Configuration(builder.Configuration)
+                .Enrich.FromLogContext()
+                .Enrich.WithProperty("service", serviceName)
+                .Enrich.WithProperty("service.version", appVersion.Version)
+                .Enrich.WithProperty("environment", environmentName)
+                .WriteTo.Console(new ExpressionTemplate(JsonLogTemplate)),
+            writeToProviders: options.ExportLogsOverOtlp);
+
+        var openTelemetry = builder.Services.AddOpenTelemetry()
+            .ConfigureResource(resource => resource
+                .AddService(serviceName, serviceVersion: appVersion.Version)
+                .AddAttributes([new(EnvironmentAttribute, environmentName)]))
+            .WithTracing(tracing => tracing
+                .AddSource(OwnInstrumentation)
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation())
+            .WithMetrics(metrics => metrics
+                .AddMeter(OwnInstrumentation)
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation());
+
+        if (options.ExportLogsOverOtlp)
+        {
+            openTelemetry.WithLogging();
+        }
+
+        openTelemetry.UseOtlpExporter();
 
         return builder;
     }
