@@ -3,6 +3,8 @@
   <PropertyGroup>
     <!-- The internal OpenAPI document is written here at build time and committed (frontend.md, API access). -->
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
+    <!-- Shared by every backend host, so one set of local secrets serves them all. -->
+    <UserSecretsId>kb-agent</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
