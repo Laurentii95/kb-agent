@@ -5,7 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { z, ZodError } from 'zod';
+import * as z from 'zod';
 import { BackendHttpService } from './backend-http.service';
 
 const PROBE_RESPONSE = z.object({ id: z.number() });
@@ -48,6 +48,6 @@ describe('BackendHttpService', () => {
     const probe = probesApiService.getProbe();
     http.expectOne('/api/internal/probes/42').flush({ id: 'forty-two' });
 
-    await expect(probe).rejects.toBeInstanceOf(ZodError);
+    await expect(probe).rejects.toBeInstanceOf(z.ZodError);
   });
 });

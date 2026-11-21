@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ZodError } from 'zod';
+import * as z from 'zod';
 import { InfoApiService } from './info-api.service';
 
 describe('InfoApiService', () => {
@@ -34,6 +34,6 @@ describe('InfoApiService', () => {
     const info = infoApiService.getInfo();
     http.expectOne('/api/internal/info').flush({ release: '1.4.0' });
 
-    await expect(info).rejects.toBeInstanceOf(ZodError);
+    await expect(info).rejects.toBeInstanceOf(z.ZodError);
   });
 });

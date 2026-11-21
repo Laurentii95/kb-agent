@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { contractMismatches } from './contract-mismatches';
 import { JsonSchemaNode, OpenApiDocument } from './openapi-document';
 
