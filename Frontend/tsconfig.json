@@ -61,6 +61,12 @@
     },
     {
       "path": "./libs/shared/data-access/http/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/feature/version/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/feature/version/tsconfig.spec.json"
     }
   ]
 }

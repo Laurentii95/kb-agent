@@ -1,1 +1,7 @@
-{}
+{
+  "shared": {
+    "version": {
+      "label": "Versión {{version}}"
+    }
+  }
+}

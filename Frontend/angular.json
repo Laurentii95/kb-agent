@@ -310,6 +310,32 @@
           }
         }
       }
+    },
+    "shared-feature-version": {
+      "projectType": "library",
+      "root": "libs/shared/feature/version",
+      "sourceRoot": "libs/shared/feature/version/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/shared/feature/version/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/shared/feature/version/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/shared/feature/version/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
