@@ -6,6 +6,7 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const boundaries = require('eslint-plugin-boundaries');
 const { importX } = require('eslint-plugin-import-x');
+const kbAgent = require('./eslint-rules/member-call-hierarchy');
 
 const RESOLVER = { [path.join(__dirname, 'eslint-resolver.js')]: {} };
 
@@ -29,7 +30,7 @@ module.exports = defineConfig([
       angular.configs.tsRecommended,
     ],
     processor: angular.processInlineTemplates,
-    plugins: { boundaries, 'import-x': importX },
+    plugins: { boundaries, 'import-x': importX, 'kb-agent': kbAgent },
     settings: {
       'import-x/resolver': RESOLVER,
       'import-x/extensions': ['.ts', '.js'],
@@ -64,6 +65,48 @@ module.exports = defineConfig([
       '@angular-eslint/prefer-host-metadata-property': 'error',
       '@angular-eslint/prefer-inject': 'off',
       '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+      '@typescript-eslint/explicit-member-accessibility': [
+        'error',
+        { accessibility: 'explicit', overrides: { constructors: 'no-public' } },
+      ],
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          selector: [
+            'classProperty',
+            'classMethod',
+            'parameterProperty',
+            'accessor',
+          ],
+          modifiers: ['private'],
+          format: ['camelCase'],
+          leadingUnderscore: 'require',
+        },
+        {
+          selector: [
+            'classProperty',
+            'classMethod',
+            'parameterProperty',
+            'accessor',
+          ],
+          modifiers: ['public'],
+          format: null,
+          leadingUnderscore: 'forbid',
+        },
+        {
+          selector: [
+            'classProperty',
+            'classMethod',
+            'parameterProperty',
+            'accessor',
+          ],
+          modifiers: ['protected'],
+          format: null,
+          leadingUnderscore: 'forbid',
+        },
+      ],
+      '@typescript-eslint/member-ordering': 'error',
+      'kb-agent/member-call-hierarchy': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/no-unused-vars': 'error',

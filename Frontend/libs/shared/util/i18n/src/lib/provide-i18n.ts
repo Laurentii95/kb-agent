@@ -23,7 +23,7 @@ const TRANSLATIONS_PATH = 'i18n/';
 const TRANSLATIONS_EXTENSION = '.json';
 
 class ReportingMissingTranslationHandler implements MissingTranslationHandler {
-  handle(params: MissingTranslationHandlerParams): string {
+  public handle(params: MissingTranslationHandlerParams): string {
     console.error(`Missing translation key: ${params.key}`);
     return params.key;
   }
