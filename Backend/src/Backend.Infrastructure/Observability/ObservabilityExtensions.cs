@@ -1,3 +1,4 @@
+using Backend.Application.Common.Abstractions;
 using Backend.Infrastructure.HealthChecks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -33,6 +34,7 @@ public static class ObservabilityExtensions
     public static IHostApplicationBuilder AddObservability(this IHostApplicationBuilder builder, string serviceName)
     {
         var appVersion = new AppVersion();
+        builder.Services.AddSingleton<IAppVersion>(appVersion);
         var environmentName = builder.Environment.EnvironmentName;
 
         builder.Services.AddOptions<ObservabilityOptions>()
