@@ -1,0 +1,13 @@
+.git/
+.github/
+.claude/
+.vscode/
+.devcontainer/
+**/artifacts/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/coverage/
+**/.angular/
+**/out-tsc/
