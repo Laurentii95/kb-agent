@@ -23,7 +23,7 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSnakeCaseNamingConvention();
+        optionsBuilder.UseSnakeCaseNamingConvention().AddInterceptors(new TenantSessionInterceptor(_currentUser));
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
