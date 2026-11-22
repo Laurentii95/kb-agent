@@ -7,6 +7,9 @@ Infra/
   .docker/
     compose.yml               # local development stack
     dev/backend.Dockerfile    # development image of the backend containers
+    backend.Dockerfile        # production images of the backend (api)
+    frontend.Dockerfile       # production image of the web and admin apps
+    nginx/default.conf        # nginx configuration of the frontend image
 ```
 
 ## Local development stack
@@ -72,3 +75,34 @@ docker compose -f Infra/.docker/compose.yml --profile observability down -v    #
 The development image contains the .NET debugger. In VS Code, with the stack running, start the **Attach to api (Compose)** configuration (`.vscode/launch.json`): breakpoints in the backend code are hit inside the container. See [attaching to remote processes](https://github.com/dotnet/vscode-csharp/wiki/Attaching-to-remote-processes).
 
 The **Open web (localhost:4200)** and **Open admin (localhost:4201)** configurations start the Angular dev server (`.vscode/tasks.json`) and open the app in a Chrome window with the debugger attached, so breakpoints in the frontend code work too.
+
+## Production images
+
+The release workflow (`.github/workflows/release.yml`) builds the production images, scans them with [Grype](https://github.com/anchore/grype) and pushes them to GitHub Container Registry. They can also be built locally, from the repository root:
+
+```bash
+docker build -f Infra/.docker/backend.Dockerfile --target api --build-arg GIT_SHA=$(git rev-parse HEAD) -t kb-agent/api:local .
+docker build -f Infra/.docker/frontend.Dockerfile --target frontend -t kb-agent/frontend:local .
+```
+
+| Image | Base | What it contains |
+|---|---|---|
+| `api` | [.NET ASP.NET Core runtime, Ubuntu chiseled](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images) (no shell, non-root) | the backend API, listening on port 8080 |
+| `frontend` | [nginx unprivileged](https://github.com/nginx/docker-nginx-unprivileged) (non-root) | the `web` app at `/` and the `admin` app at `/admin/`, on port 8080 |
+
+Both images run with a read-only root filesystem; the only writable path they need is `/tmp`:
+
+```bash
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 kb-agent/frontend:local
+```
+
+### Vulnerability scan
+
+The release workflow scans every image with Grype before pushing it: a first scan lists every finding, a second one fails on high and critical vulnerabilities that already have a fix. The same scans run locally with the Grype container, at the version pinned in the workflow, on an image built as above:
+
+```bash
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:v0.121.3 kb-agent/api:local
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:v0.121.3 kb-agent/api:local --only-fixed --fail-on high
+```
+
+The vulnerability database is downloaded at every run; adding `-v grype-db:/.cache/grype` keeps it between runs.
