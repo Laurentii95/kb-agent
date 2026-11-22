@@ -1,10 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute
 
-ARG DOTNET_EF_VERSION=11.0.0
-
-RUN dotnet tool install --global dotnet-ef --version "${DOTNET_EF_VERSION}"
-ENV PATH="${PATH}:/root/.dotnet/tools"
-
 # vsdbg is installed as "latest" despite the exact-version rule, because its install script no longer accepts
 # version numbers; this image never leaves the developer machine.
 RUN apt-get update \
