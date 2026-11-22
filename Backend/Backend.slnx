@@ -9,6 +9,7 @@
     <Project Path="tests/Backend.Api.Tests/Backend.Api.Tests.csproj" />
     <Project Path="tests/Backend.Application.Tests/Backend.Application.Tests.csproj" />
     <Project Path="tests/Backend.Architecture.Tests/Backend.Architecture.Tests.csproj" />
+    <Project Path="tests/Backend.Infrastructure.Tests/Backend.Infrastructure.Tests.csproj" />
     <Project Path="tests/Backend.Testing/Backend.Testing.csproj" />
   </Folder>
 </Solution>
