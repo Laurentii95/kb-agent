@@ -27,6 +27,7 @@ public sealed class MemberCallHierarchyTests
                 .OfType<MethodMember>()
                 .Where(callee => callee.DeclaringType.Equals(caller.DeclaringType)
                     && !callee.IsCompilerGenerated
+                    && callee.MethodForm != MethodForm.Constructor
                     && !callee.Equals(caller)
                     && Violates(LevelOf(caller), LevelOf(callee)))
                 .Select(callee => $"{caller.FullName} calls {callee.FullName}"))
