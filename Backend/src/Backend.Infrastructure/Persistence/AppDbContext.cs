@@ -1,0 +1,31 @@
+using Backend.Application.Common.Abstractions;
+using Backend.Domain.Tenants;
+using Microsoft.EntityFrameworkCore;
+
+namespace Backend.Infrastructure.Persistence;
+
+/// <summary>The EF Core context of the application database, with every tenant-owned entity filtered by the active tenant.</summary>
+public sealed class AppDbContext : DbContext, IAppDbContext
+{
+    private readonly ICurrentUser _currentUser;
+
+    public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser)
+        : base(options)
+    {
+        _currentUser = currentUser;
+    }
+
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    public DbSet<Membership> Memberships => Set<Membership>();
+
+    private Guid? ActiveTenantId => _currentUser.TenantId;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        modelBuilder.Entity<Tenant>().HasQueryFilter(tenant => tenant.Id == ActiveTenantId);
+        modelBuilder.Entity<Membership>().HasQueryFilter(membership => membership.TenantId == ActiveTenantId);
+    }
+}
