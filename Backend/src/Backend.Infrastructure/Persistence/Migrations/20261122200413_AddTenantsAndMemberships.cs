@@ -11,6 +11,8 @@ public partial class _20261122200413_AddTenantsAndMemberships : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.GrantDataAccessToApplicationRole();
+
         migrationBuilder.CreateTable(
             name: "tenants",
             columns: table => new
@@ -50,6 +52,9 @@ public partial class _20261122200413_AddTenantsAndMemberships : Migration
             table: "memberships",
             columns: new[] { "tenant_id", "user_id" },
             unique: true);
+
+        migrationBuilder.EnableTenantRowLevelSecurity("tenants", tenantColumn: "id");
+        migrationBuilder.EnableTenantRowLevelSecurity("memberships");
     }
 
     /// <inheritdoc />
@@ -60,5 +65,7 @@ public partial class _20261122200413_AddTenantsAndMemberships : Migration
 
         migrationBuilder.DropTable(
             name: "tenants");
+
+        migrationBuilder.RevokeDataAccessFromApplicationRole();
     }
 }
