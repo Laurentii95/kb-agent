@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/laurentii95/kb-agent/api
+    newName: kb-agent/api
+    newTag: local
+  - name: ghcr.io/laurentii95/kb-agent/frontend
+    newName: kb-agent/frontend
+    newTag: local
+patches:
+  - target: { kind: HTTPRoute, name: kb-agent }
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value: [kb-agent.localhost]
+  - target: { kind: Cluster, name: kbagent-db }
+    patch: |-
+      - op: replace
+        path: /spec/storage/size
+        value: 1Gi
