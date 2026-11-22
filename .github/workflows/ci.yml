@@ -21,6 +21,7 @@ jobs:
       backend: ${{ steps.detect.outputs.backend }}
       frontend: ${{ steps.detect.outputs.frontend }}
       openapi: ${{ steps.detect.outputs.openapi }}
+      kubernetes: ${{ steps.detect.outputs.kubernetes }}
       workflows: ${{ steps.detect.outputs.workflows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +118,23 @@ jobs:
       - run: dotnet build Backend/src/Backend.Api --no-restore
       - run: git diff --exit-code -- Backend/src/Backend.Api/openapi
 
+  kubernetes:
+    needs: changes
+    if: needs.changes.outputs.kubernetes == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          find Infra/.k8s -name kustomization.yaml -printf '%h\n' | sort | while read -r dir; do
+            echo "Rendering $dir"
+            kubectl kustomize "$dir" >/dev/null
+          done
+
   workflows:
     needs: changes
     if: needs.changes.outputs.workflows == 'true'
@@ -135,7 +153,7 @@ jobs:
       - run: .github/scripts/check-todos.sh .github
 
   ci-result:
-    needs: [changes, backend, frontend, openapi-document, workflows]
+    needs: [changes, backend, frontend, openapi-document, kubernetes, workflows]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
