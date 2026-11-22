@@ -21,6 +21,11 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     private Guid? ActiveTenantId => _currentUser.TenantId;
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseSnakeCaseNamingConvention();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
