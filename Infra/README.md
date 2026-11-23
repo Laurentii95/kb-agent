@@ -8,7 +8,7 @@ Infra/
     compose.yml               # local development stack
     postgres/roles.sql        # local database roles, created when the database volume is initialized
     dev/backend.Dockerfile    # development image of the backend containers
-    backend.Dockerfile        # production images of the backend (api)
+    backend.Dockerfile        # production images of the backend (api, migrations)
     frontend.Dockerfile       # production image of the web and admin apps
     nginx/default.conf        # nginx configuration of the frontend image
   .k8s/
@@ -102,12 +102,14 @@ The release workflow (`.github/workflows/release.yml`) builds the production ima
 
 ```bash
 docker build -f Infra/.docker/backend.Dockerfile --target api --build-arg GIT_SHA=$(git rev-parse HEAD) -t kb-agent/api:local .
+docker build -f Infra/.docker/backend.Dockerfile --target migrations -t kb-agent/migrations:local .
 docker build -f Infra/.docker/frontend.Dockerfile --target frontend -t kb-agent/frontend:local .
 ```
 
 | Image | Base | What it contains |
 |---|---|---|
 | `api` | [.NET ASP.NET Core runtime, Ubuntu chiseled](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images) (no shell, non-root) | the backend API, listening on port 8080 |
+| `migrations` | .NET runtime dependencies, Ubuntu chiseled (no shell, non-root) | a self-contained [EF Core migration bundle](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying#bundles), run with `--connection <connection string of the migrations role>` |
 | `frontend` | [nginx unprivileged](https://github.com/nginx/docker-nginx-unprivileged) (non-root) | the `web` app at `/` and the `admin` app at `/admin/`, on port 8080 |
 
 Both images run with a read-only root filesystem; the only writable path they need is `/tmp`:
@@ -135,7 +137,7 @@ The Kubernetes packaging is tested locally on [k3d](https://k3d.io/), which runs
 |---|---|---|
 | `cluster/local.yaml` | the k3d cluster: one node, k3s version pinned, HTTP on `127.0.0.1:8090` | [k3d config file](https://k3d.io/stable/usage/configfile/) |
 | `platform/` | Traefik with the Gateway API provider, the `public-gateway` Gateway, the CloudNativePG operator | [Traefik Gateway API](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-gateway/), [CloudNativePG](https://cloudnative-pg.io/documentation/current/) |
-| `base/` | the `kb-agent` namespace (`restricted` Pod Security Standard), the `api` and `frontend` Deployments, the Postgres cluster with pgvector, the HTTP route | [Kustomize](https://kubectl.docs.kubernetes.io/references/kustomize/), [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
+| `base/` | the `kb-agent` namespace (`restricted` Pod Security Standard), the `api` and `frontend` Deployments, the `migrations` Job, the Postgres cluster with pgvector and its two roles, the HTTP route | [Kustomize](https://kubectl.docs.kubernetes.io/references/kustomize/), [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
 | `overlays/local/` | the images built locally, the `kb-agent.localhost` hostname, a 1 GB database volume | |
 
 ### Tools
@@ -156,22 +158,47 @@ From the repository root, with the production images built as in [Production ima
 
 ```bash
 k3d cluster create --config Infra/.k8s/cluster/local.yaml
-k3d image import kb-agent/api:local kb-agent/frontend:local --cluster kb-agent
+k3d image import kb-agent/api:local kb-agent/migrations:local kb-agent/frontend:local --cluster kb-agent
 
 kubectl apply -k Infra/.k8s/platform
 kubectl -n cnpg-system rollout status deploy/cloudnative-pg     # the operator must run before the database is created
-kubectl apply -k Infra/.k8s/overlays/local
+kubectl apply -f Infra/.k8s/base/namespace.yaml                  # the secrets below live in it
 ```
 
 The first `apply` of the platform may report that the `Gateway` kind is unknown: k3s installs the Gateway API definitions a few seconds after the cluster starts. Running the command again fixes it.
 
-The application reads its secrets from the `kb-agent-secrets` Secret, which the packaging never creates. Locally it is created by hand, with the MediatR license key:
+The packaging never creates secrets: it reads them from Secrets created beforehand, by hand locally. The database has two roles, whose passwords CloudNativePG reads from two `basic-auth` Secrets; the application reads its connection strings, the [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest) certificate and the MediatR license key from `kb-agent-secrets`. Values are generated or read from the terminal, never echoed:
 
 ```bash
 read -rs -p "MediatR license key: " key && echo
-kubectl -n kb-agent create secret generic kb-agent-secrets --from-literal=MediatR__LicenseKey="$key"
-unset key
+migrations=$(openssl rand -hex 24) application=$(openssl rand -hex 24) dir=$(mktemp -d)
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=kb-agent data protection" \
+  -keyout "$dir/key.pem" -out "$dir/cert.pem"
+
+kubectl -n kb-agent create secret generic kb-agent-db-migrations --type=kubernetes.io/basic-auth \
+  --from-literal=username=migrations --from-literal=password="$migrations"
+kubectl -n kb-agent create secret generic kb-agent-db-application --type=kubernetes.io/basic-auth \
+  --from-literal=username=application --from-literal=password="$application"
+kubectl -n kb-agent create secret generic kb-agent-secrets \
+  --from-literal=MediatR__LicenseKey="$key" \
+  --from-literal=ConnectionStrings__Default="Host=kbagent-db-rw;Database=kbagent;Username=application;Password=$application" \
+  --from-literal=ConnectionStrings__Migrations="Host=kbagent-db-rw;Database=kbagent;Username=migrations;Password=$migrations" \
+  --from-file=DataProtection__CertificatePem="$dir/cert.pem" \
+  --from-file=DataProtection__PrivateKeyPem="$dir/key.pem"
+
+rm -r "$dir"; unset key migrations application dir
+kubectl apply -k Infra/.k8s/overlays/local
 ```
+
+The `migrations` Job applies the EF Core migrations as the `migrations` role; it retries while the database is starting. A Job cannot be changed once created, so after rebuilding the `migrations` image it is deleted and applied again:
+
+```bash
+kubectl -n kb-agent delete job migrations
+kubectl apply -k Infra/.k8s/overlays/local
+kubectl -n kb-agent wait --for=condition=complete job/migrations --timeout=5m
+```
+
+A database created before the two roles existed must be recreated once (this deletes its data): `kubectl -n kb-agent delete cluster kbagent-db`, then delete its volume (`kubectl -n kb-agent delete pvc -l cnpg.io/cluster=kbagent-db`) and apply the overlay again.
 
 Once the pods are ready, the `web` app is at <http://kb-agent.localhost:8090> and the `admin` app at <http://kb-agent.localhost:8090/admin/>.
 
