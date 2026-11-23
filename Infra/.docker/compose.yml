@@ -34,7 +34,9 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports: ["127.0.0.1:5432:5432"]
-    volumes: [postgres-data:/var/lib/postgresql]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "--username=postgres", "--dbname=kbagent"]
       interval: 5s
@@ -75,6 +77,19 @@ services:
       timeout: 3s
       retries: 20
 
+  migrations:
+    container_name: migrations
+    <<: *backend-dev
+    command: >-
+      sh -c "dotnet tool restore
+      && dotnet restore src/Backend.Infrastructure
+      && dotnet ef database update --project src/Backend.Infrastructure
+      --connection 'Host=postgres;Database=kbagent;Username=migrations;Password=migrations'"
+    volumes:
+      - *source-volume
+      - *nuget-cache-volume
+      - migrations-artifacts:/src/Backend/artifacts
+
   api:
     container_name: api
     <<: *backend-dev
@@ -82,12 +97,16 @@ services:
     environment:
       <<: *backend-env
       ASPNETCORE_URLS: http://+:5000
+      ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
     ports: ["127.0.0.1:5000:5000"]
     volumes:
       - *source-volume
       - *nuget-cache-volume
       - *user-secrets-volume
       - api-artifacts:/src/Backend/artifacts
+    depends_on:
+      <<: *backend-depends-on
+      migrations: { condition: service_completed_successfully }
 
   dashboard:
     container_name: dashboard
@@ -102,3 +121,4 @@ volumes:
   seaweedfs-data:
   nuget-cache:
   api-artifacts:
+  migrations-artifacts:

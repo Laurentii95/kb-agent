@@ -6,6 +6,7 @@ Everything needed to run kb-agent outside the source code: container images, the
 Infra/
   .docker/
     compose.yml               # local development stack
+    postgres/roles.sql        # local database roles, created when the database volume is initialized
     dev/backend.Dockerfile    # development image of the backend containers
     backend.Dockerfile        # production images of the backend (api)
     frontend.Dockerfile       # production image of the web and admin apps
@@ -27,10 +28,12 @@ Infra/
 | `valkey` | `valkey` | Valkey (Redis-compatible): backplane for real-time updates across API instances | `localhost:6379` | [Valkey](https://valkey.io/docs/) |
 | `mailpit` | `mailpit` | Fake SMTP server: catches every email the application sends, and shows it in a web UI | SMTP `localhost:1025`, UI <http://localhost:8025> | [Mailpit](https://mailpit.axllent.org/docs/) |
 | `seaweedfs` | `seaweedfs` | S3-compatible object storage for uploaded documents | S3 API `localhost:8333` | [SeaweedFS S3 API](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API) |
+| `migrations` | `migrations` | One-shot: applies the EF Core migrations as the `migrations` role, then exits; `api` starts only after it succeeds | | [EF Core migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) |
 | `api` | `api` | The backend API, run with `dotnet watch` (hot reload) | <http://localhost:5000>, Swagger UI <http://localhost:5000/swagger> | [dotnet watch](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) |
 | `dashboard` | `dashboard` | Aspire Dashboard: logs, traces and metrics received via OpenTelemetry (optional, in memory only) | <http://localhost:18888> | [Aspire Dashboard](https://aspire.dev/dashboard/standalone/) |
 
 - Ports are published on `127.0.0.1` only. All values in `compose.yml` (passwords included) are local development values, never used elsewhere.
+- The database has two roles, created by `postgres/roles.sql` when the `postgres-data` volume is first initialized: `migrations` owns the schema and is used only by the `migrations` service; `application` reads and writes data and owns nothing, so [Row-Level Security](https://www.postgresql.org/docs/18/ddl-rowsecurity.html) always applies to the API. A volume created before the roles existed must be recreated once: `docker compose -f Infra/.docker/compose.yml down -v`.
 - The repository is mounted into the `api` container, so every change is rebuilt and reloaded automatically. Build output and the NuGet package cache live in Docker volumes.
 - Secrets (API keys, license keys) are never written in the repository: they are read from the host's [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets), mounted read-only into the backend containers.
 - The Angular dev servers forward `/api` calls to the API, so the browser sees a single origin (see `Frontend/proxy.conf.json` and the [Angular CLI docs](https://angular.dev/tools/cli/serve)).
