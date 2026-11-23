@@ -48,6 +48,18 @@ Infra/
 ```bash
 mkdir -p ~/.microsoft/usersecrets
 ```
+- Once, the certificate that encrypts the [Data Protection keys](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest) stored in the database (the API refuses to start without it). It is self-signed and stored only in the user secrets; the private key never stays on disk:
+
+```bash
+dir=$(mktemp -d)
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=kb-agent data protection" \
+  -keyout "$dir/key.pem" -out "$dir/cert.pem"
+dotnet user-secrets --project Backend/src/Backend.Api set "DataProtection:CertificatePem" "$(cat "$dir/cert.pem")"
+dotnet user-secrets --project Backend/src/Backend.Api set "DataProtection:PrivateKeyPem" "$(cat "$dir/key.pem")"
+rm -r "$dir"
+```
+
+  To rotate it, move the current values to `DataProtection:PreviousCertificatePem` and `DataProtection:PreviousPrivateKeyPem`, then set a new certificate: the previous one is used only to read the keys it encrypted, and is removed once they have expired (90 days).
 
 ## Running locally
 
