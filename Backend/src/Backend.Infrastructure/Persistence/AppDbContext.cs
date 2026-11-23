@@ -1,11 +1,12 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Tenants;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Infrastructure.Persistence;
 
 /// <summary>The EF Core context of the application database, with every tenant-owned entity filtered by the active tenant.</summary>
-public sealed class AppDbContext : DbContext, IAppDbContext
+public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyContext
 {
     private readonly ICurrentUser _currentUser;
 
@@ -18,6 +19,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<Tenant> Tenants => Set<Tenant>();
 
     public DbSet<Membership> Memberships => Set<Membership>();
+
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     private Guid? ActiveTenantId => _currentUser.TenantId;
 
