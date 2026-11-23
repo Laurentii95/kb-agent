@@ -3,13 +3,12 @@ using System.Net.Http.Json;
 using AwesomeAssertions;
 using Backend.Api.Endpoints.Internal.Info;
 using Backend.Application.Common.Abstractions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Backend.Api.Tests.Endpoints.Internal.Info;
 
-public sealed class GetInfoTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class GetInfoTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
     public async Task Returns_the_version_of_the_running_build_when_called_anonymously()

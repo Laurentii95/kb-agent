@@ -1,13 +1,11 @@
 using System.Net;
 using AwesomeAssertions;
 using Backend.Testing;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Backend.Api.Tests.HealthChecks;
 
-public sealed class HealthCheckTests(WebApplicationFactory<Program> factory, PostgresFixture postgres)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthCheckTests(ApiFactory factory, PostgresFixture postgres) : IClassFixture<ApiFactory>
 {
     private const string LivePath = "/health/live";
     private const string ReadyPath = "/health/ready";

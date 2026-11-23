@@ -1,11 +1,14 @@
+using System.Reflection;
 using Backend.Api.Endpoints.Internal;
 using Backend.Application;
+using Backend.Infrastructure.DataProtection;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
 
 const string ServiceName = "api";
+const string OpenApiDocumentGenerator = "GetDocument.Insider";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +16,10 @@ builder.AddObservability(ServiceName);
 builder.Services.AddApplication();
 builder.Services.AddCurrentUser();
 builder.Services.AddPersistence();
+if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
+{
+    builder.AddDataProtectionKeys();
+}
 builder.Services.AddProbes();
 builder.Services.AddInternalApiOpenApi();
 

@@ -1,0 +1,25 @@
+using Backend.Testing;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace Backend.Api.Tests;
+
+/// <summary>The API host of the tests, connected to the shared test database with its own Data Protection certificate.</summary>
+public sealed class ApiFactory : WebApplicationFactory<Program>
+{
+    private readonly PostgresFixture _postgres;
+
+    private readonly TestCertificate _certificate = TestCertificate.Create();
+
+    public ApiFactory(PostgresFixture postgres)
+    {
+        _postgres = postgres;
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:Default", _postgres.ApplicationConnectionString);
+        builder.UseSetting("DataProtection:CertificatePem", _certificate.CertificatePem);
+        builder.UseSetting("DataProtection:PrivateKeyPem", _certificate.PrivateKeyPem);
+    }
+}
