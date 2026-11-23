@@ -6,6 +6,9 @@ images:
   - name: ghcr.io/laurentii95/kb-agent/api
     newName: kb-agent/api
     newTag: local
+  - name: ghcr.io/laurentii95/kb-agent/migrations
+    newName: kb-agent/migrations
+    newTag: local
   - name: ghcr.io/laurentii95/kb-agent/frontend
     newName: kb-agent/frontend
     newTag: local

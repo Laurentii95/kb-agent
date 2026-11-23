@@ -11,6 +11,15 @@ spec:
     initdb:
       database: kbagent
       owner: migrations
+      secret:
+        name: kb-agent-db-migrations
+  managed:
+    roles:
+      - name: application
+        ensure: present
+        login: true
+        passwordSecret:
+          name: kb-agent-db-application
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
