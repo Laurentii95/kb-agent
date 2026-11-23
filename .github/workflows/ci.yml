@@ -61,6 +61,19 @@ jobs:
           --results-directory "$RUNNER_TEMP/coverage"
       - run: python3 -I .github/scripts/coverage-summary.py Backend "$RUNNER_TEMP"/coverage/*.xml
         working-directory: .
+      - run: dotnet tool restore
+      - run: |
+          dotnet ef migrations script --idempotent --no-build --project src/Backend.Infrastructure \
+            --output "$RUNNER_TEMP/migrations.sql"
+          {
+            echo "## Database migrations"
+            echo "<details><summary>Idempotent SQL script of every migration</summary>"
+            echo
+            echo '```sql'
+            cat "$RUNNER_TEMP/migrations.sql"
+            echo '```'
+            echo "</details>"
+          } >>"$GITHUB_STEP_SUMMARY"
       - run: .github/scripts/check-todos.sh Backend Infra
         working-directory: .
 
