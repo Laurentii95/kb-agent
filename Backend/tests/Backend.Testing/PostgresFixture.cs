@@ -15,6 +15,8 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     private const string Database = "kbagent";
 
+    private const string TemplateDatabase = "kbagent_template";
+
     private const string RolesScript = "Postgres/roles.sql";
 
     private const string InitScriptsDirectory = "/docker-entrypoint-initdb.d/";
@@ -33,8 +35,9 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
-        await using var context = CreateContext(MigrationsConnectionString, new TestUser());
-        await context.Database.MigrateAsync();
+        await ExecuteAsSuperuserAsync($"CREATE DATABASE {TemplateDatabase} OWNER {DatabaseRoles.Migrations}");
+        await MigrateAsync(MigrationsConnectionString);
+        await MigrateAsync(ConnectionStringFor(DatabaseRoles.Migrations, TemplateDatabase));
     }
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
@@ -48,6 +51,15 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <param name="user">The caller; its tenant drives the query filters only.</param>
     /// <returns>A new context, owned by the caller.</returns>
     public AppDbContext CreateSchemaOwnerDbContext(TestUser user) => CreateContext(MigrationsConnectionString, user);
+
+    /// <summary>Creates an empty migrated database, for tests that cannot share data with other tests.</summary>
+    /// <returns>The connection string of the application role to the new database.</returns>
+    public async Task<string> CreateDatabaseAsync()
+    {
+        var database = $"test_{Guid.CreateVersion7():N}";
+        await ExecuteAsSuperuserAsync($"CREATE DATABASE {database} TEMPLATE {TemplateDatabase} OWNER {DatabaseRoles.Migrations}");
+        return ConnectionStringFor(DatabaseRoles.Application, database);
+    }
 
     /// <summary>Creates a new tenant with its owner.</summary>
     /// <returns>The owner of the new tenant, acting in it.</returns>
@@ -65,6 +77,29 @@ public sealed class PostgresFixture : IAsyncLifetime
     private static AppDbContext CreateContext(string connectionString, TestUser user) =>
         new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options, user);
 
-    private string ConnectionStringFor(string role) =>
-        new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Username = role, Password = role }.ConnectionString;
+    private async Task MigrateAsync(string connectionString)
+    {
+        await using (var context = CreateContext(connectionString, new TestUser()))
+        {
+            await context.Database.MigrateAsync();
+        }
+
+        NpgsqlConnection.ClearAllPools();
+    }
+
+    private async Task ExecuteAsSuperuserAsync(string sql)
+    {
+        await using var connection = new NpgsqlConnection(_container.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    private string ConnectionStringFor(string role, string database = Database) =>
+        new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            Username = role,
+            Password = role,
+            Database = database,
+        }.ConnectionString;
 }
