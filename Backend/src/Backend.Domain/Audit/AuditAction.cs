@@ -1,0 +1,8 @@
+namespace Backend.Domain.Audit;
+
+/// <summary>The actions recorded in the audit trail.</summary>
+public enum AuditAction : short
+{
+    TenantCreated = 1,
+    MembershipCreated = 2,
+}
