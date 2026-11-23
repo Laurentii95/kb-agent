@@ -1,6 +1,8 @@
 using Backend.Application.Common.Abstractions;
+using Backend.Infrastructure.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace Backend.Infrastructure.Persistence;
@@ -8,7 +10,7 @@ namespace Backend.Infrastructure.Persistence;
 /// <summary>Registration of the application database.</summary>
 public static class PersistenceExtensions
 {
-    /// <summary>Registers the application database context, connected as the application role.</summary>
+    /// <summary>Registers the application database context, connected as the application role, and the audit log stored in it.</summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddPersistence(this IServiceCollection services)
@@ -21,6 +23,8 @@ public static class PersistenceExtensions
         services.AddDbContext<AppDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.Default));
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.TryAddSingleton(TimeProvider.System);
 
         return services;
     }

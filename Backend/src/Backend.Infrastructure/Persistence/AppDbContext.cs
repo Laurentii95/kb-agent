@@ -1,4 +1,5 @@
 using Backend.Application.Common.Abstractions;
+using Backend.Domain.Audit;
 using Backend.Domain.Tenants;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyC
 
     public DbSet<Membership> Memberships => Set<Membership>();
 
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     private Guid? ActiveTenantId => _currentUser.TenantId;
@@ -35,5 +38,6 @@ public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyC
 
         modelBuilder.Entity<Tenant>().HasQueryFilter(tenant => tenant.Id == ActiveTenantId);
         modelBuilder.Entity<Membership>().HasQueryFilter(membership => membership.TenantId == ActiveTenantId);
+        modelBuilder.Entity<AuditEvent>().HasQueryFilter(auditEvent => auditEvent.TenantId == ActiveTenantId);
     }
 }
