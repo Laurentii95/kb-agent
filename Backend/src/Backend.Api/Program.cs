@@ -3,6 +3,7 @@ using Backend.Application;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Observability;
+using Backend.Infrastructure.Persistence;
 
 const string ServiceName = "api";
 
@@ -11,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddObservability(ServiceName);
 builder.Services.AddApplication();
 builder.Services.AddCurrentUser();
+builder.Services.AddPersistence();
 builder.Services.AddProbes();
 builder.Services.AddInternalApiOpenApi();
 
