@@ -22,6 +22,8 @@ public static class ObservabilityExtensions
 
     private const string OwnInstrumentation = "Backend.*";
 
+    private const string NpgsqlInstrumentation = "Npgsql";
+
     private const string EnvironmentAttribute = "deployment.environment.name";
 
     /// <summary>
@@ -60,12 +62,12 @@ public static class ObservabilityExtensions
                 .AddService(serviceName, serviceVersion: appVersion.Version)
                 .AddAttributes([new(EnvironmentAttribute, environmentName)]))
             .WithTracing(tracing => tracing
-                .AddSource(OwnInstrumentation)
+                .AddSource(OwnInstrumentation, NpgsqlInstrumentation)
                 .AddAspNetCoreInstrumentation(aspNetCore => aspNetCore.Filter =
                     context => !context.Request.Path.StartsWithSegments(HealthCheckExtensions.PathPrefix))
                 .AddHttpClientInstrumentation())
             .WithMetrics(metrics => metrics
-                .AddMeter(OwnInstrumentation)
+                .AddMeter(OwnInstrumentation, NpgsqlInstrumentation)
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation());
 
