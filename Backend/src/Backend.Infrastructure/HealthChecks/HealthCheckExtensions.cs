@@ -1,3 +1,4 @@
+using Backend.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,12 +13,12 @@ public static class HealthCheckExtensions
 
     private const string ReadyTag = "ready";
 
-    /// <summary>Registers the health checks of the process.</summary>
+    /// <summary>Registers the health checks of the process: readiness requires the application database.</summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddProbes(this IServiceCollection services)
     {
-        services.AddHealthChecks();
+        services.AddHealthChecks().AddDbContextCheck<AppDbContext>(tags: [ReadyTag]);
         return services;
     }
 
