@@ -1,5 +1,7 @@
 using Backend.Application.Common;
 using Backend.Application.Common.Behaviors;
+using Backend.Application.Common.Jobs;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -9,10 +11,14 @@ namespace Backend.Application;
 /// <summary>Registration of the use cases and their pipeline.</summary>
 public static class ApplicationServiceCollectionExtensions
 {
-    /// <summary>Registers the command and query handlers with their pipeline behaviors.</summary>
+    /// <summary>
+    /// Registers the command and query handlers with their pipeline behaviors; the handlers of background jobs only
+    /// when requested, so a process that does not run jobs can never run one inline.
+    /// </summary>
     /// <param name="services">The application services.</param>
+    /// <param name="includeJobHandlers">Whether to register the handlers of background jobs, for the worker.</param>
     /// <returns>The same services, for chaining.</returns>
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services, bool includeJobHandlers = false)
     {
         services.AddOptions<MediatROptions>()
             .BindConfiguration(MediatROptions.SectionName)
@@ -26,9 +32,16 @@ public static class ApplicationServiceCollectionExtensions
         {
             configuration.LicenseKeyFactory = provider => provider.GetRequiredService<IOptions<MediatROptions>>().Value.LicenseKey;
             configuration.RegisterServicesFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
+            configuration.TypeEvaluator = type => includeJobHandlers || !IsJobHandler(type);
             configuration.AddOpenBehavior(typeof(TracingBehavior<,>));
         });
 
         return services;
     }
+
+    private static bool IsJobHandler(Type type) =>
+        type.GetInterfaces().Any(contract => contract.IsGenericType
+            && (contract.GetGenericTypeDefinition() == typeof(IRequestHandler<>)
+                || contract.GetGenericTypeDefinition() == typeof(IRequestHandler<,>))
+            && contract.GetGenericArguments()[0].IsAssignableTo(typeof(IJob)));
 }
