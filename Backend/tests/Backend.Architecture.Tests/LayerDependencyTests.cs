@@ -21,23 +21,39 @@ public sealed partial class LayerDependencyTests
     private static readonly IObjectProvider<IType> Api =
         Types().That().ResideInAssembly(BackendArchitecture.Api).As("Api");
 
+    private static readonly IObjectProvider<IType> Worker =
+        Types().That().ResideInAssembly(BackendArchitecture.Worker).As("Worker");
+
     [Fact]
     public void Domain_does_not_depend_on_other_layers() =>
         Types().That().Are(Domain).Should()
             .NotDependOnAny(Application).AndShould().NotDependOnAny(Infrastructure).AndShould().NotDependOnAny(Api)
+            .AndShould().NotDependOnAny(Worker)
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 
     [Fact]
-    public void Application_does_not_depend_on_infrastructure_or_api() =>
+    public void Application_does_not_depend_on_infrastructure_or_hosts() =>
         Types().That().Are(Application).Should()
-            .NotDependOnAny(Infrastructure).AndShould().NotDependOnAny(Api)
+            .NotDependOnAny(Infrastructure).AndShould().NotDependOnAny(Api).AndShould().NotDependOnAny(Worker)
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 
     [Fact]
-    public void Infrastructure_does_not_depend_on_api() =>
-        Types().That().Are(Infrastructure).Should().NotDependOnAny(Api)
+    public void Infrastructure_does_not_depend_on_hosts() =>
+        Types().That().Are(Infrastructure).Should().NotDependOnAny(Api).AndShould().NotDependOnAny(Worker)
+            .WithoutRequiringPositiveResults()
+            .Check(BackendArchitecture.Instance);
+
+    [Fact]
+    public void Api_does_not_depend_on_worker() =>
+        Types().That().Are(Api).Should().NotDependOnAny(Worker)
+            .WithoutRequiringPositiveResults()
+            .Check(BackendArchitecture.Instance);
+
+    [Fact]
+    public void Worker_does_not_depend_on_api() =>
+        Types().That().Are(Worker).Should().NotDependOnAny(Api)
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 
