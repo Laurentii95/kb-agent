@@ -1,6 +1,7 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Audit;
 using Backend.Domain.Tenants;
+using Backend.Infrastructure.Queue;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,6 +25,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyC
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    public DbSet<QueuedJob> Jobs => Set<QueuedJob>();
 
     private Guid? ActiveTenantId => _currentUser.TenantId;
 
