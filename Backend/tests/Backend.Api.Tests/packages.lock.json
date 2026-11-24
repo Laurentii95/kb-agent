@@ -435,6 +435,11 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "MimeKit.Core": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "0RLaVyex/BjUGqiw9xtGwzyCMaBcsu33Rth61bDCeVeQaaQK7tjcy4TA+nHKTqwUdp4OGd+gnhuq2fuR+c20qA=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -652,6 +657,7 @@
         "dependencies": {
           "Backend.Application": "[0.0.0, )",
           "EFCore.NamingConventions": "[11.0.0, )",
+          "MailKit": "[5.0.0, )",
           "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": "[11.0.0, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
@@ -679,6 +685,15 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "[11.0.0, 12.0.0)",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, 12.0.0)"
+        }
+      },
+      "MailKit": {
+        "type": "CentralTransitive",
+        "requested": "[5.0.0, )",
+        "resolved": "5.0.0",
+        "contentHash": "PG6hnsklTzd/iK9A6j03OxDOas9mh8zOBkbPzcsLmFOODE8Hw3HTy7HAKiJvVHXNpKc3/KMVG/4QvOAKCBbGhA==",
+        "dependencies": {
+          "MimeKit.Core": "5.0.0"
         }
       },
       "MediatR": {
