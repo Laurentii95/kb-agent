@@ -4,6 +4,7 @@
     <Project Path="src/Backend.Application/Backend.Application.csproj" />
     <Project Path="src/Backend.Infrastructure/Backend.Infrastructure.csproj" />
     <Project Path="src/Backend.Api/Backend.Api.csproj" />
+    <Project Path="src/Backend.Worker/Backend.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Backend.Api.Tests/Backend.Api.Tests.csproj" />
