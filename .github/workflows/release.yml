@@ -77,9 +77,11 @@ jobs:
       packages: write
     strategy:
       matrix:
-        image: [api, migrations, frontend]
+        image: [api, worker, migrations, frontend]
         include:
           - image: api
+            dockerfile: Infra/.docker/backend.Dockerfile
+          - image: worker
             dockerfile: Infra/.docker/backend.Dockerfile
           - image: migrations
             dockerfile: Infra/.docker/backend.Dockerfile
