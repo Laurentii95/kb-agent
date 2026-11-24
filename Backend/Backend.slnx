@@ -12,5 +12,6 @@
     <Project Path="tests/Backend.Architecture.Tests/Backend.Architecture.Tests.csproj" />
     <Project Path="tests/Backend.Infrastructure.Tests/Backend.Infrastructure.Tests.csproj" />
     <Project Path="tests/Backend.Testing/Backend.Testing.csproj" />
+    <Project Path="tests/Backend.Worker.Tests/Backend.Worker.Tests.csproj" />
   </Folder>
 </Solution>
