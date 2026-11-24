@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123222528_AddAuditEvents";
+    public override string LastMigrationId => "20261124192903_AddJobQueue";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -133,6 +133,57 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_tenants");
 
                 b.ToTable("tenants");
+            });
+
+        modelBuilder.Entity("Backend.Infrastructure.Queue.QueuedJob", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<DateTimeOffset?>("LockedUntil")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("locked_until");
+
+                b.Property<JsonDocument>("Payload")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
+                    .HasColumnName("payload");
+
+                b.Property<DateTimeOffset>("RunAfter")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("run_after");
+
+                b.Property<short>("Status")
+                    .HasColumnType("smallint")
+                    .HasColumnName("status");
+
+                b.Property<string>("TraceParent")
+                    .HasMaxLength(55)
+                    .HasColumnType("character varying(55)")
+                    .HasColumnName("trace_parent");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("type");
+
+                b.HasKey("Id")
+                    .HasName("pk_jobs");
+
+                b.HasIndex("Status", "RunAfter")
+                    .HasDatabaseName("ix_jobs_status_run_after");
+
+                b.ToTable("jobs");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
