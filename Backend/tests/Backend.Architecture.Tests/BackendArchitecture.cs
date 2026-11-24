@@ -10,7 +10,8 @@ internal static class BackendArchitecture
     public static readonly Assembly Application = Assembly.Load("Backend.Application");
     public static readonly Assembly Infrastructure = Assembly.Load("Backend.Infrastructure");
     public static readonly Assembly Api = Assembly.Load("Backend.Api");
+    public static readonly Assembly Worker = Assembly.Load("Backend.Worker");
 
     public static readonly ArchUnitArchitecture Instance =
-        new ArchLoader().LoadAssemblies(Domain, Application, Infrastructure, Api).Build();
+        new ArchLoader().LoadAssemblies(Domain, Application, Infrastructure, Api, Worker).Build();
 }
