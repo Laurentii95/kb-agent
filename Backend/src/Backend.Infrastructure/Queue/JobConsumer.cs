@@ -50,6 +50,15 @@ public sealed class JobConsumer : IJobConsumer
             cancellationToken);
     }
 
+    public IReadOnlyDictionary<JobStatus, int> CountByStatus()
+    {
+        var counts = _dbContext.Jobs.AsNoTracking()
+            .GroupBy(queued => queued.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionary(count => count.Status, count => count.Count);
+        return Enum.GetValues<JobStatus>().ToDictionary(status => status, status => counts.GetValueOrDefault(status));
+    }
+
     private async Task FailAbandonedJobsAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         await _dbContext.Jobs

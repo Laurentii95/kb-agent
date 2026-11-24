@@ -17,4 +17,8 @@ public interface IJobConsumer
     /// <param name="job">The job that failed.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
     public Task FailAsync(LeasedJob job, CancellationToken cancellationToken);
+
+    /// <summary>Counts the jobs in the queue by status, every status included.</summary>
+    /// <returns>The number of jobs in each status.</returns>
+    public IReadOnlyDictionary<JobStatus, int> CountByStatus();
 }
