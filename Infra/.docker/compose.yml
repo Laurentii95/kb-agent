@@ -108,6 +108,26 @@ services:
       <<: *backend-depends-on
       migrations: { condition: service_completed_successfully }
 
+  worker:
+    container_name: worker
+    <<: *backend-dev
+    command: dotnet watch run --non-interactive --no-launch-profile --project src/Backend.Worker
+    environment:
+      <<: *backend-env
+      ASPNETCORE_URLS: http://+:5001
+      ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
+      Email__Host: mailpit
+    ports: ["127.0.0.1:5001:5001"]
+    volumes:
+      - *source-volume
+      - *nuget-cache-volume
+      - *user-secrets-volume
+      - worker-artifacts:/src/Backend/artifacts
+    depends_on:
+      <<: *backend-depends-on
+      mailpit: { condition: service_healthy }
+      migrations: { condition: service_completed_successfully }
+
   dashboard:
     container_name: dashboard
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
@@ -121,4 +141,5 @@ volumes:
   seaweedfs-data:
   nuget-cache:
   api-artifacts:
+  worker-artifacts:
   migrations-artifacts:
