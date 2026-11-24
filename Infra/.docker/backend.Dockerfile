@@ -6,7 +6,9 @@ COPY Backend/src/Backend.Domain/*.csproj Backend/src/Backend.Domain/packages.loc
 COPY Backend/src/Backend.Application/*.csproj Backend/src/Backend.Application/packages.lock.json Backend/src/Backend.Application/
 COPY Backend/src/Backend.Infrastructure/*.csproj Backend/src/Backend.Infrastructure/packages.lock.json Backend/src/Backend.Infrastructure/
 COPY Backend/src/Backend.Api/*.csproj Backend/src/Backend.Api/packages.lock.json Backend/src/Backend.Api/
-RUN dotnet restore Backend/src/Backend.Api -a $TARGETARCH --locked-mode
+COPY Backend/src/Backend.Worker/*.csproj Backend/src/Backend.Worker/packages.lock.json Backend/src/Backend.Worker/
+RUN dotnet restore Backend/src/Backend.Api -a $TARGETARCH --locked-mode \
+ && dotnet restore Backend/src/Backend.Worker -a $TARGETARCH --locked-mode
 COPY .config/dotnet-tools.json .config/
 RUN dotnet tool restore
 
@@ -15,13 +17,21 @@ ARG GIT_SHA
 COPY Backend/.editorconfig Backend/BannedSymbols.txt Backend/BannedSymbols.QueryFilters.txt Backend/
 COPY Backend/src/ Backend/src/
 RUN dotnet publish Backend/src/Backend.Api -a $TARGETARCH -c Release --no-restore -o /out/api \
-      -p:SourceRevisionId=$GIT_SHA -p:OpenApiGenerateDocuments=false
+      -p:SourceRevisionId=$GIT_SHA -p:OpenApiGenerateDocuments=false \
+ && dotnet publish Backend/src/Backend.Worker -a $TARGETARCH -c Release --no-restore -o /out/worker \
+      -p:SourceRevisionId=$GIT_SHA
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled-extra AS api
 USER $APP_UID
 WORKDIR /app
 COPY --from=build /out/api /app
 ENTRYPOINT ["dotnet", "/app/Backend.Api.dll"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled-extra AS worker
+USER $APP_UID
+WORKDIR /app
+COPY --from=build /out/worker /app
+ENTRYPOINT ["dotnet", "/app/Backend.Worker.dll"]
 
 FROM build AS migrations-build
 ARG TARGETARCH

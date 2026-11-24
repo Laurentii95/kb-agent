@@ -8,7 +8,7 @@ Infra/
     compose.yml               # local development stack
     postgres/roles.sql        # local database roles, created when the database volume is initialized
     dev/backend.Dockerfile    # development image of the backend containers
-    backend.Dockerfile        # production images of the backend (api, migrations)
+    backend.Dockerfile        # production images of the backend (api, worker, migrations)
     frontend.Dockerfile       # production image of the web and admin apps
     nginx/default.conf        # nginx configuration of the frontend image
   .k8s/
@@ -104,6 +104,7 @@ The release workflow (`.github/workflows/release.yml`) builds the production ima
 
 ```bash
 docker build -f Infra/.docker/backend.Dockerfile --target api --build-arg GIT_SHA=$(git rev-parse HEAD) -t kb-agent/api:local .
+docker build -f Infra/.docker/backend.Dockerfile --target worker --build-arg GIT_SHA=$(git rev-parse HEAD) -t kb-agent/worker:local .
 docker build -f Infra/.docker/backend.Dockerfile --target migrations -t kb-agent/migrations:local .
 docker build -f Infra/.docker/frontend.Dockerfile --target frontend -t kb-agent/frontend:local .
 ```
@@ -111,10 +112,11 @@ docker build -f Infra/.docker/frontend.Dockerfile --target frontend -t kb-agent/
 | Image | Base | What it contains |
 |---|---|---|
 | `api` | [.NET ASP.NET Core runtime, Ubuntu chiseled](https://learn.microsoft.com/en-us/dotnet/core/docker/container-images) (no shell, non-root) | the backend API, listening on port 8080 |
+| `worker` | same as `api` | the background worker running the queued jobs (emails), with its health endpoints on port 8080 |
 | `migrations` | .NET runtime dependencies, Ubuntu chiseled (no shell, non-root) | a self-contained [EF Core migration bundle](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying#bundles), run with `--connection <connection string of the migrations role>` |
 | `frontend` | [nginx unprivileged](https://github.com/nginx/docker-nginx-unprivileged) (non-root) | the `web` app at `/` and the `admin` app at `/admin/`, on port 8080 |
 
-Both images run with a read-only root filesystem; the only writable path they need is `/tmp`:
+Every image runs with a read-only root filesystem; the only writable path they need is `/tmp`:
 
 ```bash
 docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 kb-agent/frontend:local
