@@ -14,8 +14,8 @@ Infra/
   .k8s/
     cluster/local.yaml        # local k3d cluster, with the pinned k3s version
     platform/                 # cluster components: Traefik Gateway API, public gateway, CloudNativePG
-    base/                     # kb-agent: namespace, api, frontend, database, HTTP route
-    overlays/local/           # local k3d values: locally built images, hostname, small volumes
+    base/                     # kb-agent: namespace, api, worker, frontend, database, HTTP route
+    overlays/local/           # local k3d values: locally built images, hostname, small volumes, Mailpit
 ```
 
 ## Local development stack
@@ -141,8 +141,8 @@ The Kubernetes packaging is tested locally on [k3d](https://k3d.io/), which runs
 |---|---|---|
 | `cluster/local.yaml` | the k3d cluster: one node, k3s version pinned, HTTP on `127.0.0.1:8090` | [k3d config file](https://k3d.io/stable/usage/configfile/) |
 | `platform/` | Traefik with the Gateway API provider, the `public-gateway` Gateway, the CloudNativePG operator | [Traefik Gateway API](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-gateway/), [CloudNativePG](https://cloudnative-pg.io/documentation/current/) |
-| `base/` | the `kb-agent` namespace (`restricted` Pod Security Standard), the `api` and `frontend` Deployments, the `migrations` Job, the Postgres cluster with pgvector and its two roles, the HTTP route | [Kustomize](https://kubectl.docs.kubernetes.io/references/kustomize/), [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
-| `overlays/local/` | the images built locally, the `kb-agent.localhost` hostname, a 1 GB database volume | |
+| `base/` | the `kb-agent` namespace (`restricted` Pod Security Standard), the `api`, `worker` and `frontend` Deployments, the `migrations` Job, the Postgres cluster with pgvector and its two roles, the HTTP route | [Kustomize](https://kubectl.docs.kubernetes.io/references/kustomize/), [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
+| `overlays/local/` | the images built locally, the `kb-agent.localhost` hostname, a 1 GB database volume, a Mailpit server receiving the worker's emails | [Mailpit](https://mailpit.axllent.org/docs/) |
 
 ### Tools
 
@@ -162,7 +162,7 @@ From the repository root, with the production images built as in [Production ima
 
 ```bash
 k3d cluster create --config Infra/.k8s/cluster/local.yaml
-k3d image import kb-agent/api:local kb-agent/migrations:local kb-agent/frontend:local --cluster kb-agent
+k3d image import kb-agent/api:local kb-agent/worker:local kb-agent/migrations:local kb-agent/frontend:local --cluster kb-agent
 
 kubectl apply -k Infra/.k8s/platform
 kubectl -n cnpg-system rollout status deploy/cloudnative-pg     # the operator must run before the database is created
@@ -210,6 +210,8 @@ Once the pods are ready, the `web` app is at <http://kb-agent.localhost:8090> an
 kubectl get pods -A                                   # status of every pod
 kubectl -n kb-agent get cluster                       # Postgres cluster status
 kubectl -n kb-agent logs deploy/api                   # API output
+kubectl -n kb-agent logs deploy/worker                # worker output
+kubectl -n kb-agent port-forward svc/mailpit 8025     # emails sent by the worker, at http://localhost:8025
 ```
 
 After rebuilding an image, import it again and restart its Deployment (`kubectl -n kb-agent rollout restart deploy/api`).
