@@ -148,6 +148,19 @@ public sealed class JobConsumerTests(PostgresFixture fixture)
             .Which.Should().BeEquivalentTo(new { Status = JobStatus.Failed, Attempts = MaxAttempts });
     }
 
+    [Fact]
+    public async Task Counts_the_jobs_of_every_status()
+    {
+        var database = await fixture.CreateDatabaseAsync();
+        await EnqueueAsync(database, new TestJob(Guid.CreateVersion7()));
+        await EnqueueAsync(database, new TestJob(Guid.CreateVersion7()));
+
+        await using var context = CreateContext(database);
+        var counts = CreateConsumer(context).CountByStatus();
+
+        counts.Should().BeEquivalentTo(new Dictionary<JobStatus, int> { [JobStatus.Pending] = 2, [JobStatus.Failed] = 0 });
+    }
+
     private async Task EnqueueAsync(string database, TestJob job)
     {
         await using var context = CreateContext(database);

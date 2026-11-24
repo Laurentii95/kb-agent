@@ -1,0 +1,45 @@
+using System.Globalization;
+using Backend.Testing;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Xunit;
+
+namespace Backend.Worker.Tests;
+
+/// <summary>The worker host of the tests, running jobs from its own empty database and sending emails to Mailpit.</summary>
+public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    /// <summary>The number of attempts after which a failing job is marked failed.</summary>
+    public const int MaxAttempts = 2;
+
+    private readonly PostgresFixture _postgres;
+
+    private readonly MailpitFixture _mailpit;
+
+    public WorkerFactory(PostgresFixture postgres, MailpitFixture mailpit)
+    {
+        _postgres = postgres;
+        _mailpit = mailpit;
+    }
+
+    /// <summary>The connection string of the application role to the database of this worker.</summary>
+    public string ConnectionString { get; private set; } = string.Empty;
+
+    public async ValueTask InitializeAsync()
+    {
+        ConnectionString = await _postgres.CreateDatabaseAsync();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:Default", ConnectionString);
+        builder.UseSetting("Email:Host", _mailpit.SmtpHost);
+        builder.UseSetting("Email:Port", _mailpit.SmtpPort.ToString(CultureInfo.InvariantCulture));
+        builder.UseSetting("Email:Security", "None");
+        builder.UseSetting("Email:FromAddress", "noreply@kb-agent.test");
+        builder.UseSetting("Email:FromName", "kb-agent tests");
+        builder.UseSetting("Queue:MaxAttempts", MaxAttempts.ToString(CultureInfo.InvariantCulture));
+        builder.UseSetting("Queue:RetryDelay", "00:00:01");
+        builder.UseSetting("Queue:PollingInterval", "00:00:00.100");
+    }
+}
