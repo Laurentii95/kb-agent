@@ -52,6 +52,12 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <returns>A new context, owned by the caller.</returns>
     public AppDbContext CreateSchemaOwnerDbContext(TestUser user) => CreateContext(MigrationsConnectionString, user);
 
+    /// <summary>Creates a context connected to the given database, acting as the given user.</summary>
+    /// <param name="connectionString">The connection string returned by <see cref="CreateDatabaseAsync"/>.</param>
+    /// <param name="user">The caller; its tenant drives the query filters and Row-Level Security.</param>
+    /// <returns>A new context, owned by the caller.</returns>
+    public AppDbContext CreateDbContext(string connectionString, TestUser user) => CreateContext(connectionString, user);
+
     /// <summary>Creates an empty migrated database, for tests that cannot share data with other tests.</summary>
     /// <returns>The connection string of the application role to the new database.</returns>
     public async Task<string> CreateDatabaseAsync()
