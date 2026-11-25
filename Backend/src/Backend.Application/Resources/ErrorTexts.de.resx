@@ -54,4 +54,7 @@
   <data name="accounts.confirmation_link_invalid" xml:space="preserve">
     <value>Der Bestätigungslink ist ungültig oder abgelaufen. Fordern Sie einen neuen an.</value>
   </data>
+  <data name="common.request_invalid" xml:space="preserve">
+    <value>Die Anfrage ist fehlerhaft: Prüfen Sie das Format der Werte.</value>
+  </data>
 </root>

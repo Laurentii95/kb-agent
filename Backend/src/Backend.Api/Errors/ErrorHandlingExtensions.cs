@@ -7,13 +7,17 @@ public static class ErrorHandlingExtensions
 {
     private const string TraceIdExtension = "traceId";
 
-    /// <summary>Registers problem responses carrying the trace id of the request, and the global exception handler.</summary>
+    /// <summary>
+    /// Registers problem responses carrying the trace id of the request, and the global exception handler, which also
+    /// answers the requests whose parameters cannot be read, in every environment.
+    /// </summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddErrorHandling(this IServiceCollection services)
     {
         services.AddProblemDetails(options => options.CustomizeProblemDetails = AddTraceId);
         services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
         return services;
     }
 

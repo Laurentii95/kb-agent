@@ -54,4 +54,7 @@
   <data name="accounts.confirmation_link_invalid" xml:space="preserve">
     <value>The confirmation link is not valid or has expired. Request a new one.</value>
   </data>
+  <data name="common.request_invalid" xml:space="preserve">
+    <value>The request is malformed: check the format of its values.</value>
+  </data>
 </root>
