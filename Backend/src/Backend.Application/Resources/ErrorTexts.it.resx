@@ -39,4 +39,19 @@
   <data name="common.antiforgery_invalid" xml:space="preserve">
     <value>Il token di sicurezza della richiesta manca o è scaduto. Ricarica la pagina e riprova.</value>
   </data>
+  <data name="accounts.email_invalid" xml:space="preserve">
+    <value>Inserisci un indirizzo email valido di al massimo 256 caratteri.</value>
+  </data>
+  <data name="accounts.password_invalid" xml:space="preserve">
+    <value>La password deve avere da 12 a 128 caratteri e contenere una lettera minuscola, una maiuscola e una cifra.</value>
+  </data>
+  <data name="accounts.workspace_name_invalid" xml:space="preserve">
+    <value>Inserisci un nome per il workspace di al massimo 200 caratteri.</value>
+  </data>
+  <data name="accounts.language_invalid" xml:space="preserve">
+    <value>La lingua non è supportata.</value>
+  </data>
+  <data name="accounts.confirmation_link_invalid" xml:space="preserve">
+    <value>Il link di conferma non è valido o è scaduto. Richiedine uno nuovo.</value>
+  </data>
 </root>

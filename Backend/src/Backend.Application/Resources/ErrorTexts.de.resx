@@ -39,4 +39,19 @@
   <data name="common.antiforgery_invalid" xml:space="preserve">
     <value>Das Sicherheitstoken der Anfrage fehlt oder ist abgelaufen. Laden Sie die Seite neu und versuchen Sie es erneut.</value>
   </data>
+  <data name="accounts.email_invalid" xml:space="preserve">
+    <value>Geben Sie eine gültige E-Mail-Adresse mit höchstens 256 Zeichen ein.</value>
+  </data>
+  <data name="accounts.password_invalid" xml:space="preserve">
+    <value>Das Passwort muss 12 bis 128 Zeichen lang sein und einen Kleinbuchstaben, einen Großbuchstaben und eine Ziffer enthalten.</value>
+  </data>
+  <data name="accounts.workspace_name_invalid" xml:space="preserve">
+    <value>Geben Sie einen Namen für den Arbeitsbereich mit höchstens 200 Zeichen ein.</value>
+  </data>
+  <data name="accounts.language_invalid" xml:space="preserve">
+    <value>Die Sprache wird nicht unterstützt.</value>
+  </data>
+  <data name="accounts.confirmation_link_invalid" xml:space="preserve">
+    <value>Der Bestätigungslink ist ungültig oder abgelaufen. Fordern Sie einen neuen an.</value>
+  </data>
 </root>
