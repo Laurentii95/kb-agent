@@ -19,6 +19,7 @@ builder.Services.AddSupportedLanguages();
 builder.Services.AddErrorHandling();
 builder.Services.AddApplication();
 builder.Services.AddCurrentUser();
+builder.Services.AddIdentityAccounts();
 builder.Services.AddPersistence();
 if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 {
@@ -30,8 +31,10 @@ builder.Services.AddInternalApiOpenApi();
 var app = builder.Build();
 
 app.UseRequestLogging();
+app.UseAuthentication();
 app.UseRequestLocalization();
 app.UseExceptionHandler();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
