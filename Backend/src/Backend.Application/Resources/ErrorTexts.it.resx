@@ -36,4 +36,7 @@
   <data name="common.unexpected_error" xml:space="preserve">
     <value>Riprova più tardi. Se il problema persiste, contatta l'assistenza indicando il trace id.</value>
   </data>
+  <data name="common.antiforgery_invalid" xml:space="preserve">
+    <value>Il token di sicurezza della richiesta manca o è scaduto. Ricarica la pagina e riprova.</value>
+  </data>
 </root>

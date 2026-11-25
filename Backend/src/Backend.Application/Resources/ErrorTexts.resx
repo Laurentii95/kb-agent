@@ -36,4 +36,7 @@
   <data name="common.unexpected_error" xml:space="preserve">
     <value>Please try again later. If the problem persists, contact support with the trace id.</value>
   </data>
+  <data name="common.antiforgery_invalid" xml:space="preserve">
+    <value>The security token of the request is missing or expired. Reload the page and try again.</value>
+  </data>
 </root>
