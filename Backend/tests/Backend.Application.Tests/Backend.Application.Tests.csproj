@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Backend.Application\Backend.Application.csproj" />
+    <ProjectReference Include="..\Backend.Testing\Backend.Testing.csproj" />
   </ItemGroup>
 
 </Project>
