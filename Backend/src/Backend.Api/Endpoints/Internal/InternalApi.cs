@@ -1,4 +1,5 @@
 using Backend.Api.Endpoints.Common;
+using Backend.Api.Endpoints.Internal.Account;
 using Backend.Api.Endpoints.Internal.Info;
 using Microsoft.AspNetCore.OpenApi;
 
@@ -39,6 +40,7 @@ public static class InternalApi
     {
         var api = app.MapGroup(RoutePrefix).WithGroupName(DocumentName).AddEndpointFilter<AntiforgeryFilter>();
 
+        api.MapAccount();
         api.MapInfo();
 
         return api;

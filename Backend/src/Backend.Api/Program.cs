@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json.Serialization;
 using Backend.Api.Endpoints.Internal;
 using Backend.Api.Errors;
 using Backend.Api.Hosting;
@@ -29,6 +30,8 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
     builder.AddDataProtectionKeys();
 }
 builder.Services.AddProbes();
+builder.Services.ConfigureHttpJsonOptions(
+    options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddInternalApiOpenApi();
 builder.Services.AddInternalApiAntiforgery();
 
