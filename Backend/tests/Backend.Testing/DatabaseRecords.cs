@@ -1,0 +1,69 @@
+using System.Text.Json;
+using Backend.Domain.Audit;
+using Backend.Domain.Tenants;
+using Npgsql;
+using Xunit;
+
+namespace Backend.Testing;
+
+/// <summary>Reads what the use cases stored, as the schema owner, which neither the query filters nor Row-Level Security limit.</summary>
+public sealed class DatabaseRecords
+{
+    private readonly PostgresFixture _postgres;
+
+    public DatabaseRecords(PostgresFixture postgres)
+    {
+        _postgres = postgres;
+    }
+
+    /// <summary>Reads the memberships of a user, in every tenant.</summary>
+    /// <param name="userId">The user.</param>
+    /// <returns>The tenant, its name and the role of the user, for every membership.</returns>
+    public Task<List<(Guid TenantId, string TenantName, TenantRole Role)>> MembershipsOfAsync(Guid userId) =>
+        ReadAsync(
+            "SELECT t.id, t.name, m.role FROM memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = @id",
+            userId,
+            reader => (reader.GetGuid(0), reader.GetString(1), (TenantRole)reader.GetInt16(2)));
+
+    /// <summary>Reads the audit trail of a tenant.</summary>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>The action and actor of every event, oldest first.</returns>
+    public Task<List<(AuditAction Action, AuditActorType ActorType, Guid? ActorId)>> AuditEventsOfAsync(Guid tenantId) =>
+        ReadAsync(
+            "SELECT action, actor_type, actor_id FROM audit_events WHERE tenant_id = @id ORDER BY occurred_at, id",
+            tenantId,
+            reader => ((AuditAction)reader.GetInt16(0), (AuditActorType)reader.GetInt16(1), reader.IsDBNull(2) ? (Guid?)null : reader.GetGuid(2)));
+
+    /// <summary>Reads the emails queued for a recipient.</summary>
+    /// <param name="recipient">The address of the recipient.</param>
+    /// <returns>The subject and the link of every queued email, oldest first.</returns>
+    public Task<List<(string Subject, Uri Link)>> QueuedEmailsToAsync(string recipient) =>
+        ReadAsync(
+            "SELECT payload FROM jobs WHERE type = 'SendEmail' AND payload->>'Recipient' = @id ORDER BY created_at, id",
+            recipient,
+            reader => ReadEmail(JsonDocument.Parse(reader.GetString(0)).RootElement));
+
+    private static (string Subject, Uri Link) ReadEmail(JsonElement payload)
+    {
+        var content = payload.GetProperty("Content");
+        return (content.GetProperty("Subject").GetString() ?? string.Empty,
+            new Uri(content.GetProperty("Action").GetProperty("Url").GetString() ?? string.Empty));
+    }
+
+    private async Task<List<T>> ReadAsync<T, TKey>(string sql, TKey key, Func<NpgsqlDataReader, T> read)
+        where TKey : notnull
+    {
+        await using var connection = new NpgsqlConnection(_postgres.MigrationsConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("id", key);
+        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        var values = new List<T>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+        {
+            values.Add(read(reader));
+        }
+
+        return values;
+    }
+}
