@@ -13,7 +13,7 @@ const string ServiceName = "worker";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddObservability(ServiceName);
-builder.Services.AddApplication(includeJobHandlers: true);
+builder.Services.AddApplication(jobHandlers: true);
 builder.Services.AddCurrentUser();
 builder.Services.AddPersistence();
 builder.Services.AddEmail();

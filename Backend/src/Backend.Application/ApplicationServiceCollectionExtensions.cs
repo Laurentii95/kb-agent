@@ -13,13 +13,14 @@ namespace Backend.Application;
 public static class ApplicationServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the command and query handlers with their validators and pipeline behaviors; the handlers of
-    /// background jobs only when requested, so a process that does not run jobs can never run one inline.
+    /// Registers either the handlers of the use cases or those of the background jobs, with their validators and
+    /// pipeline behaviors: a process that does not run jobs can never run one inline, and the worker never needs the
+    /// dependencies of the use cases.
     /// </summary>
     /// <param name="services">The application services.</param>
-    /// <param name="includeJobHandlers">Whether to register the handlers of background jobs, for the worker.</param>
+    /// <param name="jobHandlers">Whether to register the handlers of the background jobs, for the worker, instead of the use cases.</param>
     /// <returns>The same services, for chaining.</returns>
-    public static IServiceCollection AddApplication(this IServiceCollection services, bool includeJobHandlers = false)
+    public static IServiceCollection AddApplication(this IServiceCollection services, bool jobHandlers = false)
     {
         services.AddOptions<MediatROptions>()
             .BindConfiguration(MediatROptions.SectionName)
@@ -33,7 +34,7 @@ public static class ApplicationServiceCollectionExtensions
         {
             configuration.LicenseKeyFactory = provider => provider.GetRequiredService<IOptions<MediatROptions>>().Value.LicenseKey;
             configuration.RegisterServicesFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
-            configuration.TypeEvaluator = type => includeJobHandlers || !IsJobHandler(type);
+            configuration.TypeEvaluator = type => IsJobHandler(type) == jobHandlers;
             configuration.AddOpenBehavior(typeof(TracingBehavior<,>));
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
             configuration.AddOpenBehavior(typeof(TransactionBehavior<,>));
