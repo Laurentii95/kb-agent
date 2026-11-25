@@ -45,6 +45,33 @@ public sealed class RowLevelSecurityTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task Shows_only_the_own_memberships_of_the_user_when_no_tenant_is_active()
+    {
+        var owner = await fixture.CreateTenantAsync();
+        await fixture.CreateTenantAsync();
+        owner.TenantId = null;
+
+        var userIds = await ReadGuidsAsync(owner, "SELECT user_id FROM memberships");
+
+        userIds.Should().Equal(owner.Id);
+    }
+
+    [Fact]
+    public async Task Rejects_memberships_of_the_user_written_when_no_tenant_is_active()
+    {
+        var owner = await fixture.CreateTenantAsync();
+        var other = await fixture.CreateTenantAsync();
+        owner.TenantId = null;
+        await using var context = fixture.CreateDbContext(owner);
+        context.Memberships.Add(Membership.Create(other.ActiveTenantId, owner.Id, TenantRole.Member, DateTimeOffset.UnixEpoch));
+
+        var save = () => context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        (await save.Should().ThrowAsync<DbUpdateException>())
+            .WithInnerException<PostgresException>().Which.SqlState.Should().Be(InsufficientPrivilege);
+    }
+
+    [Fact]
     public async Task Rejects_rows_written_for_another_tenant()
     {
         var owner = await fixture.CreateTenantAsync();
