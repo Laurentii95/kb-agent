@@ -74,6 +74,65 @@
         }
       }
     },
+    "/api/internal/account/login": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/internal/account/logout": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "Logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/internal/account/session": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "GetSession",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSessionResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -124,6 +183,39 @@
           }
         }
       },
+      "GetSessionResponse": {
+        "required": [
+          "userId",
+          "email",
+          "language",
+          "tenantId",
+          "tenantName",
+          "tenantRole"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": "string"
+          },
+          "tenantRole": {
+            "$ref": "#/components/schemas/TenantRole"
+          }
+        }
+      },
       "Language": {
         "enum": [
           "En",
@@ -131,6 +223,21 @@
           "De",
           "Es"
         ]
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
       },
       "ResendEmailConfirmationRequest": {
         "required": [
@@ -165,6 +272,13 @@
             "$ref": "#/components/schemas/Language"
           }
         }
+      },
+      "TenantRole": {
+        "enum": [
+          "Owner",
+          "Admin",
+          "Member"
+        ]
       }
     }
   },
