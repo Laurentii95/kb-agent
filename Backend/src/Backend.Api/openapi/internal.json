@@ -5,6 +5,75 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/internal/account/sign-up": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "SignUp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/internal/account/confirm-email": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "ConfirmEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/internal/account/resend-email-confirmation": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "ResendEmailConfirmation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendEmailConfirmationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -28,6 +97,22 @@
   },
   "components": {
     "schemas": {
+      "ConfirmEmailRequest": {
+        "required": [
+          "userId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
       "GetInfoResponse": {
         "required": [
           "version"
@@ -38,10 +123,55 @@
             "type": "string"
           }
         }
+      },
+      "Language": {
+        "enum": [
+          "En",
+          "It",
+          "De",
+          "Es"
+        ]
+      },
+      "ResendEmailConfirmationRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "SignUpRequest": {
+        "required": [
+          "email",
+          "password",
+          "workspaceName",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "workspaceName": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        }
       }
     }
   },
   "tags": [
+    {
+      "name": "Account"
+    },
     {
       "name": "Info"
     }
