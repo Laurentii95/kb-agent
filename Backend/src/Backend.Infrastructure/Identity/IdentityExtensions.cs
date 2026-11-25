@@ -1,3 +1,4 @@
+using Backend.Application.Common.Abstractions;
 using Backend.Domain.Accounts;
 using Backend.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
@@ -32,6 +33,7 @@ public static class IdentityExtensions
             .AddDefaultTokenProviders();
         services.ConfigureApplicationCookie(ConfigureCookie);
         services.AddAuthorization();
+        services.AddScoped<IUserAccounts, UserAccounts>();
         return services;
     }
 
