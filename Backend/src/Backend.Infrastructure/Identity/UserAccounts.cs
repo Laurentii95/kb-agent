@@ -31,6 +31,37 @@ public sealed class UserAccounts : IUserAccounts
         return ToAccount(user);
     }
 
+    public async Task<PasswordCheck> CheckPasswordAsync(string email, string password)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            SpendHashingTime(password);
+            return new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
+        }
+
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
+        }
+
+        if (!await _userManager.CheckPasswordAsync(user, password))
+        {
+            await _userManager.AccessFailedAsync(user);
+            return await _userManager.IsLockedOutAsync(user)
+                ? new PasswordCheck(PasswordCheckOutcome.LockedOut, ToAccount(user))
+                : new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
+        }
+
+        if (!user.EmailConfirmed)
+        {
+            return new PasswordCheck(PasswordCheckOutcome.EmailNotConfirmed, ToAccount(user));
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
+        return new PasswordCheck(PasswordCheckOutcome.Succeeded, ToAccount(user));
+    }
+
     public async Task<string> CreateEmailConfirmationTokenAsync(Guid userId) =>
         await _userManager.GenerateEmailConfirmationTokenAsync(await FindRequiredAsync(userId));
 
@@ -40,6 +71,9 @@ public sealed class UserAccounts : IUserAccounts
 
     public async Task<string> CreatePasswordResetTokenAsync(Guid userId) =>
         await _userManager.GeneratePasswordResetTokenAsync(await FindRequiredAsync(userId));
+
+    private void SpendHashingTime(string password) =>
+        _userManager.PasswordHasher.HashPassword(User.Create(string.Empty, Language.En), password);
 
     private static UserAccount ToAccount(User user) =>
         new(user.Id, user.Email ?? throw new InvalidOperationException("Every account has an email address."),
