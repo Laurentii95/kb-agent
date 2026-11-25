@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Backend.Api.Tests;
 
-/// <summary>The API host of the tests, connected to the shared test database with its own Data Protection certificate.</summary>
+/// <summary>
+/// The API host of the tests, called over HTTPS like behind the gateway, connected to the shared test database with its
+/// own Data Protection certificate.
+/// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly PostgresFixture _postgres;
@@ -14,6 +17,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     public ApiFactory(PostgresFixture postgres)
     {
         _postgres = postgres;
+        ClientOptions.BaseAddress = new Uri("https://localhost");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
