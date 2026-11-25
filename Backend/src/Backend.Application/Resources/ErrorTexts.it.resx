@@ -54,4 +54,7 @@
   <data name="accounts.confirmation_link_invalid" xml:space="preserve">
     <value>Il link di conferma non è valido o è scaduto. Richiedine uno nuovo.</value>
   </data>
+  <data name="common.request_invalid" xml:space="preserve">
+    <value>La richiesta non è formata correttamente: controlla il formato dei valori.</value>
+  </data>
 </root>
