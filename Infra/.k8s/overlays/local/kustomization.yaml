@@ -27,6 +27,12 @@ patches:
       - op: replace
         path: /spec/storage/size
         value: 1Gi
+  - target: { kind: Deployment, name: api }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - { name: AccountLinks__AdminBaseUrl, value: "http://kb-agent.localhost:8090/admin/" }
   - target: { kind: Deployment, name: worker }
     patch: |-
       - op: add

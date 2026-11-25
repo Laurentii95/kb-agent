@@ -1,3 +1,4 @@
+using Backend.Application.Accounts;
 using Backend.Application.Common;
 using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
@@ -41,6 +42,22 @@ public static class ApplicationServiceCollectionExtensions
         });
         services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
 
+        return services;
+    }
+
+    /// <summary>Registers the links of the account emails, with the address of the admin app validated at startup.</summary>
+    /// <param name="services">The application services.</param>
+    /// <returns>The same services, for chaining.</returns>
+    public static IServiceCollection AddAccountLinks(this IServiceCollection services)
+    {
+        services.AddOptions<AccountLinksOptions>()
+            .BindConfiguration(AccountLinksOptions.SectionName)
+            .ValidateDataAnnotations()
+            .Validate(
+                options => options.AdminBaseUrl.EndsWith('/'),
+                $"{AccountLinksOptions.SectionName}:{nameof(AccountLinksOptions.AdminBaseUrl)} ends with a slash.")
+            .ValidateOnStart();
+        services.AddSingleton<AccountLinks>();
         return services;
     }
 

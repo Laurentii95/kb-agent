@@ -20,6 +20,7 @@ builder.Services.AddForwardedScheme();
 builder.Services.AddSupportedLanguages();
 builder.Services.AddErrorHandling();
 builder.Services.AddApplication();
+builder.Services.AddAccountLinks();
 builder.Services.AddCurrentUser();
 builder.Services.AddIdentityAccounts();
 builder.Services.AddPersistence();
