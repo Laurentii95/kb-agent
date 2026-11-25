@@ -1,14 +1,20 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Audit;
 using Backend.Domain.Tenants;
+using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Queue;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Infrastructure.Persistence;
 
-/// <summary>The EF Core context of the application database, with every tenant-owned entity filtered by the active tenant.</summary>
-public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyContext
+/// <summary>
+/// The EF Core context of the application database: the global user accounts, and every tenant-owned entity filtered
+/// by the active tenant.
+/// </summary>
+public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContext, IDataProtectionKeyContext
 {
     private readonly ICurrentUser _currentUser;
 
@@ -42,6 +48,10 @@ public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyC
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         modelBuilder.Entity<Tenant>().HasQueryFilter(tenant => tenant.Id == ActiveTenantId);
