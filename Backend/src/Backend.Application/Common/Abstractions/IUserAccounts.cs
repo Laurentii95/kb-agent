@@ -11,6 +11,11 @@ public interface IUserAccounts
     /// <returns>The account, or <see langword="null"/> when no account uses the address.</returns>
     public Task<UserAccount?> FindByEmailAsync(string email);
 
+    /// <summary>Finds an account by its identifier.</summary>
+    /// <param name="userId">The identifier of the user.</param>
+    /// <returns>The account, or <see langword="null"/> when it does not exist.</returns>
+    public Task<UserAccount?> FindByIdAsync(Guid userId);
+
     /// <summary>Creates an account with an unconfirmed email address; it is saved at once, in the current transaction.</summary>
     /// <param name="email">The email address, not used by another account.</param>
     /// <param name="password">The password, valid for the password policy.</param>
