@@ -1,3 +1,4 @@
+using Backend.Infrastructure.Identity;
 using Microsoft.AspNetCore.Localization;
 
 namespace Backend.Api.Localization;
@@ -9,7 +10,10 @@ public static class SupportedLanguagesExtensions
 
     private static readonly string[] SupportedLanguages = ["en", "it", "de", "es"];
 
-    /// <summary>Registers the localized texts and resolves the language of each request from its Accept-Language header, falling back to English.</summary>
+    /// <summary>
+    /// Registers the localized texts and resolves the language of each request from the signed-in user's language,
+    /// then from its Accept-Language header, falling back to English.
+    /// </summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddSupportedLanguages(this IServiceCollection services)
@@ -20,8 +24,17 @@ public static class SupportedLanguagesExtensions
             options.SetDefaultCulture(DefaultLanguage)
                 .AddSupportedCultures(SupportedLanguages)
                 .AddSupportedUICultures(SupportedLanguages);
-            options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+            options.RequestCultureProviders =
+            [
+                new CustomRequestCultureProvider(ReadUserLanguageAsync),
+                new AcceptLanguageHeaderRequestCultureProvider(),
+            ];
         });
         return services;
     }
+
+    private static Task<ProviderCultureResult?> ReadUserLanguageAsync(HttpContext context) =>
+        Task.FromResult(context.User.FindFirst(CurrentUserClaimTypes.Language)?.Value is { } language
+            ? new ProviderCultureResult(language)
+            : null);
 }
