@@ -43,6 +43,13 @@ public interface IUserAccounts
     /// <returns>Whether the address is confirmed; false when the account does not exist or the token is not valid.</returns>
     public Task<bool> ConfirmEmailAsync(Guid userId, string token);
 
+    /// <summary>Sets a new password with the token sent to the account, and lifts any lockout.</summary>
+    /// <param name="userId">The account.</param>
+    /// <param name="token">The token from the password reset link.</param>
+    /// <param name="newPassword">The new password, valid for the password policy.</param>
+    /// <returns>Whether the password changed; false when the account does not exist or the token is not valid.</returns>
+    public Task<bool> ResetPasswordAsync(Guid userId, string token, string newPassword);
+
     /// <summary>Creates the token that lets the owner of an account choose a new password.</summary>
     /// <param name="userId">The existing account.</param>
     /// <returns>The token, to be sent only to the email address of the account.</returns>
