@@ -1,6 +1,7 @@
 using Backend.Application.Common;
 using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
+using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,8 +13,8 @@ namespace Backend.Application;
 public static class ApplicationServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the command and query handlers with their pipeline behaviors; the handlers of background jobs only
-    /// when requested, so a process that does not run jobs can never run one inline.
+    /// Registers the command and query handlers with their validators and pipeline behaviors; the handlers of
+    /// background jobs only when requested, so a process that does not run jobs can never run one inline.
     /// </summary>
     /// <param name="services">The application services.</param>
     /// <param name="includeJobHandlers">Whether to register the handlers of background jobs, for the worker.</param>
@@ -34,7 +35,9 @@ public static class ApplicationServiceCollectionExtensions
             configuration.RegisterServicesFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
             configuration.TypeEvaluator = type => includeJobHandlers || !IsJobHandler(type);
             configuration.AddOpenBehavior(typeof(TracingBehavior<,>));
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
+        services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
 
         return services;
     }
