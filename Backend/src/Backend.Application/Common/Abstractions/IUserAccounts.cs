@@ -1,0 +1,30 @@
+using Backend.Application.Accounts;
+using Backend.Domain.Accounts;
+
+namespace Backend.Application.Common.Abstractions;
+
+/// <summary>The user accounts, global to the platform, with their passwords and email tokens.</summary>
+public interface IUserAccounts
+{
+    /// <summary>Finds the account of an email address.</summary>
+    /// <param name="email">The email address.</param>
+    /// <returns>The account, or <see langword="null"/> when no account uses the address.</returns>
+    public Task<UserAccount?> FindByEmailAsync(string email);
+
+    /// <summary>Creates an account with an unconfirmed email address; it is saved at once, in the current transaction.</summary>
+    /// <param name="email">The email address, not used by another account.</param>
+    /// <param name="password">The password, valid for the password policy.</param>
+    /// <param name="language">The language of the user.</param>
+    /// <returns>The new account.</returns>
+    public Task<UserAccount> CreateAsync(string email, string password, Language language);
+
+    /// <summary>Creates the token that confirms the email address of an account.</summary>
+    /// <param name="userId">The existing account.</param>
+    /// <returns>The token, to be sent only to the address it confirms.</returns>
+    public Task<string> CreateEmailConfirmationTokenAsync(Guid userId);
+
+    /// <summary>Creates the token that lets the owner of an account choose a new password.</summary>
+    /// <param name="userId">The existing account.</param>
+    /// <returns>The token, to be sent only to the email address of the account.</returns>
+    public Task<string> CreatePasswordResetTokenAsync(Guid userId);
+}
