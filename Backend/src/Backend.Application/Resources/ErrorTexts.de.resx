@@ -57,4 +57,16 @@
   <data name="common.request_invalid" xml:space="preserve">
     <value>Die Anfrage ist fehlerhaft: Prüfen Sie das Format der Werte.</value>
   </data>
+  <data name="accounts.invalid_credentials" xml:space="preserve">
+    <value>Die E-Mail-Adresse oder das Passwort ist nicht korrekt. Nach mehreren Fehlversuchen wird die Anmeldung für einige Minuten gesperrt.</value>
+  </data>
+  <data name="accounts.email_not_confirmed" xml:space="preserve">
+    <value>Bestätigen Sie vor der Anmeldung Ihre E-Mail-Adresse über den Link, den wir Ihnen gesendet haben.</value>
+  </data>
+  <data name="accounts.session_invalid" xml:space="preserve">
+    <value>Ihre Sitzung ist nicht mehr gültig. Melden Sie sich erneut an.</value>
+  </data>
+  <data name="accounts.reset_link_invalid" xml:space="preserve">
+    <value>Der Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen. Fordern Sie einen neuen an.</value>
+  </data>
 </root>
