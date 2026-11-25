@@ -1,0 +1,22 @@
+using Backend.Domain.Accounts;
+using Microsoft.AspNetCore.Identity;
+
+namespace Backend.Infrastructure.Identity;
+
+/// <summary>A person with an account, global to the platform; tenants are reached through memberships.</summary>
+public sealed class User : IdentityUser<Guid>
+{
+    private User()
+    {
+    }
+
+    /// <summary>The language of the UI and of the emails sent to the user.</summary>
+    public Language Language { get; private set; }
+
+    /// <summary>Creates a user with a new identifier and an unconfirmed email.</summary>
+    /// <param name="email">The email address, also used as user name.</param>
+    /// <param name="language">The language chosen by the user.</param>
+    /// <returns>The new user, not yet stored.</returns>
+    public static User Create(string email, Language language) =>
+        new() { Id = Guid.CreateVersion7(), UserName = email, Email = email, Language = language };
+}
