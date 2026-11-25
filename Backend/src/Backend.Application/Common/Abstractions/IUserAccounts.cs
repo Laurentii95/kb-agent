@@ -23,6 +23,12 @@ public interface IUserAccounts
     /// <returns>The token, to be sent only to the address it confirms.</returns>
     public Task<string> CreateEmailConfirmationTokenAsync(Guid userId);
 
+    /// <summary>Confirms the email address of an account with the token sent to it.</summary>
+    /// <param name="userId">The account.</param>
+    /// <param name="token">The token from the confirmation link.</param>
+    /// <returns>Whether the address is confirmed; false when the account does not exist or the token is not valid.</returns>
+    public Task<bool> ConfirmEmailAsync(Guid userId, string token);
+
     /// <summary>Creates the token that lets the owner of an account choose a new password.</summary>
     /// <param name="userId">The existing account.</param>
     /// <returns>The token, to be sent only to the email address of the account.</returns>

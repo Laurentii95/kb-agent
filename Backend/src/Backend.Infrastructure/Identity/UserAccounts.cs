@@ -34,6 +34,10 @@ public sealed class UserAccounts : IUserAccounts
     public async Task<string> CreateEmailConfirmationTokenAsync(Guid userId) =>
         await _userManager.GenerateEmailConfirmationTokenAsync(await FindRequiredAsync(userId));
 
+    public async Task<bool> ConfirmEmailAsync(Guid userId, string token) =>
+        await _userManager.FindByIdAsync(userId.ToString()) is { } user
+        && (await _userManager.ConfirmEmailAsync(user, token)).Succeeded;
+
     public async Task<string> CreatePasswordResetTokenAsync(Guid userId) =>
         await _userManager.GeneratePasswordResetTokenAsync(await FindRequiredAsync(userId));
 
