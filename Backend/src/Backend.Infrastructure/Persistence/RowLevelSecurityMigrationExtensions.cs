@@ -7,7 +7,13 @@ internal static class RowLevelSecurityMigrationExtensions
 {
     private const string ActiveTenant = $"NULLIF(current_setting('{TenantSessionInterceptor.TenantSetting}', true), '')::uuid";
 
+    private const string CurrentUser = $"NULLIF(current_setting('{TenantSessionInterceptor.UserSetting}', true), '')::uuid";
+
     private const string TenantIdColumn = "tenant_id";
+
+    private const string UserIdColumn = "user_id";
+
+    private const string OwnRowsPolicy = "own_rows";
 
     /// <summary>Lets the application role read and write only the rows of the active tenant.</summary>
     /// <param name="migrationBuilder">The migration being built.</param>
@@ -20,6 +26,18 @@ internal static class RowLevelSecurityMigrationExtensions
         migrationBuilder.Sql(
             $"CREATE POLICY tenant_isolation ON {table} USING ({tenantColumn} = {ActiveTenant}) WITH CHECK ({tenantColumn} = {ActiveTenant});");
     }
+
+    /// <summary>Lets the application role also read the rows of the current user, in every tenant.</summary>
+    /// <param name="migrationBuilder">The migration being built.</param>
+    /// <param name="table">The tenant-owned table with a column referencing the user.</param>
+    public static void EnableOwnRowsRead(this MigrationBuilder migrationBuilder, string table)
+        => migrationBuilder.Sql($"CREATE POLICY {OwnRowsPolicy} ON {table} FOR SELECT USING ({UserIdColumn} = {CurrentUser});");
+
+    /// <summary>Withdraws the read access granted by <see cref="EnableOwnRowsRead"/>.</summary>
+    /// <param name="migrationBuilder">The migration being built.</param>
+    /// <param name="table">The table the access was granted on.</param>
+    public static void DisableOwnRowsRead(this MigrationBuilder migrationBuilder, string table)
+        => migrationBuilder.Sql($"DROP POLICY {OwnRowsPolicy} ON {table};");
 
     /// <summary>Gives the application role read and write access to every table and sequence the migrations role creates from now on.</summary>
     /// <param name="migrationBuilder">The migration being built.</param>

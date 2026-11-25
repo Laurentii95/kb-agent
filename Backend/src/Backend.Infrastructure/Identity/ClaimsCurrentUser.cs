@@ -5,21 +5,35 @@ using Microsoft.AspNetCore.Http;
 
 namespace Backend.Infrastructure.Identity;
 
-/// <summary>The current user read from the claims of the authenticated principal of the HTTP request.</summary>
+/// <summary>
+/// The current user read from the claims of the authenticated principal of the HTTP request, unless an account use
+/// case acts as a user before sign-in.
+/// </summary>
 public sealed class ClaimsCurrentUser : ICurrentUser
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
+
+    private ActingUser? _actingUser;
 
     public ClaimsCurrentUser(IHttpContextAccessor httpContextAccessor)
     {
         _httpContextAccessor = httpContextAccessor;
     }
 
-    public Guid? UserId => ReadGuid(CurrentUserClaimTypes.UserId);
+    public Guid? UserId => _actingUser is { } acting ? acting.UserId : ReadGuid(CurrentUserClaimTypes.UserId);
 
-    public Guid? TenantId => ReadGuid(CurrentUserClaimTypes.TenantId);
+    public Guid? TenantId => _actingUser is { } acting ? acting.TenantId : ReadGuid(CurrentUserClaimTypes.TenantId);
 
-    public TenantRole? TenantRole =>
+    public TenantRole? TenantRole => _actingUser is { } acting ? acting.TenantRole : ReadRole();
+
+    /// <summary>Acts as a user for the rest of the request, instead of the authenticated principal.</summary>
+    /// <param name="userId">The user the request acts as.</param>
+    /// <param name="tenantId">The tenant to act in, if any.</param>
+    /// <param name="tenantRole">The role of the user in that tenant, if any.</param>
+    internal void ActAs(Guid userId, Guid? tenantId, TenantRole? tenantRole) =>
+        _actingUser = new ActingUser(userId, tenantId, tenantRole);
+
+    private TenantRole? ReadRole() =>
         Enum.TryParse<TenantRole>(ReadClaim(CurrentUserClaimTypes.TenantRole), ignoreCase: false, out var role)
         && Enum.IsDefined(role)
             ? role
@@ -32,4 +46,6 @@ public sealed class ClaimsCurrentUser : ICurrentUser
         var principal = _httpContextAccessor.HttpContext?.User;
         return principal?.Identity?.IsAuthenticated == true ? principal.FindFirstValue(claimType) : null;
     }
+
+    private sealed record ActingUser(Guid UserId, Guid? TenantId, TenantRole? TenantRole);
 }
