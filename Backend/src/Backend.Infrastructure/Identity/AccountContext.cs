@@ -20,6 +20,24 @@ public sealed class AccountContext : IAccountContext
     }
 
     public async Task ActAsAsync(Guid userId, Guid? tenantId, TenantRole? tenantRole, CancellationToken cancellationToken)
+        => await ActAsUserAsync(userId, tenantId, tenantRole, cancellationToken);
+
+    public async Task<IReadOnlyList<Membership>> ListMembershipsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        await ActAsUserAsync(userId, tenantId: null, tenantRole: null, cancellationToken);
+
+        // The query filter shows only the active tenant, and here there is none on purpose: Row-Level Security still
+        // limits the rows to the memberships of this user.
+        return await _dbContext.Memberships
+            .IgnoreQueryFilters()
+            .Where(membership => membership.UserId == userId)
+            .OrderBy(membership => membership.CreatedAt)
+            .ThenBy(membership => membership.Id)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
+    private async Task ActAsUserAsync(Guid userId, Guid? tenantId, TenantRole? tenantRole, CancellationToken cancellationToken)
     {
         _currentUser.ActAs(userId, tenantId, tenantRole);
         var connection = _dbContext.Database.GetDbConnection();

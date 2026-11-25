@@ -15,4 +15,10 @@ public interface IAccountContext
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <returns>A task completed once the data access acts as the user.</returns>
     public Task ActAsAsync(Guid userId, Guid? tenantId, TenantRole? tenantRole, CancellationToken cancellationToken);
+
+    /// <summary>Lists the memberships of a user in every tenant, acting as that user without an active tenant.</summary>
+    /// <param name="userId">The user the request acts as from now on.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <returns>The memberships of the user, oldest first.</returns>
+    public Task<IReadOnlyList<Membership>> ListMembershipsAsync(Guid userId, CancellationToken cancellationToken);
 }
