@@ -18,6 +18,9 @@ public sealed class UserAccounts : IUserAccounts
     public async Task<UserAccount?> FindByEmailAsync(string email) =>
         await _userManager.FindByEmailAsync(email) is { } user ? ToAccount(user) : null;
 
+    public async Task<UserAccount?> FindByIdAsync(Guid userId) =>
+        await _userManager.FindByIdAsync(userId.ToString()) is { } user ? ToAccount(user) : null;
+
     public async Task<UserAccount> CreateAsync(string email, string password, Language language)
     {
         var user = User.Create(email, language);
