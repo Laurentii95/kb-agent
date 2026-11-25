@@ -39,4 +39,19 @@
   <data name="common.antiforgery_invalid" xml:space="preserve">
     <value>Falta el token de seguridad de la solicitud o ha caducado. Recarga la página e inténtalo de nuevo.</value>
   </data>
+  <data name="accounts.email_invalid" xml:space="preserve">
+    <value>Introduce una dirección de correo válida de 256 caracteres como máximo.</value>
+  </data>
+  <data name="accounts.password_invalid" xml:space="preserve">
+    <value>La contraseña debe tener entre 12 y 128 caracteres y contener una letra minúscula, una mayúscula y un dígito.</value>
+  </data>
+  <data name="accounts.workspace_name_invalid" xml:space="preserve">
+    <value>Introduce un nombre para el espacio de trabajo de 200 caracteres como máximo.</value>
+  </data>
+  <data name="accounts.language_invalid" xml:space="preserve">
+    <value>El idioma no es compatible.</value>
+  </data>
+  <data name="accounts.confirmation_link_invalid" xml:space="preserve">
+    <value>El enlace de confirmación no es válido o ha caducado. Solicita uno nuevo.</value>
+  </data>
 </root>
