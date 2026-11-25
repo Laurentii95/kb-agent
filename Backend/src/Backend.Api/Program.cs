@@ -1,5 +1,7 @@
 using System.Reflection;
 using Backend.Api.Endpoints.Internal;
+using Backend.Api.Errors;
+using Backend.Api.Localization;
 using Backend.Application;
 using Backend.Infrastructure.DataProtection;
 using Backend.Infrastructure.HealthChecks;
@@ -13,6 +15,8 @@ const string OpenApiDocumentGenerator = "GetDocument.Insider";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddObservability(ServiceName);
+builder.Services.AddSupportedLanguages();
+builder.Services.AddErrorHandling();
 builder.Services.AddApplication();
 builder.Services.AddCurrentUser();
 builder.Services.AddPersistence();
@@ -26,6 +30,8 @@ builder.Services.AddInternalApiOpenApi();
 var app = builder.Build();
 
 app.UseRequestLogging();
+app.UseRequestLocalization();
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
