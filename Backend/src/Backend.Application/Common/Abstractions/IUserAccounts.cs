@@ -18,6 +18,15 @@ public interface IUserAccounts
     /// <returns>The new account.</returns>
     public Task<UserAccount> CreateAsync(string email, string password, Language language);
 
+    /// <summary>
+    /// Checks the password of an account at sign-in: a wrong password counts as a failed attempt, enough failed
+    /// attempts lock the account out for a while, and a right password resets the count.
+    /// </summary>
+    /// <param name="email">The email address of the account.</param>
+    /// <param name="password">The password entered by the caller.</param>
+    /// <returns>The outcome, with the account unless the credentials are invalid.</returns>
+    public Task<PasswordCheck> CheckPasswordAsync(string email, string password);
+
     /// <summary>Creates the token that confirms the email address of an account.</summary>
     /// <param name="userId">The existing account.</param>
     /// <returns>The token, to be sent only to the address it confirms.</returns>
