@@ -72,6 +72,19 @@ public sealed class UserAccounts : IUserAccounts
         await _userManager.FindByIdAsync(userId.ToString()) is { } user
         && (await _userManager.ConfirmEmailAsync(user, token)).Succeeded;
 
+    public async Task<bool> ResetPasswordAsync(Guid userId, string token, string newPassword)
+    {
+        if (await _userManager.FindByIdAsync(userId.ToString()) is not { } user
+            || !(await _userManager.ResetPasswordAsync(user, token, newPassword)).Succeeded)
+        {
+            return false;
+        }
+
+        await _userManager.SetLockoutEndDateAsync(user, lockoutEnd: null);
+        await _userManager.ResetAccessFailedCountAsync(user);
+        return true;
+    }
+
     public async Task<string> CreatePasswordResetTokenAsync(Guid userId) =>
         await _userManager.GeneratePasswordResetTokenAsync(await FindRequiredAsync(userId));
 
