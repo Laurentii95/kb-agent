@@ -1,6 +1,6 @@
 namespace Backend.Api.Endpoints.Internal.Account;
 
-/// <summary>Route table of the account of the caller: sign-up, email confirmation, sign-in and session.</summary>
+/// <summary>Route table of the account of the caller: sign-up, email confirmation, sign-in, session and password reset.</summary>
 public static class AccountEndpoints
 {
     /// <summary>Maps the routes of the account group.</summary>
@@ -15,5 +15,7 @@ public static class AccountEndpoints
         group.MapPost("/login", Login.HandleAsync).WithName(nameof(Login));
         group.MapPost("/logout", Logout.HandleAsync).WithName(nameof(Logout));
         group.MapGet("/session", GetSession.HandleAsync).WithName(nameof(GetSession));
+        group.MapPost("/request-password-reset", RequestPasswordReset.HandleAsync).WithName(nameof(RequestPasswordReset));
+        group.MapPost("/reset-password", ResetPassword.HandleAsync).WithName(nameof(ResetPassword));
     }
 }
