@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmailConfirmation.Subject" xml:space="preserve">
+    <value>Confirm your kb-agent account</value>
+  </data>
+  <data name="EmailConfirmation.Heading" xml:space="preserve">
+    <value>Confirm your email address</value>
+  </data>
+  <data name="EmailConfirmation.Paragraph1" xml:space="preserve">
+    <value>Thank you for signing up to kb-agent.</value>
+  </data>
+  <data name="EmailConfirmation.Paragraph2" xml:space="preserve">
+    <value>Confirm your email address to activate your account.</value>
+  </data>
+  <data name="EmailConfirmation.Action" xml:space="preserve">
+    <value>Confirm email</value>
+  </data>
+  <data name="AccountAlreadyExists.Subject" xml:space="preserve">
+    <value>Sign-up attempt with your email address</value>
+  </data>
+  <data name="AccountAlreadyExists.Heading" xml:space="preserve">
+    <value>You already have an account</value>
+  </data>
+  <data name="AccountAlreadyExists.Paragraph1" xml:space="preserve">
+    <value>Someone tried to create a kb-agent account with this email address, which already has one.</value>
+  </data>
+  <data name="AccountAlreadyExists.Paragraph2" xml:space="preserve">
+    <value>If it was you, sign in with your password, or reset it with the button below if you forgot it.</value>
+  </data>
+  <data name="AccountAlreadyExists.Action" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="PasswordReset.Subject" xml:space="preserve">
+    <value>Reset your kb-agent password</value>
+  </data>
+  <data name="PasswordReset.Heading" xml:space="preserve">
+    <value>Reset your password</value>
+  </data>
+  <data name="PasswordReset.Paragraph1" xml:space="preserve">
+    <value>We received a request to reset the password of your kb-agent account.</value>
+  </data>
+  <data name="PasswordReset.Paragraph2" xml:space="preserve">
+    <value>Choose a new password with the button below. If you did not ask for it, ignore this email: your password does not change.</value>
+  </data>
+  <data name="PasswordReset.Action" xml:space="preserve">
+    <value>Choose a new password</value>
+  </data>
+</root>
