@@ -1,3 +1,4 @@
+using Backend.Api.Endpoints.Common;
 using Backend.Api.Endpoints.Internal.Info;
 using Microsoft.AspNetCore.OpenApi;
 
@@ -11,18 +12,32 @@ public static class InternalApi
 
     private const string RoutePrefix = "/api/internal";
 
+    private const string AntiforgeryCookieName = "__Host-kb-agent-antiforgery";
+
     /// <summary>Registers the internal OpenAPI document.</summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddInternalApiOpenApi(this IServiceCollection services)
         => services.AddOpenApi(DocumentName, options => options.CreateSchemaReferenceId = CreateSchemaReferenceId);
 
-    /// <summary>Maps the route groups of the internal API.</summary>
+    /// <summary>Registers the antiforgery tokens required by the cookie-authenticated internal API.</summary>
+    /// <param name="services">The application services.</param>
+    /// <returns>The same services, for chaining.</returns>
+    public static IServiceCollection AddInternalApiAntiforgery(this IServiceCollection services) =>
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = AntiforgeryFilter.HeaderName;
+            options.Cookie.Name = AntiforgeryCookieName;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+        });
+
+    /// <summary>Maps the route groups of the internal API, every one protected by the antiforgery filter.</summary>
     /// <param name="app">The application route builder.</param>
     /// <returns>The internal API route group.</returns>
     public static RouteGroupBuilder MapInternalApi(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup(RoutePrefix).WithGroupName(DocumentName);
+        var api = app.MapGroup(RoutePrefix).WithGroupName(DocumentName).AddEndpointFilter<AntiforgeryFilter>();
 
         api.MapInfo();
 

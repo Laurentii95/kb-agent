@@ -36,4 +36,7 @@
   <data name="common.unexpected_error" xml:space="preserve">
     <value>Bitte versuchen Sie es später erneut. Wenn das Problem weiterhin besteht, wenden Sie sich mit der Trace-ID an den Support.</value>
   </data>
+  <data name="common.antiforgery_invalid" xml:space="preserve">
+    <value>Das Sicherheitstoken der Anfrage fehlt oder ist abgelaufen. Laden Sie die Seite neu und versuchen Sie es erneut.</value>
+  </data>
 </root>

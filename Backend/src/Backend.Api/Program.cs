@@ -29,6 +29,7 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 }
 builder.Services.AddProbes();
 builder.Services.AddInternalApiOpenApi();
+builder.Services.AddInternalApiAntiforgery();
 
 var app = builder.Build();
 
