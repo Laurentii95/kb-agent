@@ -1,6 +1,7 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Accounts;
 using Backend.Infrastructure.Persistence;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
@@ -32,8 +33,10 @@ public static class IdentityExtensions
             .AddSignInManager()
             .AddDefaultTokenProviders();
         services.ConfigureApplicationCookie(ConfigureCookie);
+        services.Configure<SecurityStampValidatorOptions>(options => options.OnRefreshingPrincipal = KeepSessionClaims);
         services.AddAuthorization();
         services.AddScoped<IUserAccounts, UserAccounts>();
+        services.AddScoped<ISessionCookie, SessionCookie>();
         return services;
     }
 
@@ -60,6 +63,19 @@ public static class IdentityExtensions
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.Events.OnRedirectToLogin = context => AnswerWithStatus(context, StatusCodes.Status401Unauthorized);
         options.Events.OnRedirectToAccessDenied = context => AnswerWithStatus(context, StatusCodes.Status403Forbidden);
+    }
+
+    private static Task KeepSessionClaims(SecurityStampRefreshingPrincipalContext context)
+    {
+        if (context.NewPrincipal?.Identity is ClaimsIdentity identity && context.CurrentPrincipal is { } current)
+        {
+            identity.AddClaims(CurrentUserClaimTypes.Session
+                .Select(current.FindFirst)
+                .OfType<Claim>()
+                .Select(claim => new Claim(claim.Type, claim.Value)));
+        }
+
+        return Task.CompletedTask;
     }
 
     private static Task AnswerWithStatus(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
