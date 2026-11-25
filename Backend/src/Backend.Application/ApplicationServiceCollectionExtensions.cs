@@ -41,6 +41,7 @@ public static class ApplicationServiceCollectionExtensions
             configuration.AddOpenBehavior(typeof(TransactionBehavior<,>));
         });
         services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
+        services.AddScoped<AccountAudit>();
 
         return services;
     }

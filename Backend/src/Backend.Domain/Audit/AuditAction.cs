@@ -5,4 +5,6 @@ public enum AuditAction : short
 {
     TenantCreated = 1,
     MembershipCreated = 2,
+    AccountLockedOut = 3,
+    PasswordReset = 4,
 }
