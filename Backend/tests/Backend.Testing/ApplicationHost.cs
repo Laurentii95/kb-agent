@@ -1,8 +1,10 @@
+using System.Security.Claims;
 using Backend.Application;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Persistence;
 using MediatR;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -46,10 +48,22 @@ public sealed class ApplicationHost : IAsyncDisposable
     /// <param name="request">The command or query.</param>
     /// <typeparam name="TResponse">The result of its handler.</typeparam>
     /// <returns>The result of the handler.</returns>
-    public async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request)
+    public async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request) =>
+        (await SendInRequestAsync(request, user: null)).Response;
+
+    /// <summary>Sends a command or query in a new scope, within an HTTP request of the given caller.</summary>
+    /// <param name="request">The command or query.</param>
+    /// <param name="user">The authenticated caller, or <see langword="null"/> for an anonymous one.</param>
+    /// <typeparam name="TResponse">The result of its handler.</typeparam>
+    /// <returns>The result of the handler and the HTTP request, with the cookies it set.</returns>
+    public async Task<(TResponse Response, HttpContext HttpContext)> SendInRequestAsync<TResponse>(
+        IRequest<TResponse> request, ClaimsPrincipal? user)
     {
         await using var scope = _provider.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ISender>().Send(request, TestContext.Current.CancellationToken);
+        var httpContext = StartRequest(scope.ServiceProvider, user);
+        var response = await scope.ServiceProvider.GetRequiredService<ISender>()
+            .Send(request, TestContext.Current.CancellationToken);
+        return (response, httpContext);
     }
 
     /// <summary>Runs an operation with the services of a new scope, as a request of an anonymous caller.</summary>
@@ -59,8 +73,16 @@ public sealed class ApplicationHost : IAsyncDisposable
     public async Task<TResult> RunAsync<TResult>(Func<IServiceProvider, Task<TResult>> operation)
     {
         await using var scope = _provider.CreateAsyncScope();
+        StartRequest(scope.ServiceProvider, user: null);
         return await operation(scope.ServiceProvider);
     }
 
     public ValueTask DisposeAsync() => _provider.DisposeAsync();
+
+    private static HttpContext StartRequest(IServiceProvider services, ClaimsPrincipal? user)
+    {
+        var httpContext = new DefaultHttpContext { RequestServices = services, User = user ?? new ClaimsPrincipal() };
+        services.GetRequiredService<IHttpContextAccessor>().HttpContext = httpContext;
+        return httpContext;
+    }
 }
