@@ -57,4 +57,16 @@
   <data name="common.request_invalid" xml:space="preserve">
     <value>The request is malformed: check the format of its values.</value>
   </data>
+  <data name="accounts.invalid_credentials" xml:space="preserve">
+    <value>The email address or the password is not correct. After several failed attempts, sign-in is blocked for a few minutes.</value>
+  </data>
+  <data name="accounts.email_not_confirmed" xml:space="preserve">
+    <value>Confirm your email address with the link we sent you before signing in.</value>
+  </data>
+  <data name="accounts.session_invalid" xml:space="preserve">
+    <value>Your session is no longer valid. Sign in again.</value>
+  </data>
+  <data name="accounts.reset_link_invalid" xml:space="preserve">
+    <value>The password reset link is not valid or has expired. Request a new one.</value>
+  </data>
 </root>

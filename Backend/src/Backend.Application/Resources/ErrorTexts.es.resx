@@ -57,4 +57,16 @@
   <data name="common.request_invalid" xml:space="preserve">
     <value>La solicitud tiene un formato incorrecto: comprueba el formato de los valores.</value>
   </data>
+  <data name="accounts.invalid_credentials" xml:space="preserve">
+    <value>La dirección de correo o la contraseña no son correctas. Tras varios intentos fallidos, el acceso se bloquea durante unos minutos.</value>
+  </data>
+  <data name="accounts.email_not_confirmed" xml:space="preserve">
+    <value>Antes de iniciar sesión, confirma tu dirección de correo con el enlace que te hemos enviado.</value>
+  </data>
+  <data name="accounts.session_invalid" xml:space="preserve">
+    <value>Tu sesión ya no es válida. Vuelve a iniciar sesión.</value>
+  </data>
+  <data name="accounts.reset_link_invalid" xml:space="preserve">
+    <value>El enlace para restablecer la contraseña no es válido o ha caducado. Solicita uno nuevo.</value>
+  </data>
 </root>
