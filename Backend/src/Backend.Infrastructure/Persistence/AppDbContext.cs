@@ -30,6 +30,11 @@ public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyC
 
     private Guid? ActiveTenantId => _currentUser.TenantId;
 
+    public Task<TResult> ExecuteInTransactionAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> operation, Func<TResult, bool> commit, CancellationToken cancellationToken) =>
+        Database.CreateExecutionStrategy().ExecuteAsync(
+            (Operation: operation, Commit: commit), RunInTransactionAsync, verifySucceeded: null, cancellationToken);
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         optionsBuilder.UseSnakeCaseNamingConvention().AddInterceptors(new TenantSessionInterceptor(_currentUser));
@@ -42,5 +47,25 @@ public sealed class AppDbContext : DbContext, IAppDbContext, IDataProtectionKeyC
         modelBuilder.Entity<Tenant>().HasQueryFilter(tenant => tenant.Id == ActiveTenantId);
         modelBuilder.Entity<Membership>().HasQueryFilter(membership => membership.TenantId == ActiveTenantId);
         modelBuilder.Entity<AuditEvent>().HasQueryFilter(auditEvent => auditEvent.TenantId == ActiveTenantId);
+    }
+
+    private async Task<TResult> RunInTransactionAsync<TResult>(
+        DbContext context,
+        (Func<CancellationToken, Task<TResult>> Operation, Func<TResult, bool> Commit) attempt,
+        CancellationToken cancellationToken)
+    {
+        ChangeTracker.Clear();
+        await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+        var result = await attempt.Operation(cancellationToken);
+        if (attempt.Commit(result))
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+        else
+        {
+            await transaction.RollbackAsync(cancellationToken);
+        }
+
+        return result;
     }
 }

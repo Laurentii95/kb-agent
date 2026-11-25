@@ -16,4 +16,16 @@ public interface IAppDbContext
     /// <param name="cancellationToken">Cancels the save.</param>
     /// <returns>The number of rows written.</returns>
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Runs an operation in one transaction, retried as a whole on transient database failures; every save of the
+    /// operation is committed together, and only when the operation reports success.
+    /// </summary>
+    /// <param name="operation">The operation, run once per attempt.</param>
+    /// <param name="commit">Tells from the outcome of the operation whether its changes are committed or rolled back.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <typeparam name="TResult">The outcome of the operation.</typeparam>
+    /// <returns>The outcome of the last attempt.</returns>
+    public Task<TResult> ExecuteInTransactionAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> operation, Func<TResult, bool> commit, CancellationToken cancellationToken);
 }
