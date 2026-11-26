@@ -91,6 +91,12 @@
     },
     {
       "path": "./libs/shared/feature/shell/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/auth/ui/card/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/auth/ui/card/tsconfig.spec.json"
     }
   ]
 }

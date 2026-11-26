@@ -441,6 +441,32 @@
           }
         }
       }
+    },
+    "auth-ui-card": {
+      "projectType": "library",
+      "root": "libs/auth/ui/card",
+      "sourceRoot": "libs/auth/ui/card/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/auth/ui/card/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/auth/ui/card/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/auth/ui/card/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
