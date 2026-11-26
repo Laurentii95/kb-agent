@@ -19,6 +19,14 @@ class ProbesApiService extends BackendHttpService {
   public getProbe(): Promise<z.infer<typeof PROBE_RESPONSE>> {
     return this.get('/42', PROBE_RESPONSE);
   }
+
+  public findProbe(): Promise<z.infer<typeof PROBE_RESPONSE> | null> {
+    return this.getOrNull('/current', PROBE_RESPONSE);
+  }
+
+  public startProbe(id: number): Promise<void> {
+    return this.post('/start', { id });
+  }
 }
 
 describe('BackendHttpService', () => {
@@ -42,6 +50,34 @@ describe('BackendHttpService', () => {
       .flush({ id: 42 });
 
     expect(await probe).toEqual({ id: 42 });
+  });
+
+  it('returns null when an optional resource answers with no content', async () => {
+    const probe = probesApiService.findProbe();
+    http
+      .expectOne({ method: 'GET', url: '/api/internal/probes/current' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(await probe).toBeNull();
+  });
+
+  it('returns an optional resource validated against its schema', async () => {
+    const probe = probesApiService.findProbe();
+    http.expectOne('/api/internal/probes/current').flush({ id: 7 });
+
+    expect(await probe).toEqual({ id: 7 });
+  });
+
+  it('sends a command as JSON to the route group', async () => {
+    const started = probesApiService.startProbe(7);
+    const request = http.expectOne({
+      method: 'POST',
+      url: '/api/internal/probes/start',
+    });
+    request.flush(null, { status: 204, statusText: 'No Content' });
+
+    await started;
+    expect(request.request.body).toEqual({ id: 7 });
   });
 
   it('rejects a response that does not match its schema', async () => {
