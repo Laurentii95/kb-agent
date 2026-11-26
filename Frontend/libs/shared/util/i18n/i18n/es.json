@@ -22,5 +22,25 @@
       "unexpectedError": "Algo ha salido mal. Comprueba tu conexión e inténtalo de nuevo.",
       "close": "Cerrar"
     }
+  },
+  "auth": {
+    "account": {
+      "fields": {
+        "email": "Correo electrónico",
+        "password": "Contraseña"
+      },
+      "validation": {
+        "emailRequired": "Introduce tu dirección de correo.",
+        "passwordRequired": "Introduce tu contraseña."
+      },
+      "login": {
+        "title": "Autenticación",
+        "submit": "Iniciar sesión",
+        "forgotPassword": "¿Has olvidado tu contraseña?",
+        "signUp": "¿No tienes cuenta? Regístrate",
+        "resendConfirmation": "Enviar de nuevo el enlace de confirmación",
+        "confirmationResent": "Si la dirección pertenece a una cuenta pendiente de confirmar, te estamos enviando un nuevo enlace."
+      }
+    }
   }
 }

@@ -22,5 +22,25 @@
       "unexpectedError": "Etwas ist schiefgelaufen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "close": "Schließen"
     }
+  },
+  "auth": {
+    "account": {
+      "fields": {
+        "email": "E-Mail-Adresse",
+        "password": "Passwort"
+      },
+      "validation": {
+        "emailRequired": "Geben Sie Ihre E-Mail-Adresse ein.",
+        "passwordRequired": "Geben Sie Ihr Passwort ein."
+      },
+      "login": {
+        "title": "Anmeldung",
+        "submit": "Anmelden",
+        "forgotPassword": "Passwort vergessen?",
+        "signUp": "Noch kein Konto? Registrieren",
+        "resendConfirmation": "Bestätigungslink erneut senden",
+        "confirmationResent": "Wenn die Adresse zu einem noch nicht bestätigten Konto gehört, ist ein neuer Link unterwegs."
+      }
+    }
   }
 }

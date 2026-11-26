@@ -1,0 +1,69 @@
+<kb-auth-card
+  icon="login"
+  [heading]="'auth.account.login.title' | translate"
+  [failures]="failures()"
+>
+  <form class="flex flex-col gap-2" novalidate (submit)="login($event)">
+    <mat-form-field>
+      <mat-icon matPrefix>mail</mat-icon>
+      <mat-label>{{ 'auth.account.fields.email' | translate }}</mat-label>
+      <input
+        matInput
+        type="email"
+        autocomplete="username"
+        [formField]="loginForm.email"
+      />
+      @if (loginForm.email().errors()[0]; as error) {
+        <mat-error>{{
+          error.kind === serverError
+            ? error.message
+            : (error.message ?? '' | translate)
+        }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-icon matPrefix>lock</mat-icon>
+      <mat-label>{{ 'auth.account.fields.password' | translate }}</mat-label>
+      <input
+        matInput
+        type="password"
+        autocomplete="current-password"
+        [formField]="loginForm.password"
+      />
+      @if (loginForm.password().errors()[0]; as error) {
+        <mat-error>{{
+          error.kind === serverError
+            ? error.message
+            : (error.message ?? '' | translate)
+        }}</mat-error>
+      }
+    </mat-form-field>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="loginForm().submitting()"
+    >
+      {{ 'auth.account.login.submit' | translate }}
+    </button>
+  </form>
+  @if (emailNotConfirmed()) {
+    @if (confirmationResent()) {
+      <p role="status" class="m-0 text-body-medium">
+        {{ 'auth.account.login.confirmationResent' | translate }}
+      </p>
+    } @else {
+      <button matButton="outlined" type="button" (click)="resendConfirmation()">
+        <mat-icon>forward_to_inbox</mat-icon>
+        {{ 'auth.account.login.resendConfirmation' | translate }}
+      </button>
+    }
+  }
+  <ng-container kbAuthCardLinks>
+    <a [routerLink]="paths.forgotPassword">{{
+      'auth.account.login.forgotPassword' | translate
+    }}</a>
+    <a [routerLink]="paths.signUp">{{
+      'auth.account.login.signUp' | translate
+    }}</a>
+  </ng-container>
+</kb-auth-card>
