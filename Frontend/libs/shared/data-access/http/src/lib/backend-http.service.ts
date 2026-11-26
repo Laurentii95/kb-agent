@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import * as z from 'zod';
 
 const INTERNAL_API_PREFIX = '/api/internal';
+const NO_CONTENT = 204;
 
 /**
  * Base class of the API services: calls one route group of the internal API and validates every response.
@@ -30,6 +31,34 @@ export abstract class BackendHttpService {
     return response.parse(
       await firstValueFrom(this._httpClient.get(this._url(path))),
     );
+  }
+
+  /**
+   * Reads a resource of the route group that may be absent.
+   *
+   * @param path The path of the endpoint, relative to the route group.
+   * @param response The schema the response must match when it has content.
+   * @returns The response, validated against its schema, or `null` when the endpoint answers with no content.
+   */
+  protected async getOrNull<T extends z.ZodType>(
+    path: string,
+    response: T,
+  ): Promise<z.output<T> | null> {
+    const result = await firstValueFrom(
+      this._httpClient.get(this._url(path), { observe: 'response' }),
+    );
+    return result.status === NO_CONTENT ? null : response.parse(result.body);
+  }
+
+  /**
+   * Sends a command to an endpoint of the route group that answers with no content.
+   *
+   * @param path The path of the endpoint, relative to the route group.
+   * @param body The request, sent as JSON.
+   * @returns Resolves when the backend accepted the command.
+   */
+  protected async post(path: string, body: object): Promise<void> {
+    await firstValueFrom(this._httpClient.post(this._url(path), body));
   }
 
   private _url(path: string): string {
