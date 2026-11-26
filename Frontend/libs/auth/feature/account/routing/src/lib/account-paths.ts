@@ -1,0 +1,24 @@
+/**
+ * The route segments of the account pages; `confirmEmail` and `resetPassword` are also the pages the backend links
+ * to in its emails.
+ */
+export const ACCOUNT_SEGMENTS = {
+  home: '',
+  login: 'login',
+  signUp: 'sign-up',
+  confirmEmail: 'confirm-email',
+  forgotPassword: 'forgot-password',
+  resetPassword: 'reset-password',
+} as const;
+
+/**
+ * The absolute paths of the account pages, for links and redirects.
+ */
+export const ACCOUNT_PATHS = {
+  home: `/${ACCOUNT_SEGMENTS.home}`,
+  login: `/${ACCOUNT_SEGMENTS.login}`,
+  signUp: `/${ACCOUNT_SEGMENTS.signUp}`,
+  confirmEmail: `/${ACCOUNT_SEGMENTS.confirmEmail}`,
+  forgotPassword: `/${ACCOUNT_SEGMENTS.forgotPassword}`,
+  resetPassword: `/${ACCOUNT_SEGMENTS.resetPassword}`,
+} as const;
