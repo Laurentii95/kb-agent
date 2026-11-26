@@ -1,0 +1,103 @@
+import { TestBed } from '@angular/core/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { ApiProblemError } from '#kb-agent/shared/data-access/http';
+import { AccountApiService } from './account-api.service';
+import { GetSessionResponse } from './schemas/get-session.schema';
+import { SessionFacade } from './session.facade';
+
+const SESSION: GetSessionResponse = {
+  userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
+  email: 'mario@example.com',
+  language: 'De',
+  tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
+  tenantName: 'Rossi Consulting',
+  tenantRole: 'Owner',
+};
+
+type AccountApi = Pick<AccountApiService, 'login' | 'logout' | 'getSession'>;
+
+function createFacade(accountApiService: AccountApi): SessionFacade {
+  TestBed.configureTestingModule({
+    providers: [
+      provideTranslateService(),
+      { provide: AccountApiService, useValue: accountApiService },
+    ],
+  });
+  return TestBed.inject(SessionFacade);
+}
+
+function fakeApi(sessions: (GetSessionResponse | null | Error)[]): AccountApi {
+  return {
+    login: vi.fn(() => Promise.resolve()),
+    logout: vi.fn(() => Promise.resolve()),
+    getSession: vi.fn(() => {
+      const next = sessions.shift() ?? null;
+      return next instanceof Error
+        ? Promise.reject(next)
+        : Promise.resolve(next);
+    }),
+  };
+}
+
+describe('SessionFacade', () => {
+  it('has no session before loading', () => {
+    const facade = createFacade(fakeApi([SESSION]));
+
+    expect(facade.session()).toBeNull();
+  });
+
+  it('loads the session and switches the UI to the language of the user', async () => {
+    const facade = createFacade(fakeApi([SESSION]));
+
+    await facade.load();
+
+    expect(facade.session()).toEqual(SESSION);
+    expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('de');
+  });
+
+  it('reads the new session after signing in', async () => {
+    const api = fakeApi([SESSION]);
+    const facade = createFacade(api);
+    const credentials = { email: SESSION.email, password: 'Correct-horse-42' };
+
+    await facade.login(credentials);
+
+    expect(api.login).toHaveBeenCalledWith(credentials);
+    expect(facade.session()).toEqual(SESSION);
+  });
+
+  it('forgets the session after signing out', async () => {
+    const api = fakeApi([SESSION, null]);
+    const facade = createFacade(api);
+    await facade.load();
+
+    await facade.logout();
+
+    expect(api.logout).toHaveBeenCalled();
+    expect(facade.session()).toBeNull();
+  });
+
+  it('ends a session that is no longer valid', async () => {
+    const api = fakeApi([
+      new ApiProblemError({
+        status: 403,
+        title: 'The operation is not allowed.',
+        detail: 'Your session is no longer valid. Sign in again.',
+        code: 'accounts.session_invalid',
+      }),
+      null,
+    ]);
+    const facade = createFacade(api);
+
+    await facade.load();
+
+    expect(api.logout).toHaveBeenCalled();
+    expect(facade.session()).toBeNull();
+  });
+
+  it('reports any other failure of the session read', async () => {
+    const facade = createFacade(fakeApi([new Error('offline')]));
+
+    await expect(facade.load()).rejects.toThrow('offline');
+  });
+});
