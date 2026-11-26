@@ -22,5 +22,25 @@
       "unexpectedError": "Qualcosa è andato storto. Controlla la connessione e riprova.",
       "close": "Chiudi"
     }
+  },
+  "auth": {
+    "account": {
+      "fields": {
+        "email": "Email",
+        "password": "Password"
+      },
+      "validation": {
+        "emailRequired": "Inserisci il tuo indirizzo email.",
+        "passwordRequired": "Inserisci la password."
+      },
+      "login": {
+        "title": "Autenticazione",
+        "submit": "Accedi",
+        "forgotPassword": "Hai dimenticato la password?",
+        "signUp": "Non hai un account? Registrati",
+        "resendConfirmation": "Invia di nuovo il link di conferma",
+        "confirmationResent": "Se l'indirizzo appartiene a un account da confermare, ti stiamo inviando un nuovo link."
+      }
+    }
   }
 }

@@ -1,0 +1,115 @@
+import { Component, signal } from '@angular/core';
+import {
+  form,
+  FormField,
+  submit,
+  TreeValidationResult,
+  validateStandardSchema,
+} from '@angular/forms/signals';
+import { MatButton } from '@angular/material/button';
+import {
+  MatError,
+  MatFormField,
+  MatLabel,
+  MatPrefix,
+} from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import {
+  AccountFacade,
+  SessionFacade,
+} from '#kb-agent/auth/data-access/account';
+import { AuthCardComponent } from '#kb-agent/auth/ui/card';
+import {
+  fieldErrors,
+  hasErrorCode,
+  SERVER_ERROR_KIND,
+} from '../account-errors';
+import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
+import { LOGIN_FORM, LoginForm } from './login-form.schema';
+
+const EMAIL_NOT_CONFIRMED = 'accounts.email_not_confirmed';
+
+/**
+ * The login page: signs in with email and password, and offers to send the confirmation link again when the email
+ * address is not confirmed yet.
+ */
+@Component({
+  selector: 'kb-login',
+  imports: [
+    AuthCardComponent,
+    FormField,
+    MatButton,
+    MatError,
+    MatFormField,
+    MatIcon,
+    MatInput,
+    MatLabel,
+    MatPrefix,
+    RouterLink,
+    TranslatePipe,
+  ],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss',
+})
+export class LoginComponent {
+  protected readonly paths = ACCOUNT_PATHS;
+  protected readonly serverError = SERVER_ERROR_KIND;
+  protected readonly loginForm;
+  protected readonly failures = signal(0);
+  protected readonly emailNotConfirmed = signal(false);
+  protected readonly confirmationResent = signal(false);
+
+  private readonly _model = signal<LoginForm>({ email: '', password: '' });
+
+  constructor(
+    private readonly _sessionFacade: SessionFacade,
+    private readonly _accountFacade: AccountFacade,
+    private readonly _router: Router,
+  ) {
+    this.loginForm = form(this._model, (path) =>
+      validateStandardSchema(path, LOGIN_FORM),
+    );
+  }
+
+  protected async login(event: Event): Promise<void> {
+    event.preventDefault();
+    await submit(this.loginForm, () => this._signIn());
+  }
+
+  protected async resendConfirmation(): Promise<void> {
+    await this._accountFacade
+      .resendEmailConfirmation({ email: this._model().email.trim() })
+      .then(
+        () => this.confirmationResent.set(true),
+        () => this.failures.update((failures) => failures + 1),
+      );
+  }
+
+  private async _signIn(): Promise<TreeValidationResult> {
+    this.emailNotConfirmed.set(false);
+    this.confirmationResent.set(false);
+    return this._sessionFacade
+      .login({
+        email: this._model().email.trim(),
+        password: this._model().password,
+      })
+      .then(
+        () => this._goHome(),
+        (error: Error) => this._fail(error),
+      );
+  }
+
+  private async _goHome(): Promise<undefined> {
+    await this._router.navigateByUrl(ACCOUNT_PATHS.home);
+    return undefined;
+  }
+
+  private _fail(error: Error): TreeValidationResult {
+    this.failures.update((failures) => failures + 1);
+    this.emailNotConfirmed.set(hasErrorCode(error, EMAIL_NOT_CONFIRMED));
+    return fieldErrors(error, this.loginForm);
+  }
+}

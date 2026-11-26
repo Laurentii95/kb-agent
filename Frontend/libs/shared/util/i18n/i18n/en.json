@@ -22,5 +22,25 @@
       "unexpectedError": "Something went wrong. Check your connection and try again.",
       "close": "Close"
     }
+  },
+  "auth": {
+    "account": {
+      "fields": {
+        "email": "Email",
+        "password": "Password"
+      },
+      "validation": {
+        "emailRequired": "Enter your email address.",
+        "passwordRequired": "Enter your password."
+      },
+      "login": {
+        "title": "Authentication",
+        "submit": "Sign in",
+        "forgotPassword": "Forgot your password?",
+        "signUp": "No account yet? Sign up",
+        "resendConfirmation": "Send the confirmation link again",
+        "confirmationResent": "If the address belongs to an account to confirm, a new link is on its way."
+      }
+    }
   }
 }
