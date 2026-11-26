@@ -1,0 +1,129 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import * as z from 'zod';
+import { AccountApiService } from './account-api.service';
+
+const NO_CONTENT = { status: 204, statusText: 'No Content' };
+
+const SESSION = {
+  userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
+  email: 'mario@example.com',
+  language: 'It',
+  tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
+  tenantName: 'Rossi Consulting',
+  tenantRole: 'Owner',
+};
+
+describe('AccountApiService', () => {
+  let accountApiService: AccountApiService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    accountApiService = TestBed.inject(AccountApiService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('sends the new account to the sign-up endpoint', async () => {
+    const request = {
+      email: 'mario@example.com',
+      password: 'Correct-horse-42',
+      workspaceName: 'Rossi Consulting',
+      language: 'It',
+    } as const;
+    const signUp = accountApiService.signUp(request);
+    const call = http.expectOne({
+      method: 'POST',
+      url: '/api/internal/account/sign-up',
+    });
+    call.flush(null, NO_CONTENT);
+
+    await signUp;
+    expect(call.request.body).toEqual(request);
+  });
+
+  it('sends the credentials to the login endpoint', async () => {
+    const login = accountApiService.login({
+      email: 'mario@example.com',
+      password: 'Correct-horse-42',
+    });
+    http
+      .expectOne({ method: 'POST', url: '/api/internal/account/login' })
+      .flush(null, NO_CONTENT);
+
+    await expect(login).resolves.toBeUndefined();
+  });
+
+  it('returns the session read from the session endpoint', async () => {
+    const session = accountApiService.getSession();
+    http
+      .expectOne({ method: 'GET', url: '/api/internal/account/session' })
+      .flush(SESSION);
+
+    expect(await session).toEqual(SESSION);
+  });
+
+  it('returns no session when nobody is signed in', async () => {
+    const session = accountApiService.getSession();
+    http.expectOne('/api/internal/account/session').flush(null, NO_CONTENT);
+
+    expect(await session).toBeNull();
+  });
+
+  it('rejects a session that does not match the contract', async () => {
+    const session = accountApiService.getSession();
+    http
+      .expectOne('/api/internal/account/session')
+      .flush({ ...SESSION, tenantRole: 'Superuser' });
+
+    await expect(session).rejects.toBeInstanceOf(z.ZodError);
+  });
+
+  it.each([
+    [
+      'confirm-email',
+      () =>
+        accountApiService.confirmEmail({
+          userId: SESSION.userId,
+          token: 'token',
+        }),
+    ],
+    [
+      'resend-email-confirmation',
+      () =>
+        accountApiService.resendEmailConfirmation({
+          email: 'mario@example.com',
+        }),
+    ],
+    ['logout', () => accountApiService.logout()],
+    [
+      'request-password-reset',
+      () =>
+        accountApiService.requestPasswordReset({ email: 'mario@example.com' }),
+    ],
+    [
+      'reset-password',
+      () =>
+        accountApiService.resetPassword({
+          userId: SESSION.userId,
+          token: 'token',
+          newPassword: 'Brand-new-password-9',
+        }),
+    ],
+  ])('posts to the %s endpoint', async (operation, call) => {
+    const result = call();
+    http
+      .expectOne({ method: 'POST', url: `/api/internal/account/${operation}` })
+      .flush(null, NO_CONTENT);
+
+    await expect(result).resolves.toBeUndefined();
+  });
+});
