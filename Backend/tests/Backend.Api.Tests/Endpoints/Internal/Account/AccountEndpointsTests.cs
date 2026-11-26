@@ -2,9 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
-using Backend.Api.Endpoints.Common;
 using Backend.Testing;
-using Microsoft.Net.Http.Headers;
 using Xunit;
 
 namespace Backend.Api.Tests.Endpoints.Internal.Account;
@@ -24,7 +22,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Signs_up_and_queues_the_confirmation_email_when_the_request_is_valid()
     {
-        using var client = await CreateClientWithAntiforgeryTokenAsync();
+        using var client = await AntiforgeryClient.CreateAsync(factory);
         var email = UniqueEmail();
 
         using var response = await client.PostAsJsonAsync(SignUpPath, SignUpBody(email), TestContext.Current.CancellationToken);
@@ -50,7 +48,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Returns_the_invalid_fields_in_the_caller_language_when_the_request_is_invalid()
     {
-        using var client = await CreateClientWithAntiforgeryTokenAsync();
+        using var client = await AntiforgeryClient.CreateAsync(factory);
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("it");
 
         using var response = await client.PostAsJsonAsync(
@@ -66,7 +64,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Returns_a_malformed_request_problem_when_the_language_is_sent_as_a_number()
     {
-        using var client = await CreateClientWithAntiforgeryTokenAsync();
+        using var client = await AntiforgeryClient.CreateAsync(factory);
 
         using var response = await client.PostAsJsonAsync(
             SignUpPath,
@@ -80,7 +78,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Confirms_the_email_address_with_the_values_of_the_confirmation_link()
     {
-        using var client = await CreateClientWithAntiforgeryTokenAsync();
+        using var client = await AntiforgeryClient.CreateAsync(factory);
         var email = UniqueEmail();
         using var signUp = await client.PostAsJsonAsync(SignUpPath, SignUpBody(email), TestContext.Current.CancellationToken);
         var link = (await _records.QueuedEmailsToAsync(email)).Single().Link;
@@ -94,7 +92,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Returns_the_error_of_the_link_when_the_confirmation_token_is_not_valid()
     {
-        using var client = await CreateClientWithAntiforgeryTokenAsync();
+        using var client = await AntiforgeryClient.CreateAsync(factory);
 
         using var response = await client.PostAsJsonAsync(
             ConfirmEmailPath, new { userId = Guid.CreateVersion7(), token = "not-a-valid-token" },
@@ -107,7 +105,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Answers_no_content_when_the_email_confirmation_is_requested_again()
     {
-        using var client = await CreateClientWithAntiforgeryTokenAsync();
+        using var client = await AntiforgeryClient.CreateAsync(factory);
 
         using var response = await client.PostAsJsonAsync(
             ResendEmailConfirmationPath, new { email = UniqueEmail() }, TestContext.Current.CancellationToken);
@@ -130,15 +128,4 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
 
     private static async Task<JsonElement> ReadProblemAsync(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement.Clone();
-
-    private async Task<HttpClient> CreateClientWithAntiforgeryTokenAsync()
-    {
-        var client = factory.CreateClient();
-        using var response = await client.GetAsync("/api/internal/info", TestContext.Current.CancellationToken);
-        var token = SetCookieHeaderValue.ParseList(response.Headers.GetValues(HeaderNames.SetCookie).ToList())
-            .Single(cookie => cookie.Name == AntiforgeryFilter.TokenCookieName).Value.Value
-            ?? throw new InvalidOperationException("The antiforgery cookie has no value.");
-        client.DefaultRequestHeaders.Add(AntiforgeryFilter.HeaderName, token);
-        return client;
-    }
 }
