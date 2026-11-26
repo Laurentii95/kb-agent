@@ -1,4 +1,5 @@
 export { AccountFacade, type NewAccount } from './lib/account.facade';
+export { type AccountLink, readAccountLink } from './lib/account-link';
 export { type Language } from './lib/languages';
 export type { ConfirmEmailRequest } from './lib/schemas/confirm-email.schema';
 export type { TenantRole } from './lib/schemas/get-session.schema';
