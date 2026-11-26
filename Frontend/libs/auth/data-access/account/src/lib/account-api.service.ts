@@ -1,7 +1,14 @@
 import { Injectable } from '@angular/core';
 import { BackendHttpService } from '#kb-agent/shared/data-access/http';
 import { ConfirmEmailRequest } from './schemas/confirm-email.schema';
+import {
+  GET_SESSION_RESPONSE,
+  GetSessionResponse,
+} from './schemas/get-session.schema';
+import { LoginRequest } from './schemas/login.schema';
+import { RequestPasswordResetRequest } from './schemas/request-password-reset.schema';
 import { ResendEmailConfirmationRequest } from './schemas/resend-email-confirmation.schema';
+import { ResetPasswordRequest } from './schemas/reset-password.schema';
 import { SignUpRequest } from './schemas/sign-up.schema';
 
 const ACCOUNT_ROUTE_GROUP = '/account';
@@ -45,5 +52,55 @@ export class AccountApiService extends BackendHttpService {
     request: ResendEmailConfirmationRequest,
   ): Promise<void> {
     return this.post('/resend-email-confirmation', request);
+  }
+
+  /**
+   * Signs in with the authentication cookie; the session must then be read to renew the antiforgery token.
+   *
+   * @param request The credentials.
+   * @returns Resolves when the user is signed in.
+   */
+  public login(request: LoginRequest): Promise<void> {
+    return this.post('/login', request);
+  }
+
+  /**
+   * Ends the session; the session must then be read to renew the antiforgery token.
+   *
+   * @returns Resolves when the session has ended.
+   */
+  public logout(): Promise<void> {
+    return this.post('/logout', {});
+  }
+
+  /**
+   * Reads the session of the caller, which also renews the antiforgery token.
+   *
+   * @returns The session, or `null` when nobody is signed in.
+   */
+  public getSession(): Promise<GetSessionResponse | null> {
+    return this.getOrNull('/session', GET_SESSION_RESPONSE);
+  }
+
+  /**
+   * Asks the backend to email a password reset link.
+   *
+   * @param request The account whose password is forgotten.
+   * @returns Resolves when the backend accepted the request, whether or not the address has an account.
+   */
+  public requestPasswordReset(
+    request: RequestPasswordResetRequest,
+  ): Promise<void> {
+    return this.post('/request-password-reset', request);
+  }
+
+  /**
+   * Sets a new password with the values of the reset link.
+   *
+   * @param request The values of the reset link and the new password.
+   * @returns Resolves when the password has changed.
+   */
+  public resetPassword(request: ResetPasswordRequest): Promise<void> {
+    return this.post('/reset-password', request);
   }
 }
