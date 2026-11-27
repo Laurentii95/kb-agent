@@ -1,0 +1,25 @@
+.toast-timer {
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: left;
+  animation-name: toast-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer {
+    display: none;
+  }
+}

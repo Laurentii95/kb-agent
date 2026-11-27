@@ -388,6 +388,32 @@
           }
         }
       }
+    },
+    "shared-ui-toast": {
+      "projectType": "library",
+      "root": "libs/shared/ui/toast",
+      "sourceRoot": "libs/shared/ui/toast/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/shared/ui/toast/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/shared/ui/toast/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/shared/ui/toast/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
