@@ -40,7 +40,9 @@
       "fields": {
         "email": "Correo electrónico",
         "password": "Contraseña",
-        "workspaceName": "Nombre del espacio de trabajo"
+        "workspaceName": "Nombre del espacio de trabajo",
+        "newPassword": "Nueva contraseña",
+        "confirmPassword": "Repite la nueva contraseña"
       },
       "validation": {
         "emailRequired": "Introduce tu dirección de correo.",
@@ -48,7 +50,8 @@
         "emailInvalid": "Introduce una dirección de correo válida.",
         "passwordPolicy": "Entre 12 y 128 caracteres, con una letra minúscula, una mayúscula y un dígito.",
         "workspaceNameRequired": "Introduce un nombre para el espacio de trabajo.",
-        "workspaceNameTooLong": "Usa 200 caracteres como máximo."
+        "workspaceNameTooLong": "Usa 200 caracteres como máximo.",
+        "passwordsDiffer": "Las contraseñas no coinciden."
       },
       "login": {
         "title": "Autenticación",
@@ -91,6 +94,13 @@
         "intro": "Introduce la dirección de correo de tu cuenta: te enviaremos un enlace para elegir una nueva contraseña.",
         "submit": "Enviar el enlace",
         "sent": "Si la dirección pertenece a una cuenta, te estamos enviando un enlace para elegir una nueva contraseña."
+      },
+      "resetPassword": {
+        "title": "Nueva contraseña",
+        "submit": "Guardar la contraseña",
+        "done": "Tu contraseña ha cambiado. Inicia sesión con la nueva.",
+        "invalid": "Este enlace para restablecer la contraseña no es válido o ha caducado.",
+        "requestNew": "Solicitar un nuevo enlace"
       }
     }
   },

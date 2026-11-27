@@ -40,7 +40,9 @@
       "fields": {
         "email": "Email",
         "password": "Password",
-        "workspaceName": "Workspace name"
+        "workspaceName": "Workspace name",
+        "newPassword": "New password",
+        "confirmPassword": "Repeat the new password"
       },
       "validation": {
         "emailRequired": "Enter your email address.",
@@ -48,7 +50,8 @@
         "emailInvalid": "Enter a valid email address.",
         "passwordPolicy": "12 to 128 characters, with a lowercase letter, an uppercase letter and a digit.",
         "workspaceNameRequired": "Enter a name for your workspace.",
-        "workspaceNameTooLong": "Use at most 200 characters."
+        "workspaceNameTooLong": "Use at most 200 characters.",
+        "passwordsDiffer": "The passwords do not match."
       },
       "login": {
         "title": "Authentication",
@@ -91,6 +94,13 @@
         "intro": "Enter the email address of your account: we will send you a link to choose a new password.",
         "submit": "Send the link",
         "sent": "If the address belongs to an account, a link to choose a new password is on its way."
+      },
+      "resetPassword": {
+        "title": "New password",
+        "submit": "Save the password",
+        "done": "Your password has changed. Sign in with the new one.",
+        "invalid": "This password reset link is not valid or has expired.",
+        "requestNew": "Request a new link"
       }
     }
   },
