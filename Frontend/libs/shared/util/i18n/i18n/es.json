@@ -53,10 +53,25 @@
         "resendConfirmation": "Enviar de nuevo el enlace de confirmación",
         "confirmationResent": "Si la dirección pertenece a una cuenta pendiente de confirmar, te estamos enviando un nuevo enlace."
       },
+      "session": {
+        "title": "Espacio de trabajo",
+        "workspace": "Espacio de trabajo",
+        "role": "Rol",
+        "roles": {
+          "Owner": "Propietario",
+          "Admin": "Administrador",
+          "Member": "Miembro"
+        }
+      },
       "userMenu": {
         "label": "Cuenta",
         "logout": "Cerrar sesión"
       }
+    }
+  },
+  "admin": {
+    "app": {
+      "title": "Administración"
     }
   }
 }

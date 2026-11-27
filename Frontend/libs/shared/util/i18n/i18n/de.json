@@ -53,10 +53,25 @@
         "resendConfirmation": "Bestätigungslink erneut senden",
         "confirmationResent": "Wenn die Adresse zu einem noch nicht bestätigten Konto gehört, ist ein neuer Link unterwegs."
       },
+      "session": {
+        "title": "Arbeitsbereich",
+        "workspace": "Arbeitsbereich",
+        "role": "Rolle",
+        "roles": {
+          "Owner": "Inhaber",
+          "Admin": "Administrator",
+          "Member": "Mitglied"
+        }
+      },
       "userMenu": {
         "label": "Konto",
         "logout": "Abmelden"
       }
+    }
+  },
+  "admin": {
+    "app": {
+      "title": "Verwaltung"
     }
   }
 }
