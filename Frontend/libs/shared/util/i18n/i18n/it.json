@@ -39,11 +39,16 @@
     "account": {
       "fields": {
         "email": "Email",
-        "password": "Password"
+        "password": "Password",
+        "workspaceName": "Nome del workspace"
       },
       "validation": {
         "emailRequired": "Inserisci il tuo indirizzo email.",
-        "passwordRequired": "Inserisci la password."
+        "passwordRequired": "Inserisci la password.",
+        "emailInvalid": "Inserisci un indirizzo email valido.",
+        "passwordPolicy": "Da 12 a 128 caratteri, con una lettera minuscola, una maiuscola e una cifra.",
+        "workspaceNameRequired": "Inserisci un nome per il workspace.",
+        "workspaceNameTooLong": "Usa al massimo 200 caratteri."
       },
       "login": {
         "title": "Autenticazione",
@@ -66,6 +71,13 @@
       "userMenu": {
         "label": "Account",
         "logout": "Esci"
+      },
+      "signUp": {
+        "title": "Registrazione",
+        "submit": "Crea account",
+        "login": "Hai già un account? Accedi",
+        "checkEmailTitle": "Verifica email",
+        "checkEmail": "Abbiamo inviato un'email a {{email}}: segui il suo link per attivare l'account."
       }
     }
   },

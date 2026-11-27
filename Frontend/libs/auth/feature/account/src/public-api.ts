@@ -1,3 +1,4 @@
 export { LoginComponent } from './lib/login/login.component';
 export { SessionComponent } from './lib/session/session.component';
+export { SignUpComponent } from './lib/sign-up/sign-up.component';
 export { UserMenuComponent } from './lib/user-menu/user-menu.component';
