@@ -362,6 +362,32 @@
           }
         }
       }
+    },
+    "shared-data-access-preferences": {
+      "projectType": "library",
+      "root": "libs/shared/data-access/preferences",
+      "sourceRoot": "libs/shared/data-access/preferences/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/shared/data-access/preferences/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/shared/data-access/preferences/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/shared/data-access/preferences/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
