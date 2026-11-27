@@ -14,6 +14,11 @@ function createFacade(): PreferencesFacade {
   return facade;
 }
 
+function createFacadeAgain(): PreferencesFacade {
+  TestBed.resetTestingModule();
+  return createFacade();
+}
+
 function colorScheme(): string {
   return TestBed.inject(DOCUMENT).documentElement.style.colorScheme;
 }
@@ -73,5 +78,15 @@ describe('PreferencesFacade', () => {
       theme: 'dark',
       language: 'it',
     });
+  });
+
+  it('keeps the sidebar expanded until the user collapses it', () => {
+    const facade = createFacade();
+    expect(facade.sidebarCollapsed()).toBe(false);
+
+    facade.setSidebarCollapsed(true);
+
+    expect(facade.sidebarCollapsed()).toBe(true);
+    expect(createFacadeAgain().sidebarCollapsed()).toBe(true);
   });
 });
