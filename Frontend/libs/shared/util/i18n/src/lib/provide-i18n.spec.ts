@@ -7,6 +7,7 @@ import { ApplicationInitStatus, DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { PREFERRED_LANGUAGE } from './preferred-language';
 import { provideI18n } from './provide-i18n';
 
 const TRANSLATIONS: Record<string, Record<string, string>> = {
@@ -53,6 +54,14 @@ describe('provideI18n', () => {
     expect(translateService.getCurrentLang()).toBe('it');
     expect(translateService.instant('greeting')).toBe('Ciao');
     expect(TestBed.inject(DOCUMENT).documentElement.lang).toBe('it');
+  });
+
+  it('starts in the language the user chose earlier', async () => {
+    TestBed.overrideProvider(PREFERRED_LANGUAGE, { useValue: () => 'de' });
+
+    await initialize();
+
+    expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('de');
   });
 
   it('updates the document language when the language changes', async () => {
