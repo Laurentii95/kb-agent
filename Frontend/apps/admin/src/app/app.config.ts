@@ -5,6 +5,7 @@ import {
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideBackendHttp } from '#kb-agent/shared/data-access/http';
+import { provideIcons } from '#kb-agent/shared/ui/theme';
 import { provideI18n } from '#kb-agent/shared/util/i18n';
 import { routes } from './app.routes';
 
@@ -15,5 +16,6 @@ export const appConfig: ApplicationConfig = {
     provideBackendHttp(),
     provideRouter(routes),
     provideI18n(),
+    provideIcons(),
   ],
 };
