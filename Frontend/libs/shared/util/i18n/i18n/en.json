@@ -20,7 +20,12 @@
         }
       },
       "unexpectedError": "Something went wrong. Check your connection and try again.",
-      "close": "Close"
+      "close": "Close",
+      "commandPalette": {
+        "title": "Quick search",
+        "search": "Go to page",
+        "noResults": "No page found"
+      }
     },
     "pageHeader": {
       "breadcrumbs": "Breadcrumbs"

@@ -20,7 +20,12 @@
         }
       },
       "unexpectedError": "Qualcosa è andato storto. Controlla la connessione e riprova.",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "commandPalette": {
+        "title": "Ricerca rapida",
+        "search": "Vai alla pagina",
+        "noResults": "Nessuna pagina trovata"
+      }
     },
     "pageHeader": {
       "breadcrumbs": "Percorso"

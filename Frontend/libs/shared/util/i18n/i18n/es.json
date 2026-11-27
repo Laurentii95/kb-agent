@@ -20,7 +20,12 @@
         }
       },
       "unexpectedError": "Algo ha salido mal. Comprueba tu conexión e inténtalo de nuevo.",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "commandPalette": {
+        "title": "Búsqueda rápida",
+        "search": "Ir a la página",
+        "noResults": "No se encontró ninguna página"
+      }
     },
     "pageHeader": {
       "breadcrumbs": "Ruta de navegación"
