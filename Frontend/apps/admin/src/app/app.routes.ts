@@ -60,6 +60,14 @@ export const routes: Routes = [
             (module) => module.ConfirmEmailComponent,
           ),
       },
+      {
+        path: ACCOUNT_SEGMENTS.forgotPassword,
+        title: 'auth.account.forgotPassword.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.ForgotPasswordComponent,
+          ),
+      },
     ],
   },
   { path: ANY_OTHER_PATH, redirectTo: '' },
