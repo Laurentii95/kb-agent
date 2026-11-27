@@ -38,6 +38,23 @@ $_font-family: (
     );
   }
 
+  @include mat.strong-focus-indicators();
+
+  a:not(.mat-mdc-button-base) {
+    color: var(--mat-sys-primary);
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+  }
+
   body {
     margin: 0;
     background: var(--mat-sys-surface);
