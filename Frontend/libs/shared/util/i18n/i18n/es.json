@@ -24,8 +24,12 @@
       "commandPalette": {
         "title": "Búsqueda rápida",
         "search": "Ir a la página",
-        "noResults": "No se encontró ninguna página"
-      }
+        "noResults": "No se encontró ninguna página",
+        "open": "Buscar páginas (Ctrl+K)"
+      },
+      "toggleMenu": "Mostrar u ocultar el menú",
+      "navigation": "Navegación principal",
+      "loading": "Cargando"
     },
     "pageHeader": {
       "breadcrumbs": "Ruta de navegación"

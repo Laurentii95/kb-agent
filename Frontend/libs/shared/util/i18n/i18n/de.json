@@ -24,8 +24,12 @@
       "commandPalette": {
         "title": "Schnellsuche",
         "search": "Gehe zu Seite",
-        "noResults": "Keine Seite gefunden"
-      }
+        "noResults": "Keine Seite gefunden",
+        "open": "Seiten suchen (Strg+K)"
+      },
+      "toggleMenu": "Menü ein- oder ausblenden",
+      "navigation": "Hauptnavigation",
+      "loading": "Wird geladen"
     },
     "pageHeader": {
       "breadcrumbs": "Brotkrümelnavigation"

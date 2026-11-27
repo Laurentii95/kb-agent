@@ -1,0 +1,77 @@
+<mat-toolbar class="shell-toolbar gap-2">
+  <button
+    matIconButton
+    type="button"
+    [matTooltip]="'shared.shell.toggleMenu' | translate"
+    [attr.aria-label]="'shared.shell.toggleMenu' | translate"
+    (click)="toggleSidebar()"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span class="text-title-large">kb-agent</span>
+  @if (!handset()) {
+    <span class="text-title-medium">{{ appTitle() | translate }}</span>
+  }
+  <span class="grow"></span>
+  <button
+    matIconButton
+    type="button"
+    [matTooltip]="'shared.shell.commandPalette.open' | translate"
+    [attr.aria-label]="'shared.shell.commandPalette.open' | translate"
+    (click)="openCommandPalette()"
+  >
+    <mat-icon>search</mat-icon>
+  </button>
+  <kb-theme-selector />
+  <kb-language-selector />
+  <ng-content select="[kbShellUserMenu]" />
+</mat-toolbar>
+<div class="shell-progress">
+  @if (busy()) {
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="'shared.shell.loading' | translate"
+    />
+  }
+</div>
+<mat-sidenav-container class="shell-container" autosize>
+  <mat-sidenav
+    [mode]="handset() ? 'over' : 'side'"
+    [opened]="handset() ? sidenavOpened() : true"
+    [class.rail]="!handset() && collapsed()"
+    (closedStart)="sidenavOpened.set(false)"
+  >
+    <div class="sidenav-body">
+      <nav [attr.aria-label]="'shared.shell.navigation' | translate">
+        <mat-nav-list>
+          @for (item of menu(); track item.path) {
+            <a
+              mat-list-item
+              [routerLink]="item.path"
+              routerLinkActive
+              #link="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: true }"
+              [activated]="link.isActive"
+              [attr.aria-label]="item.label | translate"
+              [matTooltip]="item.label | translate"
+              matTooltipPosition="right"
+              [matTooltipDisabled]="handset() || !collapsed()"
+              (click)="closeOnHandset()"
+            >
+              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label | translate }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      </nav>
+      <div class="sidenav-footer flex justify-center p-2">
+        <kb-app-version />
+      </div>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main class="p-6">
+      <ng-content />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
