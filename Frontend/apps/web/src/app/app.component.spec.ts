@@ -13,7 +13,7 @@ describe('AppComponent', () => {
         {
           provide: InfoFacade,
           useValue: {
-            version: signal('1.4.0+3f9a2c1').asReadonly(),
+            version: signal('1.4.0').asReadonly(),
             load: () => Promise.resolve(),
           },
         },
@@ -31,7 +31,7 @@ describe('AppComponent', () => {
 
   it('shows the version of the running build in the footer', () => {
     expect(screen.getByRole('contentinfo').textContent).toContain(
-      'Version 1.4.0+3f9a2c1',
+      'Version 1.4.0',
     );
   });
 });
