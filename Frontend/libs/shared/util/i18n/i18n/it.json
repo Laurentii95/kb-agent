@@ -21,6 +21,9 @@
       },
       "unexpectedError": "Qualcosa è andato storto. Controlla la connessione e riprova.",
       "close": "Chiudi"
+    },
+    "pageHeader": {
+      "breadcrumbs": "Percorso"
     }
   },
   "auth": {

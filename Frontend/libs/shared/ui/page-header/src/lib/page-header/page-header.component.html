@@ -1,0 +1,33 @@
+<header
+  class="page-header primary-container flex flex-wrap items-end justify-between gap-4 mb-6"
+>
+  <div class="flex flex-col gap-1">
+    @if (breadcrumbs().length > 1) {
+      <nav [attr.aria-label]="'shared.pageHeader.breadcrumbs' | translate">
+        <ol class="breadcrumbs flex flex-wrap items-center gap-2 m-0 p-0">
+          @for (
+            breadcrumb of breadcrumbs();
+            track breadcrumb.url;
+            let last = $last
+          ) {
+            <li class="text-body-medium">
+              @if (last) {
+                <span aria-current="page">{{
+                  breadcrumb.label | translate
+                }}</span>
+              } @else {
+                <a [routerLink]="breadcrumb.url">{{
+                  breadcrumb.label | translate
+                }}</a>
+              }
+            </li>
+          }
+        </ol>
+      </nav>
+    }
+    <h1 class="text-headline-small m-0">{{ heading() }}</h1>
+  </div>
+  <div class="flex items-center gap-2">
+    <ng-content />
+  </div>
+</header>

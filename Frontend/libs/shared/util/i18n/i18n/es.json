@@ -21,6 +21,9 @@
       },
       "unexpectedError": "Algo ha salido mal. Comprueba tu conexión e inténtalo de nuevo.",
       "close": "Cerrar"
+    },
+    "pageHeader": {
+      "breadcrumbs": "Ruta de navegación"
     }
   },
   "auth": {
