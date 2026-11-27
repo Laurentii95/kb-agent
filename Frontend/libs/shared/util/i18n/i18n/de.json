@@ -20,7 +20,12 @@
         }
       },
       "unexpectedError": "Etwas ist schiefgelaufen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-      "close": "Schließen"
+      "close": "Schließen",
+      "commandPalette": {
+        "title": "Schnellsuche",
+        "search": "Gehe zu Seite",
+        "noResults": "Keine Seite gefunden"
+      }
     },
     "pageHeader": {
       "breadcrumbs": "Brotkrümelnavigation"

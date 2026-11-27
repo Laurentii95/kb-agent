@@ -1,0 +1,30 @@
+<mat-dialog-content>
+  <mat-form-field class="palette-field" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>{{
+      'shared.shell.commandPalette.search' | translate
+    }}</mat-label>
+    <input
+      #search
+      matInput
+      type="search"
+      [matAutocomplete]="pages"
+      (input)="query.set(search.value)"
+    />
+  </mat-form-field>
+  <mat-autocomplete #pages="matAutocomplete" autoActiveFirstOption>
+    @for (item of matches(); track item.path) {
+      <mat-option
+        [value]="item.label | translate"
+        (onSelectionChange)="open(item, $event)"
+      >
+        <mat-icon>{{ item.icon }}</mat-icon>
+        {{ item.label | translate }}
+      </mat-option>
+    } @empty {
+      <mat-option disabled>{{
+        'shared.shell.commandPalette.noResults' | translate
+      }}</mat-option>
+    }
+  </mat-autocomplete>
+</mat-dialog-content>
