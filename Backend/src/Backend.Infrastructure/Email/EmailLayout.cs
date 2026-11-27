@@ -73,7 +73,7 @@ public sealed class EmailLayout
         var url = _encoder.Encode(action.Url.AbsoluteUri);
         return $"""
             <p style="margin:24px 0;"><a href="{url}" style="display:inline-block;padding:12px 20px;background:#1a73e8;color:#ffffff;text-decoration:none;border-radius:4px;">{_encoder.Encode(action.Label)}</a></p>
-            <p style="font-size:13px;color:#5f5f5f;margin:0 0 16px;">{_encoder.Encode(_texts[LinkFallbackKey])}<br><a href="{url}">{url}</a></p>
+            <p style="font-size:13px;color:#5f5f5f;margin:0 0 16px;overflow-wrap:anywhere;word-break:break-all;">{_encoder.Encode(_texts[LinkFallbackKey])}<br><a href="{url}">{url}</a></p>
             """;
     }
 
