@@ -1,0 +1,16 @@
+<div class="flex items-center gap-3">
+  <mat-icon>error</mat-icon>
+  <span matSnackBarLabel class="grow">{{ data.message }}</span>
+  <span matSnackBarActions>
+    <button
+      matIconButton
+      matSnackBarAction
+      type="button"
+      [attr.aria-label]="data.closeLabel"
+      (click)="close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </span>
+</div>
+<div class="toast-timer" [style.animation-duration.ms]="data.durationMs"></div>
