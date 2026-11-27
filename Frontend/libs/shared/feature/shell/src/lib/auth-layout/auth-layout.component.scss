@@ -2,4 +2,10 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
+  background: linear-gradient(
+    135deg,
+    var(--mat-sys-primary-container) 0%,
+    var(--mat-sys-surface) 55%,
+    var(--mat-sys-tertiary-container) 100%
+  );
 }
