@@ -68,6 +68,14 @@ export const routes: Routes = [
             (module) => module.ForgotPasswordComponent,
           ),
       },
+      {
+        path: ACCOUNT_SEGMENTS.resetPassword,
+        title: 'auth.account.resetPassword.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.ResetPasswordComponent,
+          ),
+      },
     ],
   },
   { path: ANY_OTHER_PATH, redirectTo: '' },
