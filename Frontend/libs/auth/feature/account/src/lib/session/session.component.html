@@ -1,0 +1,29 @@
+@if (session(); as session) {
+  <kb-page-header [heading]="'auth.account.session.title' | translate" />
+  <mat-card appearance="outlined">
+    <mat-card-content class="session-content">
+      <dl class="m-0 flex flex-col gap-3 text-body-large">
+        <div>
+          <dt class="text-label-medium text-on-surface-variant">
+            {{ 'auth.account.session.workspace' | translate }}
+          </dt>
+          <dd class="m-0">{{ session.tenantName }}</dd>
+        </div>
+        <div>
+          <dt class="text-label-medium text-on-surface-variant">
+            {{ 'auth.account.session.role' | translate }}
+          </dt>
+          <dd class="m-0">
+            {{ 'auth.account.session.roles.' + session.tenantRole | translate }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-label-medium text-on-surface-variant">
+            {{ 'auth.account.fields.email' | translate }}
+          </dt>
+          <dd class="m-0 break-words">{{ session.email }}</dd>
+        </div>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+}

@@ -1,37 +1,26 @@
-import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { render, screen } from '@testing-library/angular';
 import { InfoFacade } from '#kb-agent/shared/data-access/info';
+import { AuthLayoutComponent } from '#kb-agent/shared/feature/shell';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  beforeEach(async () => {
+  it('shows the layout of the current route', async () => {
     await render(AppComponent, {
       providers: [
-        provideTranslateService({ lang: 'en' }),
+        provideTranslateService(),
+        provideRouter([{ path: '', component: AuthLayoutComponent }]),
         {
           provide: InfoFacade,
-          useValue: {
-            version: signal('1.4.0+3f9a2c1').asReadonly(),
-            load: () => Promise.resolve(),
-          },
+          useValue: { version: () => null, load: () => Promise.resolve() },
         },
       ],
-      configureTestBed: () =>
-        TestBed.inject(TranslateService).setTranslation('en', {
-          shared: { version: { label: 'Version {{version}}' } },
-        }),
+      initialRoute: '/',
     });
-  });
 
-  it('renders the main landmark', () => {
-    expect(screen.getByRole('main')).toBeTruthy();
-  });
-
-  it('shows the version of the running build in the footer', () => {
-    expect(screen.getByRole('contentinfo').textContent).toContain(
-      'Version 1.4.0+3f9a2c1',
-    );
+    expect(
+      await screen.findByRole('button', { name: 'shared.shell.theme.label' }),
+    ).toBeTruthy();
   });
 });

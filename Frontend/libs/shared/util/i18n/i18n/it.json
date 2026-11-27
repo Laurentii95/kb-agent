@@ -53,10 +53,25 @@
         "resendConfirmation": "Invia di nuovo il link di conferma",
         "confirmationResent": "Se l'indirizzo appartiene a un account da confermare, ti stiamo inviando un nuovo link."
       },
+      "session": {
+        "title": "Workspace",
+        "workspace": "Workspace",
+        "role": "Ruolo",
+        "roles": {
+          "Owner": "Proprietario",
+          "Admin": "Amministratore",
+          "Member": "Membro"
+        }
+      },
       "userMenu": {
         "label": "Account",
         "logout": "Esci"
       }
+    }
+  },
+  "admin": {
+    "app": {
+      "title": "Amministrazione"
     }
   }
 }

@@ -1,3 +1,50 @@
 import { Routes } from '@angular/router';
+import {
+  ACCOUNT_SEGMENTS,
+  authGuard,
+  guestGuard,
+} from '#kb-agent/auth/feature/account/routing';
 
-export const routes: Routes = [];
+const ANY_OTHER_PATH = '**';
+
+export const routes: Routes = [
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./admin-shell/admin-shell.component').then(
+        (module) => module.AdminShellComponent,
+      ),
+    children: [
+      {
+        path: ACCOUNT_SEGMENTS.home,
+        pathMatch: 'full',
+        title: 'auth.account.session.title',
+        data: { breadcrumb: 'auth.account.session.title' },
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.SessionComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: '',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('#kb-agent/shared/feature/shell').then(
+        (module) => module.AuthLayoutComponent,
+      ),
+    children: [
+      {
+        path: ACCOUNT_SEGMENTS.login,
+        title: 'auth.account.login.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.LoginComponent,
+          ),
+      },
+    ],
+  },
+  { path: ANY_OTHER_PATH, redirectTo: '' },
+];
