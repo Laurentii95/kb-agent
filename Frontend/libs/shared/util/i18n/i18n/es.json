@@ -78,7 +78,14 @@
         "login": "¿Ya tienes cuenta? Inicia sesión",
         "checkEmailTitle": "Verificación del correo",
         "checkEmail": "Hemos enviado un correo a {{email}}: sigue su enlace para activar tu cuenta."
-      }
+      },
+      "confirmEmail": {
+        "title": "Confirmación del correo",
+        "confirming": "Confirmando tu dirección de correo…",
+        "confirmed": "Tu dirección de correo está confirmada. Ya puedes iniciar sesión.",
+        "invalid": "Este enlace de confirmación no es válido o ha caducado. Introduce tu dirección de correo para recibir uno nuevo."
+      },
+      "backToLogin": "Volver a iniciar sesión"
     }
   },
   "admin": {

@@ -78,7 +78,14 @@
         "login": "Sie haben bereits ein Konto? Anmelden",
         "checkEmailTitle": "E-Mail-Prüfung",
         "checkEmail": "Wir haben eine E-Mail an {{email}} gesendet: Folgen Sie dem Link darin, um Ihr Konto zu aktivieren."
-      }
+      },
+      "confirmEmail": {
+        "title": "E-Mail-Bestätigung",
+        "confirming": "Ihre E-Mail-Adresse wird bestätigt …",
+        "confirmed": "Ihre E-Mail-Adresse ist bestätigt. Sie können sich jetzt anmelden.",
+        "invalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Geben Sie Ihre E-Mail-Adresse ein, um einen neuen zu erhalten."
+      },
+      "backToLogin": "Zurück zur Anmeldung"
     }
   },
   "admin": {

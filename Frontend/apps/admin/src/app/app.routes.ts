@@ -52,6 +52,14 @@ export const routes: Routes = [
             (module) => module.SignUpComponent,
           ),
       },
+      {
+        path: ACCOUNT_SEGMENTS.confirmEmail,
+        title: 'auth.account.confirmEmail.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.ConfirmEmailComponent,
+          ),
+      },
     ],
   },
   { path: ANY_OTHER_PATH, redirectTo: '' },

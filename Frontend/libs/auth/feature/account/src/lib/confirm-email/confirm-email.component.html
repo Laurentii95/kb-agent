@@ -1,0 +1,63 @@
+<kb-auth-card
+  icon="mark_email_read"
+  [heading]="'auth.account.confirmEmail.title' | translate"
+  [failures]="failures()"
+>
+  @switch (state()) {
+    @case ('confirming') {
+      <p role="status" class="m-0 text-body-large">
+        {{ 'auth.account.confirmEmail.confirming' | translate }}
+      </p>
+    }
+    @case ('confirmed') {
+      <p role="status" class="m-0 text-body-large">
+        {{ 'auth.account.confirmEmail.confirmed' | translate }}
+      </p>
+      <a matButton="filled" [routerLink]="paths.login">{{
+        'auth.account.login.submit' | translate
+      }}</a>
+    }
+    @case ('invalid') {
+      <p class="m-0 text-body-large">
+        {{ 'auth.account.confirmEmail.invalid' | translate }}
+      </p>
+      @if (confirmationResent()) {
+        <p role="status" class="m-0 text-body-medium">
+          {{ 'auth.account.login.confirmationResent' | translate }}
+        </p>
+      } @else {
+        <form class="flex flex-col gap-2" novalidate (submit)="resend($event)">
+          <mat-form-field>
+            <mat-icon matPrefix>mail</mat-icon>
+            <mat-label>{{ 'auth.account.fields.email' | translate }}</mat-label>
+            <input
+              matInput
+              type="email"
+              autocomplete="email"
+              [formField]="emailForm.email"
+            />
+            @if (emailForm.email().errors()[0]; as error) {
+              <mat-error>{{
+                error.kind === serverError
+                  ? error.message
+                  : (error.message ?? '' | translate)
+              }}</mat-error>
+            }
+          </mat-form-field>
+          <button
+            matButton="filled"
+            type="submit"
+            [disabled]="emailForm().submitting()"
+          >
+            {{ 'auth.account.login.resendConfirmation' | translate }}
+          </button>
+        </form>
+      }
+    }
+  }
+  <ng-container kbAuthCardLinks>
+    <a [routerLink]="paths.login">{{
+      'auth.account.backToLogin' | translate
+    }}</a>
+  </ng-container>
+</kb-auth-card>

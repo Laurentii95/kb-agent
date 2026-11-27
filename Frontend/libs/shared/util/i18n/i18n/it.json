@@ -78,7 +78,14 @@
         "login": "Hai già un account? Accedi",
         "checkEmailTitle": "Verifica email",
         "checkEmail": "Abbiamo inviato un'email a {{email}}: segui il suo link per attivare l'account."
-      }
+      },
+      "confirmEmail": {
+        "title": "Conferma email",
+        "confirming": "Conferma dell'indirizzo email in corso…",
+        "confirmed": "Il tuo indirizzo email è confermato. Ora puoi accedere.",
+        "invalid": "Questo link di conferma non è valido o è scaduto. Inserisci il tuo indirizzo email per riceverne uno nuovo."
+      },
+      "backToLogin": "Torna all'accesso"
     }
   },
   "admin": {

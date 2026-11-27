@@ -78,7 +78,14 @@
         "login": "Already have an account? Sign in",
         "checkEmailTitle": "Email verification",
         "checkEmail": "We sent an email to {{email}}: follow its link to activate your account."
-      }
+      },
+      "confirmEmail": {
+        "title": "Email confirmation",
+        "confirming": "Confirming your email address…",
+        "confirmed": "Your email address is confirmed. You can now sign in.",
+        "invalid": "This confirmation link is not valid or has expired. Enter your email address to receive a new one."
+      },
+      "backToLogin": "Back to sign in"
     }
   },
   "admin": {
