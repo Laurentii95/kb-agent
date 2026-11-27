@@ -39,11 +39,16 @@
     "account": {
       "fields": {
         "email": "E-Mail-Adresse",
-        "password": "Passwort"
+        "password": "Passwort",
+        "workspaceName": "Name des Arbeitsbereichs"
       },
       "validation": {
         "emailRequired": "Geben Sie Ihre E-Mail-Adresse ein.",
-        "passwordRequired": "Geben Sie Ihr Passwort ein."
+        "passwordRequired": "Geben Sie Ihr Passwort ein.",
+        "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+        "passwordPolicy": "12 bis 128 Zeichen, mit einem Kleinbuchstaben, einem Großbuchstaben und einer Ziffer.",
+        "workspaceNameRequired": "Geben Sie einen Namen für den Arbeitsbereich ein.",
+        "workspaceNameTooLong": "Verwenden Sie höchstens 200 Zeichen."
       },
       "login": {
         "title": "Anmeldung",
@@ -66,6 +71,13 @@
       "userMenu": {
         "label": "Konto",
         "logout": "Abmelden"
+      },
+      "signUp": {
+        "title": "Registrierung",
+        "submit": "Konto erstellen",
+        "login": "Sie haben bereits ein Konto? Anmelden",
+        "checkEmailTitle": "E-Mail-Prüfung",
+        "checkEmail": "Wir haben eine E-Mail an {{email}} gesendet: Folgen Sie dem Link darin, um Ihr Konto zu aktivieren."
       }
     }
   },

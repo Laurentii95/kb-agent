@@ -1,0 +1,107 @@
+@if (sentTo(); as email) {
+  <kb-auth-card
+    icon="mark_email_unread"
+    [heading]="'auth.account.signUp.checkEmailTitle' | translate"
+    [failures]="failures()"
+  >
+    <p class="m-0 text-body-large break-words">
+      {{ 'auth.account.signUp.checkEmail' | translate: { email } }}
+    </p>
+    @if (confirmationResent()) {
+      <p role="status" class="m-0 text-body-medium">
+        {{ 'auth.account.login.confirmationResent' | translate }}
+      </p>
+    } @else {
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="resendConfirmation(email)"
+      >
+        <mat-icon>forward_to_inbox</mat-icon>
+        {{ 'auth.account.login.resendConfirmation' | translate }}
+      </button>
+    }
+    <ng-container kbAuthCardLinks>
+      <a [routerLink]="paths.login">{{
+        'auth.account.signUp.login' | translate
+      }}</a>
+    </ng-container>
+  </kb-auth-card>
+} @else {
+  <kb-auth-card
+    icon="person_add"
+    [heading]="'auth.account.signUp.title' | translate"
+    [failures]="failures()"
+  >
+    <form class="flex flex-col gap-2" novalidate (submit)="signUp($event)">
+      <mat-form-field>
+        <mat-icon matPrefix>mail</mat-icon>
+        <mat-label>{{ 'auth.account.fields.email' | translate }}</mat-label>
+        <input
+          matInput
+          type="email"
+          autocomplete="email"
+          [formField]="signUpForm.email"
+        />
+        @if (signUpForm.email().errors()[0]; as error) {
+          <mat-error>{{
+            error.kind === serverError
+              ? error.message
+              : (error.message ?? '' | translate)
+          }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-icon matPrefix>lock</mat-icon>
+        <mat-label>{{ 'auth.account.fields.password' | translate }}</mat-label>
+        <input
+          matInput
+          type="password"
+          autocomplete="new-password"
+          [formField]="signUpForm.password"
+        />
+        <mat-hint>{{
+          'auth.account.validation.passwordPolicy' | translate
+        }}</mat-hint>
+        @if (signUpForm.password().errors()[0]; as error) {
+          <mat-error>{{
+            error.kind === serverError
+              ? error.message
+              : (error.message ?? '' | translate)
+          }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-icon matPrefix>workspaces</mat-icon>
+        <mat-label>{{
+          'auth.account.fields.workspaceName' | translate
+        }}</mat-label>
+        <input
+          matInput
+          type="text"
+          autocomplete="organization"
+          [formField]="signUpForm.workspaceName"
+        />
+        @if (signUpForm.workspaceName().errors()[0]; as error) {
+          <mat-error>{{
+            error.kind === serverError
+              ? error.message
+              : (error.message ?? '' | translate)
+          }}</mat-error>
+        }
+      </mat-form-field>
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="signUpForm().submitting()"
+      >
+        {{ 'auth.account.signUp.submit' | translate }}
+      </button>
+    </form>
+    <ng-container kbAuthCardLinks>
+      <a [routerLink]="paths.login">{{
+        'auth.account.signUp.login' | translate
+      }}</a>
+    </ng-container>
+  </kb-auth-card>
+}

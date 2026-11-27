@@ -44,6 +44,14 @@ export const routes: Routes = [
             (module) => module.LoginComponent,
           ),
       },
+      {
+        path: ACCOUNT_SEGMENTS.signUp,
+        title: 'auth.account.signUp.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.SignUpComponent,
+          ),
+      },
     ],
   },
   { path: ANY_OTHER_PATH, redirectTo: '' },
