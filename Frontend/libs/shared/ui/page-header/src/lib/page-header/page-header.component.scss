@@ -1,0 +1,13 @@
+.page-header {
+  padding: 16px 24px;
+  border-radius: 16px;
+}
+
+.breadcrumbs {
+  list-style: none;
+}
+
+.breadcrumbs li + li::before {
+  content: '›';
+  margin-inline-end: 8px;
+}
