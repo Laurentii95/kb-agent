@@ -52,6 +52,10 @@
         "signUp": "Non hai un account? Registrati",
         "resendConfirmation": "Invia di nuovo il link di conferma",
         "confirmationResent": "Se l'indirizzo appartiene a un account da confermare, ti stiamo inviando un nuovo link."
+      },
+      "userMenu": {
+        "label": "Account",
+        "logout": "Esci"
       }
     }
   }
