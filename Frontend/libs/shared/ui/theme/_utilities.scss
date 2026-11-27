@@ -70,6 +70,9 @@ $_surfaces: (
 .mx-auto {
   margin-inline: auto;
 }
+.break-words {
+  overflow-wrap: anywhere;
+}
 
 @each $step, $size in $_spacing {
   .gap-#{$step} {
@@ -83,6 +86,9 @@ $_surfaces: (
   }
   .py-#{$step} {
     padding-block: $size;
+  }
+  .pt-#{$step} {
+    padding-top: $size;
   }
   .m-#{$step} {
     margin: $size;
