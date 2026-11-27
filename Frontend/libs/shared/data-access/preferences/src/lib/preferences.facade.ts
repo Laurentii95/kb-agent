@@ -21,7 +21,8 @@ const DEFAULT_THEME: Theme = 'system';
 const SYSTEM_COLOR_SCHEME = '';
 
 /**
- * The display preferences of the user, theme and language, kept in the browser until they are saved in the profile.
+ * The display preferences of the user: theme and language, kept in the browser until they are saved in the profile,
+ * and the state of the sidebar.
  */
 @Injectable({ providedIn: 'root' })
 export class PreferencesFacade {
@@ -35,9 +36,17 @@ export class PreferencesFacade {
    */
   public readonly language: Signal<SupportedLanguage>;
 
+  /**
+   * Whether the sidebar is collapsed to its icons.
+   */
+  public readonly sidebarCollapsed: Signal<boolean>;
+
   private readonly _storage = this._document.defaultView?.localStorage;
   private readonly _theme = signal(
     readPreferences(this._storage).theme ?? DEFAULT_THEME,
+  );
+  private readonly _sidebarCollapsed = signal(
+    readPreferences(this._storage).sidebarCollapsed ?? false,
   );
 
   constructor(
@@ -45,6 +54,7 @@ export class PreferencesFacade {
     @Inject(DOCUMENT) private readonly _document: Document,
   ) {
     this.theme = this._theme.asReadonly();
+    this.sidebarCollapsed = this._sidebarCollapsed.asReadonly();
     this.language = computed(() =>
       this._toSupportedLanguage(this._translateService.currentLang()),
     );
@@ -70,6 +80,16 @@ export class PreferencesFacade {
   public async setLanguage(language: SupportedLanguage): Promise<void> {
     await firstValueFrom(this._translateService.use(language));
     storePreferences(this._storage, { language });
+  }
+
+  /**
+   * Collapses the sidebar to its icons, or expands it, and keeps the choice.
+   *
+   * @param collapsed Whether the sidebar shows only its icons.
+   */
+  public setSidebarCollapsed(collapsed: boolean): void {
+    this._sidebarCollapsed.set(collapsed);
+    storePreferences(this._storage, { sidebarCollapsed: collapsed });
   }
 
   private _applyTheme(theme: Theme): void {
