@@ -6,6 +6,7 @@ import {
 import { provideRouter } from '@angular/router';
 import { provideBackendHttp } from '#kb-agent/shared/data-access/http';
 import { providePreferences } from '#kb-agent/shared/data-access/preferences';
+import { provideShell } from '#kb-agent/shared/feature/shell/providers';
 import { provideIcons } from '#kb-agent/shared/ui/theme';
 import { provideI18n } from '#kb-agent/shared/util/i18n';
 import { routes } from './app.routes';
@@ -19,5 +20,6 @@ export const appConfig: ApplicationConfig = {
     provideI18n(),
     providePreferences(),
     provideIcons(),
+    provideShell(),
   ],
 };

@@ -18,7 +18,9 @@
           "de": "Deutsch",
           "es": "Español"
         }
-      }
+      },
+      "unexpectedError": "Algo ha salido mal. Comprueba tu conexión e inténtalo de nuevo.",
+      "close": "Cerrar"
     }
   }
 }
