@@ -21,14 +21,14 @@ describe('InfoFacade', () => {
     expect(facade.version()).toBeNull();
   });
 
-  it('shortens the commit of the loaded version', async () => {
+  it('keeps only the release number of the loaded version', async () => {
     const facade = createFacade(
       '1.4.0+3f9a2c1b8e0d4f6a9c7b5e3d1f0a2b4c6d8e9f01',
     );
 
     await facade.load();
 
-    expect(facade.version()).toBe('1.4.0+3f9a2c1');
+    expect(facade.version()).toBe('1.4.0');
   });
 
   it('keeps a version without build metadata unchanged', async () => {

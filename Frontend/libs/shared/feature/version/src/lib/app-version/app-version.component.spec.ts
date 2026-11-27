@@ -31,9 +31,9 @@ describe('AppVersionComponent', () => {
   });
 
   it('shows the loaded version', async () => {
-    await renderWithVersion('1.4.0+3f9a2c1');
+    await renderWithVersion('1.4.0');
 
-    expect(screen.getByText('Version 1.4.0+3f9a2c1')).toBeTruthy();
+    expect(screen.getByText('Version 1.4.0')).toBeTruthy();
   });
 
   it('shows nothing until the version is loaded', async () => {

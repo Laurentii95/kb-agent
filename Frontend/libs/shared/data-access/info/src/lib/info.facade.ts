@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { InfoApiService } from './info-api.service';
 
-const SHORT_COMMIT_LENGTH = 7;
 const BUILD_METADATA_SEPARATOR = '+';
 
 /**
@@ -10,7 +9,7 @@ const BUILD_METADATA_SEPARATOR = '+';
 @Injectable({ providedIn: 'root' })
 export class InfoFacade {
   /**
-   * The version of the running build with its commit shortened, or `null` until it is loaded.
+   * The release number of the running build, without the commit it was built from, or `null` until it is loaded.
    */
   public readonly version;
 
@@ -27,13 +26,10 @@ export class InfoFacade {
    */
   public async load(): Promise<void> {
     const info = await this._infoApiService.getInfo();
-    this._version.set(this._shortenCommit(info.version));
+    this._version.set(this._releaseNumber(info.version));
   }
 
-  private _shortenCommit(version: string): string {
-    const [release, commit] = version.split(BUILD_METADATA_SEPARATOR);
-    return commit === undefined
-      ? version
-      : `${release}${BUILD_METADATA_SEPARATOR}${commit.slice(0, SHORT_COMMIT_LENGTH)}`;
+  private _releaseNumber(version: string): string {
+    return version.split(BUILD_METADATA_SEPARATOR)[0];
   }
 }
