@@ -52,6 +52,10 @@
         "signUp": "¿No tienes cuenta? Regístrate",
         "resendConfirmation": "Enviar de nuevo el enlace de confirmación",
         "confirmationResent": "Si la dirección pertenece a una cuenta pendiente de confirmar, te estamos enviando un nuevo enlace."
+      },
+      "userMenu": {
+        "label": "Cuenta",
+        "logout": "Cerrar sesión"
       }
     }
   }

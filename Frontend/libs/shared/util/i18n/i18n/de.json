@@ -52,6 +52,10 @@
         "signUp": "Noch kein Konto? Registrieren",
         "resendConfirmation": "Bestätigungslink erneut senden",
         "confirmationResent": "Wenn die Adresse zu einem noch nicht bestätigten Konto gehört, ist ein neuer Link unterwegs."
+      },
+      "userMenu": {
+        "label": "Konto",
+        "logout": "Abmelden"
       }
     }
   }

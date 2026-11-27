@@ -52,6 +52,10 @@
         "signUp": "No account yet? Sign up",
         "resendConfirmation": "Send the confirmation link again",
         "confirmationResent": "If the address belongs to an account to confirm, a new link is on its way."
+      },
+      "userMenu": {
+        "label": "Account",
+        "logout": "Sign out"
       }
     }
   }

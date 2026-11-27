@@ -1,0 +1,24 @@
+@if (session(); as session) {
+  <button
+    matIconButton
+    type="button"
+    [matMenuTriggerFor]="userMenu"
+    [matTooltip]="'auth.account.userMenu.label' | translate"
+    [attr.aria-label]="'auth.account.userMenu.label' | translate"
+  >
+    <span class="avatar text-label-large" aria-hidden="true">{{
+      initial()
+    }}</span>
+  </button>
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <p
+      class="m-0 px-4 py-2 text-body-medium text-on-surface-variant break-words"
+    >
+      {{ session.email }}
+    </p>
+    <button mat-menu-item type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>{{ 'auth.account.userMenu.logout' | translate }}</span>
+    </button>
+  </mat-menu>
+}
