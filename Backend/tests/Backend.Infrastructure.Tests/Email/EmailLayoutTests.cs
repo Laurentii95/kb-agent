@@ -54,6 +54,14 @@ public sealed class EmailLayoutTests
     }
 
     [Fact]
+    public void Wraps_the_fallback_link_inside_the_card()
+    {
+        var (html, _) = _layout.Render(Content, CultureInfo.GetCultureInfo("en"));
+
+        html.Should().Contain("overflow-wrap:anywhere;word-break:break-all;");
+    }
+
+    [Fact]
     public void Encodes_every_value_in_the_html_body()
     {
         var content = new EmailContent(ScriptCanary, ScriptCanary, [ScriptCanary], new EmailAction(ScriptCanary, new Uri("https://kb-agent.localhost")));
