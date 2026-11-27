@@ -73,6 +73,12 @@
     },
     {
       "path": "./libs/auth/data-access/account/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/data-access/preferences/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/data-access/preferences/tsconfig.spec.json"
     }
   ]
 }
