@@ -85,6 +85,12 @@
     },
     {
       "path": "./libs/shared/ui/toast/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/feature/shell/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/feature/shell/tsconfig.spec.json"
     }
   ]
 }

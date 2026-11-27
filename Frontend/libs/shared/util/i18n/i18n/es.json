@@ -2,6 +2,23 @@
   "shared": {
     "version": {
       "label": "Versión {{version}}"
+    },
+    "shell": {
+      "theme": {
+        "label": "Tema",
+        "light": "Claro",
+        "dark": "Oscuro",
+        "system": "Sistema"
+      },
+      "language": {
+        "label": "Idioma",
+        "names": {
+          "en": "English",
+          "it": "Italiano",
+          "de": "Deutsch",
+          "es": "Español"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,23 @@
+<button
+  matIconButton
+  type="button"
+  [matMenuTriggerFor]="themeMenu"
+  [matTooltip]="'shared.shell.theme.label' | translate"
+  [attr.aria-label]="'shared.shell.theme.label' | translate"
+>
+  <mat-icon>{{ icons[theme()] }}</mat-icon>
+</button>
+<mat-menu #themeMenu="matMenu">
+  @for (option of themes; track option) {
+    <button
+      mat-menu-item
+      type="button"
+      role="menuitemradio"
+      [attr.aria-checked]="option === theme()"
+      (click)="select(option)"
+    >
+      <mat-icon>{{ icons[option] }}</mat-icon>
+      <span>{{ 'shared.shell.theme.' + option | translate }}</span>
+    </button>
+  }
+</mat-menu>
