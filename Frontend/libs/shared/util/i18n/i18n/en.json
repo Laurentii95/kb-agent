@@ -85,7 +85,13 @@
         "confirmed": "Your email address is confirmed. You can now sign in.",
         "invalid": "This confirmation link is not valid or has expired. Enter your email address to receive a new one."
       },
-      "backToLogin": "Back to sign in"
+      "backToLogin": "Back to sign in",
+      "forgotPassword": {
+        "title": "Password recovery",
+        "intro": "Enter the email address of your account: we will send you a link to choose a new password.",
+        "submit": "Send the link",
+        "sent": "If the address belongs to an account, a link to choose a new password is on its way."
+      }
     }
   },
   "admin": {

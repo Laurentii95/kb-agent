@@ -85,7 +85,13 @@
         "confirmed": "Tu dirección de correo está confirmada. Ya puedes iniciar sesión.",
         "invalid": "Este enlace de confirmación no es válido o ha caducado. Introduce tu dirección de correo para recibir uno nuevo."
       },
-      "backToLogin": "Volver a iniciar sesión"
+      "backToLogin": "Volver a iniciar sesión",
+      "forgotPassword": {
+        "title": "Recuperación de la contraseña",
+        "intro": "Introduce la dirección de correo de tu cuenta: te enviaremos un enlace para elegir una nueva contraseña.",
+        "submit": "Enviar el enlace",
+        "sent": "Si la dirección pertenece a una cuenta, te estamos enviando un enlace para elegir una nueva contraseña."
+      }
     }
   },
   "admin": {
