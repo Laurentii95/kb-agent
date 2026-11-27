@@ -7,10 +7,12 @@ const STORAGE_KEY = 'kb-agent.preferences';
 const STORED_PREFERENCES = z.object({
   theme: z.enum(THEMES).optional(),
   language: z.enum(SUPPORTED_LANGUAGES).optional(),
+  sidebarCollapsed: z.boolean().optional(),
 });
 
 /**
- * The preferences kept in the browser until they are saved in the user's profile.
+ * The preferences kept in the browser: theme and language until they are saved in the user's profile, and the
+ * state of the sidebar.
  */
 export type StoredPreferences = z.infer<typeof STORED_PREFERENCES>;
 
