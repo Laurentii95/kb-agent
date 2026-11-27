@@ -18,7 +18,9 @@
           "de": "Deutsch",
           "es": "Español"
         }
-      }
+      },
+      "unexpectedError": "Something went wrong. Check your connection and try again.",
+      "close": "Close"
     }
   }
 }

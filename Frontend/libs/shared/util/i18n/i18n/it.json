@@ -18,7 +18,9 @@
           "de": "Deutsch",
           "es": "Español"
         }
-      }
+      },
+      "unexpectedError": "Qualcosa è andato storto. Controlla la connessione e riprova.",
+      "close": "Chiudi"
     }
   }
 }
