@@ -7,4 +7,7 @@ public enum AuditAction : short
     MembershipCreated = 2,
     AccountLockedOut = 3,
     PasswordReset = 4,
+    TwoFactorEnabled = 5,
+    TwoFactorDisabled = 6,
+    RecoveryCodesRenewed = 7,
 }
