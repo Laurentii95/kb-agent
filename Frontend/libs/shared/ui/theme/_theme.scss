@@ -1,5 +1,14 @@
 @use '@angular/material' as mat;
 @use '@material-symbols/font-400/outlined';
+@use 'flag-icons/sass/flag-icons' with (
+  $flag-icons-included-countries: (
+    'gb',
+    'it',
+    'de',
+    'es',
+  ),
+  $flag-icons-use-square: false
+);
 
 $_font-family: (
   plain-family: (
