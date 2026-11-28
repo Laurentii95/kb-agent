@@ -23,6 +23,13 @@ public interface IUserAccounts
     /// <returns>The new account.</returns>
     public Task<UserAccount> CreateAsync(string email, string password, Language language);
 
+    /// <summary>Changes the language and the color theme of an account; it is saved at once.</summary>
+    /// <param name="userId">The existing account.</param>
+    /// <param name="language">The new language.</param>
+    /// <param name="theme">The new color theme.</param>
+    /// <returns>A task completed once the preferences are saved.</returns>
+    public Task ChangePreferencesAsync(Guid userId, Language language, Theme theme);
+
     /// <summary>
     /// Checks the password of an account at sign-in: a wrong password counts as a failed attempt, enough failed
     /// attempts lock the account out for a while, and a right password resets the count unless a second factor must
