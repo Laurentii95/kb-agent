@@ -23,9 +23,9 @@ public static class IdentityExtensions
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
     /// <summary>
-    /// Registers the user accounts stored in the application database, with the password policy, lockout and email
-    /// confirmation, the authentication cookie answering 401 and 403 instead of redirecting, and the short-lived cookie of
-    /// the two-factor step.
+    /// Registers the user accounts stored in the application database, with the password policy, lockout, email
+    /// confirmation and two-factor authentication, the authentication cookie answering 401 and 403 instead of
+    /// redirecting, and the short-lived cookie of the two-factor step.
     /// </summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -40,8 +40,13 @@ public static class IdentityExtensions
         services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, ConfigureTwoFactorCookie);
         services.Configure<SecurityStampValidatorOptions>(options => options.OnRefreshingPrincipal = KeepSessionClaims);
         services.AddAuthorization();
+        services.AddOptions<TwoFactorOptions>()
+            .BindConfiguration(TwoFactorOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<ISessionCookie, SessionCookie>();
+        services.AddScoped<ITwoFactorAccounts, TwoFactorAccounts>();
         return services;
     }
 
