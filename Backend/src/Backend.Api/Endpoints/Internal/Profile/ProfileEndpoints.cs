@@ -14,5 +14,6 @@ public static class ProfileEndpoints
         group.MapPost("/two-factor/setup", SetUpTwoFactor.HandleAsync).WithName(nameof(SetUpTwoFactor));
         group.MapPost("/two-factor/enable", EnableTwoFactor.HandleAsync).WithName(nameof(EnableTwoFactor));
         group.MapPost("/two-factor/disable", DisableTwoFactor.HandleAsync).WithName(nameof(DisableTwoFactor));
+        group.MapPost("/two-factor/renew-recovery-codes", RenewRecoveryCodes.HandleAsync).WithName(nameof(RenewRecoveryCodes));
     }
 }

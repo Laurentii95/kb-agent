@@ -346,6 +346,36 @@
         }
       }
     },
+    "/api/internal/profile/two-factor/renew-recovery-codes": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "RenewRecoveryCodes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewRecoveryCodesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenewRecoveryCodesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -554,6 +584,31 @@
         "properties": {
           "recoveryCode": {
             "type": "string"
+          }
+        }
+      },
+      "RenewRecoveryCodesRequest": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "RenewRecoveryCodesResponse": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
