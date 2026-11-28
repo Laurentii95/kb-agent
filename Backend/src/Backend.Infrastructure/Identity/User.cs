@@ -22,4 +22,13 @@ public sealed class User : IdentityUser<Guid>
     /// <returns>The new user, not yet stored.</returns>
     public static User Create(string email, Language language) =>
         new() { Id = Guid.CreateVersion7(), UserName = email, Email = email, Language = language, Theme = Theme.System };
+
+    /// <summary>Changes the preferences of the user.</summary>
+    /// <param name="language">The new language.</param>
+    /// <param name="theme">The new color theme.</param>
+    public void ChangePreferences(Language language, Theme theme)
+    {
+        Language = language;
+        Theme = theme;
+    }
 }

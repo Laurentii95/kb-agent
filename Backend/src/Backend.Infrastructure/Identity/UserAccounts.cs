@@ -34,6 +34,18 @@ public sealed class UserAccounts : IUserAccounts
         return ToAccount(user);
     }
 
+    public async Task ChangePreferencesAsync(Guid userId, Language language, Theme theme)
+    {
+        var user = await FindRequiredAsync(userId);
+        user.ChangePreferences(language, theme);
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"The preferences of {userId} could not be saved: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
+        }
+    }
+
     public async Task<PasswordCheck> CheckPasswordAsync(string email, string password)
     {
         var user = await _userManager.FindByEmailAsync(email);
