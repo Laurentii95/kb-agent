@@ -41,6 +41,15 @@ public interface IUserAccounts
     public Task<PasswordCheck> CheckPasswordAsync(string email, string password);
 
     /// <summary>
+    /// Confirms a change of the account of a signed-in user with their current password: a wrong password counts as a
+    /// failed attempt, as at sign-in, a right one resets the count, and a locked-out account is never confirmed.
+    /// </summary>
+    /// <param name="userId">The existing account.</param>
+    /// <param name="password">The password entered by the user.</param>
+    /// <returns>The outcome: succeeded, invalid credentials, or locked out by this attempt.</returns>
+    public Task<PasswordCheck> ConfirmPasswordAsync(Guid userId, string password);
+
+    /// <summary>
     /// Checks the code of the authenticator app of an account with two-factor authentication: a wrong code counts as a
     /// failed attempt, like a wrong password, and a right code resets the count.
     /// </summary>

@@ -2,6 +2,7 @@ using Backend.Application.Accounts;
 using Backend.Application.Common;
 using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
+using Backend.Application.Profile;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,6 +46,7 @@ public static class ApplicationServiceCollectionExtensions
         if (!jobHandlers)
         {
             services.AddScoped<AccountSignIn>();
+            services.AddScoped<ProfilePassword>();
         }
 
         return services;
