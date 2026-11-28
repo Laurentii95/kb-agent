@@ -1,6 +1,5 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Accounts;
-using Backend.Domain.Audit;
 using Backend.Domain.Common;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -15,25 +14,18 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result<LoginDto
 {
     private readonly IUserAccounts _accounts;
 
-    private readonly IAccountContext _accountContext;
-
     private readonly ISessionCookie _sessionCookie;
 
-    private readonly AccountAudit _accountAudit;
+    private readonly AccountSignIn _accountSignIn;
 
     private readonly ILogger<LoginHandler> _logger;
 
     public LoginHandler(
-        IUserAccounts accounts,
-        IAccountContext accountContext,
-        ISessionCookie sessionCookie,
-        AccountAudit accountAudit,
-        ILogger<LoginHandler> logger)
+        IUserAccounts accounts, ISessionCookie sessionCookie, AccountSignIn accountSignIn, ILogger<LoginHandler> logger)
     {
         _accounts = accounts;
-        _accountContext = accountContext;
         _sessionCookie = sessionCookie;
-        _accountAudit = accountAudit;
+        _accountSignIn = accountSignIn;
         _logger = logger;
     }
 
@@ -47,7 +39,7 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result<LoginDto
             case { Outcome: PasswordCheckOutcome.Succeeded, Account: { } account }:
                 return await SignInAsync(account, cancellationToken);
             case { Outcome: PasswordCheckOutcome.LockedOut, Account: { } account }:
-                await RecordLockoutAsync(account, cancellationToken);
+                await _accountSignIn.RecordLockoutAsync(account, cancellationToken);
                 return AccountErrors.InvalidCredentials;
             case { Outcome: PasswordCheckOutcome.EmailNotConfirmed }:
                 return AccountErrors.EmailNotConfirmed;
@@ -65,21 +57,7 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result<LoginDto
 
     private async Task<Result<LoginDto>> SignInAsync(UserAccount account, CancellationToken cancellationToken)
     {
-        var memberships = await _accountContext.ListMembershipsAsync(account.Id, cancellationToken);
-        if (memberships.FirstOrDefault() is not { } active)
-        {
-            return AccountErrors.SessionInvalid;
-        }
-
-        await _sessionCookie.SignInAsync(account.Id, active.TenantId, active.Role);
-        _logger.LogInformation("User {UserId} signed in to tenant {TenantId}", account.Id, active.TenantId);
-        return new LoginDto(TwoFactorRequired: false);
-    }
-
-    private async Task RecordLockoutAsync(UserAccount account, CancellationToken cancellationToken)
-    {
-        _logger.LogWarning("User {UserId} locked out after too many failed sign-in attempts", account.Id);
-        await _accountAudit.RecordInEveryTenantAsync(
-            account.Id, AuditAction.AccountLockedOut, new AccountLockedOutMetadata(), cancellationToken);
+        var signIn = await _accountSignIn.SignInAsync(account, cancellationToken);
+        return signIn.IsSuccess ? new LoginDto(TwoFactorRequired: false) : signIn.Error;
     }
 }
