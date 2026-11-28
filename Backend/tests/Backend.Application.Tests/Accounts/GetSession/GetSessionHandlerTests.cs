@@ -33,7 +33,8 @@ public sealed class GetSessionHandlerTests(PostgresFixture postgres) : IAsyncDis
         var (result, _) = await _host.SendInRequestAsync(
             new GetSessionQuery(), AccountScenarios.SignedIn(account.Id, tenantId, TenantRole.Owner));
 
-        result.Value.Should().Be(new SessionDto(account.Id, account.Email, Language.Es, tenantId, "Workspace", TenantRole.Owner));
+        result.Value.Should().Be(new SessionDto(
+            account.Id, account.Email, Language.Es, Theme.System, tenantId, "Workspace", TenantRole.Owner));
     }
 
     [Fact]

@@ -127,7 +127,7 @@ public sealed class UserAccounts : IUserAccounts
 
     private static UserAccount ToAccount(User user) =>
         new(user.Id, user.Email ?? throw new InvalidOperationException("Every account has an email address."),
-            user.Language, user.EmailConfirmed, user.TwoFactorEnabled);
+            user.Language, user.Theme, user.EmailConfirmed, user.TwoFactorEnabled);
 
     private async Task<User> FindRequiredAsync(Guid userId) =>
         await _userManager.FindByIdAsync(userId.ToString())

@@ -287,6 +287,7 @@
           "userId",
           "email",
           "language",
+          "theme",
           "tenantId",
           "tenantName",
           "tenantRole"
@@ -302,6 +303,9 @@
           },
           "language": {
             "$ref": "#/components/schemas/Language"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
           },
           "tenantId": {
             "type": "string",
@@ -441,6 +445,13 @@
           "Owner",
           "Admin",
           "Member"
+        ]
+      },
+      "Theme": {
+        "enum": [
+          "System",
+          "Light",
+          "Dark"
         ]
       }
     }
