@@ -71,7 +71,7 @@ public sealed class UserAccounts : IUserAccounts
 
     public Task<SecondFactorCheck> CheckAuthenticatorCodeAsync(Guid userId, string code) =>
         CheckSecondFactorAsync(userId, user => _userManager.VerifyTwoFactorTokenAsync(
-            user, _userManager.Options.Tokens.AuthenticatorTokenProvider, WithoutSeparators(code)));
+            user, _userManager.Options.Tokens.AuthenticatorTokenProvider, AuthenticatorCodes.WithoutSeparators(code)));
 
     public Task<SecondFactorCheck> CheckRecoveryCodeAsync(Guid userId, string recoveryCode) =>
         CheckSecondFactorAsync(userId,
@@ -119,8 +119,6 @@ public sealed class UserAccounts : IUserAccounts
         await _userManager.ResetAccessFailedCountAsync(user);
         return new SecondFactorCheck(SecondFactorCheckOutcome.Succeeded, ToAccount(user));
     }
-
-    private static string WithoutSeparators(string code) => code.Replace(" ", string.Empty).Replace("-", string.Empty);
 
     private void SpendHashingTime(string password) =>
         _userManager.PasswordHasher.HashPassword(User.Create(string.Empty, Language.En), password);
