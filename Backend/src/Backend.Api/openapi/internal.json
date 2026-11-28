@@ -232,6 +232,26 @@
         }
       }
     },
+    "/api/internal/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "GetProfile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -279,6 +299,38 @@
         "properties": {
           "version": {
             "type": "string"
+          }
+        }
+      },
+      "GetProfileResponse": {
+        "required": [
+          "email",
+          "language",
+          "theme",
+          "twoFactorEnabled",
+          "recoveryCodesLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "twoFactorEnabled": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -462,6 +514,9 @@
     },
     {
       "name": "Info"
+    },
+    {
+      "name": "Profile"
     }
   ]
 }
