@@ -50,16 +50,16 @@ describe('AccountApiService', () => {
     expect(call.request.body).toEqual(request);
   });
 
-  it('sends the credentials to the login endpoint', async () => {
+  it('returns whether the login endpoint asks for the second factor', async () => {
     const login = accountApiService.login({
       email: 'mario@example.com',
       password: 'Correct-horse-42',
     });
     http
       .expectOne({ method: 'POST', url: '/api/internal/account/login' })
-      .flush(null, NO_CONTENT);
+      .flush({ twoFactorRequired: true });
 
-    await expect(login).resolves.toBeUndefined();
+    await expect(login).resolves.toEqual({ twoFactorRequired: true });
   });
 
   it('returns the session read from the session endpoint', async () => {

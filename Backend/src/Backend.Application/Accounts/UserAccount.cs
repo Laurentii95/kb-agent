@@ -7,4 +7,5 @@ namespace Backend.Application.Accounts;
 /// <param name="Email">The email address, also used to sign in.</param>
 /// <param name="Language">The language of the user.</param>
 /// <param name="EmailConfirmed">Whether the user confirmed the email address.</param>
-public sealed record UserAccount(Guid Id, string Email, Language Language, bool EmailConfirmed);
+/// <param name="TwoFactorEnabled">Whether signing in also requires an authenticator or recovery code.</param>
+public sealed record UserAccount(Guid Id, string Email, Language Language, bool EmailConfirmed, bool TwoFactorEnabled);

@@ -8,7 +8,11 @@ import {
   GET_SESSION_RESPONSE,
   GetSessionResponse,
 } from './schemas/get-session.schema';
-import { LoginRequest } from './schemas/login.schema';
+import {
+  LOGIN_RESPONSE,
+  LoginRequest,
+  LoginResponse,
+} from './schemas/login.schema';
 import { RequestPasswordResetRequest } from './schemas/request-password-reset.schema';
 import { ResendEmailConfirmationRequest } from './schemas/resend-email-confirmation.schema';
 import { ResetPasswordRequest } from './schemas/reset-password.schema';
@@ -58,13 +62,14 @@ export class AccountApiService extends BackendHttpService {
   }
 
   /**
-   * Signs in with the authentication cookie; the session must then be read to renew the antiforgery token.
+   * Signs in with the authentication cookie, or starts the two-factor step; once signed in, the session must be read
+   * to renew the antiforgery token.
    *
    * @param request The credentials.
-   * @returns Resolves when the user is signed in.
+   * @returns Whether an authenticator or recovery code must still be sent.
    */
-  public login(request: LoginRequest): Promise<void> {
-    return this.post('/login', request, NO_CONTENT);
+  public login(request: LoginRequest): Promise<LoginResponse> {
+    return this.post('/login', request, LOGIN_RESPONSE);
   }
 
   /**

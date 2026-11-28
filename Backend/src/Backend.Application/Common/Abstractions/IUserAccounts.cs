@@ -25,7 +25,8 @@ public interface IUserAccounts
 
     /// <summary>
     /// Checks the password of an account at sign-in: a wrong password counts as a failed attempt, enough failed
-    /// attempts lock the account out for a while, and a right password resets the count.
+    /// attempts lock the account out for a while, and a right password resets the count unless a second factor must
+    /// still be verified.
     /// </summary>
     /// <param name="email">The email address of the account.</param>
     /// <param name="password">The password entered by the caller.</param>

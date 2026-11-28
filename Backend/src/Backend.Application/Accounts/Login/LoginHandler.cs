@@ -8,10 +8,10 @@ using Microsoft.Extensions.Logging;
 namespace Backend.Application.Accounts.Login;
 
 /// <summary>
-/// Checks the credentials and signs the user in, in their oldest tenant; the attempt that locks an account out is
-/// recorded in the audit trail of every tenant of the user.
+/// Checks the credentials and signs the user in, in their oldest tenant, or starts the two-factor step when the user
+/// enabled it; the attempt that locks an account out is recorded in the audit trail of every tenant of the user.
 /// </summary>
-public sealed class LoginHandler : IRequestHandler<LoginCommand, Result>
+public sealed class LoginHandler : IRequestHandler<LoginCommand, Result<LoginDto>>
 {
     private readonly IUserAccounts _accounts;
 
@@ -37,11 +37,13 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result>
         _logger = logger;
     }
 
-    public async Task<Result> Handle(LoginCommand request, CancellationToken cancellationToken)
+    public async Task<Result<LoginDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         var check = await _accounts.CheckPasswordAsync(request.Email, request.Password);
         switch (check)
         {
+            case { Outcome: PasswordCheckOutcome.Succeeded, Account: { TwoFactorEnabled: true } account }:
+                return await BeginTwoFactorAsync(account);
             case { Outcome: PasswordCheckOutcome.Succeeded, Account: { } account }:
                 return await SignInAsync(account, cancellationToken);
             case { Outcome: PasswordCheckOutcome.LockedOut, Account: { } account }:
@@ -54,7 +56,14 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result>
         }
     }
 
-    private async Task<Result> SignInAsync(UserAccount account, CancellationToken cancellationToken)
+    private async Task<Result<LoginDto>> BeginTwoFactorAsync(UserAccount account)
+    {
+        await _sessionCookie.BeginTwoFactorAsync(account.Id);
+        _logger.LogInformation("User {UserId} passed the password check and must verify the second factor", account.Id);
+        return new LoginDto(TwoFactorRequired: true);
+    }
+
+    private async Task<Result<LoginDto>> SignInAsync(UserAccount account, CancellationToken cancellationToken)
     {
         var memberships = await _accountContext.ListMembershipsAsync(account.Id, cancellationToken);
         if (memberships.FirstOrDefault() is not { } active)
@@ -64,7 +73,7 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result>
 
         await _sessionCookie.SignInAsync(account.Id, active.TenantId, active.Role);
         _logger.LogInformation("User {UserId} signed in to tenant {TenantId}", account.Id, active.TenantId);
-        return Result.Success();
+        return new LoginDto(TwoFactorRequired: false);
     }
 
     private async Task RecordLockoutAsync(UserAccount account, CancellationToken cancellationToken)
