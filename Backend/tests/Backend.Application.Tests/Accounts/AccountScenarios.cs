@@ -77,6 +77,15 @@ public sealed class AccountScenarios
         return await FindAsync(account.Email);
     }
 
+    /// <summary>Signs up with a new, confirmed email address and enables two-factor authentication.</summary>
+    /// <returns>The new account and the secrets of its second factor.</returns>
+    public async Task<(UserAccount Account, TwoFactorSecrets Secrets)> SignUpWithTwoFactorAsync()
+    {
+        var account = await SignUpConfirmedAsync();
+        var secrets = await _host.RunAsync(services => TwoFactorSecrets.EnableAsync(services, account.Id));
+        return (account, secrets);
+    }
+
     /// <summary>Finds an account that must exist.</summary>
     /// <param name="email">The email address of the account.</param>
     /// <returns>The account.</returns>

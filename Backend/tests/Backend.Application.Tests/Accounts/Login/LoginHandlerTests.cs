@@ -17,6 +17,8 @@ public sealed class LoginHandlerTests(PostgresFixture postgres) : IAsyncDisposab
 
     private const string AuthenticationCookie = "__Host-kb-agent=";
 
+    private const string TwoFactorCookie = "__Host-kb-agent-two-factor=";
+
     private readonly ApplicationHost _host = new(postgres);
 
     private readonly DatabaseRecords _records = new(postgres);
@@ -31,8 +33,22 @@ public sealed class LoginHandlerTests(PostgresFixture postgres) : IAsyncDisposab
         var (result, httpContext) = await _host.SendInRequestAsync(
             new LoginCommand(account.Email, AccountScenarios.Password), user: null);
 
-        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(new LoginDto(TwoFactorRequired: false));
         httpContext.Response.Headers[HeaderNames.SetCookie].ToString().Should().Contain(AuthenticationCookie);
+    }
+
+    [Fact]
+    public async Task Starts_the_two_factor_step_without_signing_in_when_two_factor_is_enabled()
+    {
+        var (account, _) = await Accounts.SignUpWithTwoFactorAsync();
+
+        var (result, httpContext) = await _host.SendInRequestAsync(
+            new LoginCommand(account.Email, AccountScenarios.Password), user: null);
+
+        result.Value.Should().Be(new LoginDto(TwoFactorRequired: true));
+        var cookies = httpContext.Response.Headers[HeaderNames.SetCookie].ToString();
+        cookies.Should().Contain(TwoFactorCookie);
+        cookies.Should().NotContain(AuthenticationCookie);
     }
 
     [Fact]
