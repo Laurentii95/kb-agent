@@ -21,6 +21,9 @@ public sealed class ApplicationHost : IAsyncDisposable
     /// <summary>The address of the admin app the account links lead to.</summary>
     public const string AdminBaseUrl = "https://kb-agent.test/admin/";
 
+    /// <summary>The issuer authenticator apps show next to the accounts.</summary>
+    public const string TwoFactorIssuer = "kb-agent.test";
+
     private readonly ServiceProvider _provider;
 
     public ApplicationHost(PostgresFixture postgres)
@@ -30,6 +33,7 @@ public sealed class ApplicationHost : IAsyncDisposable
             {
                 ["ConnectionStrings:Default"] = postgres.ApplicationConnectionString,
                 ["AccountLinks:AdminBaseUrl"] = AdminBaseUrl,
+                ["TwoFactor:Issuer"] = TwoFactorIssuer,
             })
             .Build();
 

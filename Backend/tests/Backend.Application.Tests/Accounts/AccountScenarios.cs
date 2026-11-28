@@ -7,6 +7,7 @@ using Backend.Domain.Tenants;
 using Backend.Infrastructure.Identity;
 using Backend.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Xunit;
 
 namespace Backend.Application.Tests.Accounts;
 
@@ -52,6 +53,17 @@ public sealed class AccountScenarios
             new Claim(CurrentUserClaimTypes.TenantId, tenantId.ToString()),
             new Claim(CurrentUserClaimTypes.TenantRole, tenantRole.ToString()),
         ], AuthenticationType));
+
+    /// <summary>Builds the authenticated caller of a session of an account, in its oldest tenant.</summary>
+    /// <param name="account">The account.</param>
+    /// <returns>The caller.</returns>
+    public async Task<ClaimsPrincipal> SignedInAsync(UserAccount account)
+    {
+        var memberships = await _host.RunAsync(services => services.GetRequiredService<IAccountContext>()
+            .ListMembershipsAsync(account.Id, TestContext.Current.CancellationToken));
+        var membership = memberships[0];
+        return SignedIn(account.Id, membership.TenantId, membership.Role);
+    }
 
     /// <summary>Signs up with a new email address, leaving the address unconfirmed.</summary>
     /// <param name="language">The language of the user.</param>
