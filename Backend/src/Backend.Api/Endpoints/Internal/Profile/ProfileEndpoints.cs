@@ -11,5 +11,6 @@ public static class ProfileEndpoints
 
         group.MapGet("/", GetProfile.HandleAsync).WithName(nameof(GetProfile));
         group.MapPut("/", UpdateProfile.HandleAsync).WithName(nameof(UpdateProfile));
+        group.MapPost("/two-factor/setup", SetUpTwoFactor.HandleAsync).WithName(nameof(SetUpTwoFactor));
     }
 }

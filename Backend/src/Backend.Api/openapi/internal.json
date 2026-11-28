@@ -273,6 +273,26 @@
         }
       }
     },
+    "/api/internal/profile/two-factor/setup": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "SetUpTwoFactor",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetUpTwoFactorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -486,6 +506,21 @@
             "type": "string"
           },
           "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "SetUpTwoFactorResponse": {
+        "required": [
+          "key",
+          "authenticatorUri"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "authenticatorUri": {
             "type": "string"
           }
         }
