@@ -42,6 +42,10 @@ public static class ApplicationServiceCollectionExtensions
         });
         services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
         services.AddScoped<AccountAudit>();
+        if (!jobHandlers)
+        {
+            services.AddScoped<AccountSignIn>();
+        }
 
         return services;
     }
