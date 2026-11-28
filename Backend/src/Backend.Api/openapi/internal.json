@@ -250,6 +250,27 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "UpdateProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
       }
     },
     "/api/internal/info": {
@@ -505,6 +526,21 @@
           "Light",
           "Dark"
         ]
+      },
+      "UpdateProfileRequest": {
+        "required": [
+          "language",
+          "theme"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          }
+        }
       }
     }
   },

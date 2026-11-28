@@ -10,5 +10,6 @@ public static class ProfileEndpoints
         var group = api.MapGroup("/profile").WithTags("Profile").RequireAuthorization();
 
         group.MapGet("/", GetProfile.HandleAsync).WithName(nameof(GetProfile));
+        group.MapPut("/", UpdateProfile.HandleAsync).WithName(nameof(UpdateProfile));
     }
 }
