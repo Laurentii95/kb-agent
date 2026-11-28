@@ -69,6 +69,14 @@ public sealed class UserAccounts : IUserAccounts
         return new PasswordCheck(PasswordCheckOutcome.Succeeded, ToAccount(user));
     }
 
+    public Task<SecondFactorCheck> CheckAuthenticatorCodeAsync(Guid userId, string code) =>
+        CheckSecondFactorAsync(userId, user => _userManager.VerifyTwoFactorTokenAsync(
+            user, _userManager.Options.Tokens.AuthenticatorTokenProvider, WithoutSeparators(code)));
+
+    public Task<SecondFactorCheck> CheckRecoveryCodeAsync(Guid userId, string recoveryCode) =>
+        CheckSecondFactorAsync(userId,
+            async user => (await _userManager.RedeemTwoFactorRecoveryCodeAsync(user, recoveryCode)).Succeeded);
+
     public async Task<string> CreateEmailConfirmationTokenAsync(Guid userId) =>
         await _userManager.GenerateEmailConfirmationTokenAsync(await FindRequiredAsync(userId));
 
@@ -91,6 +99,28 @@ public sealed class UserAccounts : IUserAccounts
 
     public async Task<string> CreatePasswordResetTokenAsync(Guid userId) =>
         await _userManager.GeneratePasswordResetTokenAsync(await FindRequiredAsync(userId));
+
+    private async Task<SecondFactorCheck> CheckSecondFactorAsync(Guid userId, Func<User, Task<bool>> verify)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is not { TwoFactorEnabled: true } || await _userManager.IsLockedOutAsync(user))
+        {
+            return new SecondFactorCheck(SecondFactorCheckOutcome.Invalid, null);
+        }
+
+        if (!await verify(user))
+        {
+            await _userManager.AccessFailedAsync(user);
+            return await _userManager.IsLockedOutAsync(user)
+                ? new SecondFactorCheck(SecondFactorCheckOutcome.LockedOut, ToAccount(user))
+                : new SecondFactorCheck(SecondFactorCheckOutcome.Invalid, null);
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
+        return new SecondFactorCheck(SecondFactorCheckOutcome.Succeeded, ToAccount(user));
+    }
+
+    private static string WithoutSeparators(string code) => code.Replace(" ", string.Empty).Replace("-", string.Empty);
 
     private void SpendHashingTime(string password) =>
         _userManager.PasswordHasher.HashPassword(User.Create(string.Empty, Language.En), password);

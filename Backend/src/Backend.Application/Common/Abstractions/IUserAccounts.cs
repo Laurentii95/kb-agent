@@ -33,6 +33,24 @@ public interface IUserAccounts
     /// <returns>The outcome, with the account unless the credentials are invalid.</returns>
     public Task<PasswordCheck> CheckPasswordAsync(string email, string password);
 
+    /// <summary>
+    /// Checks the code of the authenticator app of an account with two-factor authentication: a wrong code counts as a
+    /// failed attempt, like a wrong password, and a right code resets the count.
+    /// </summary>
+    /// <param name="userId">The account, whose password was already verified.</param>
+    /// <param name="code">The code entered by the caller; spaces and hyphens are ignored.</param>
+    /// <returns>The outcome, with the account unless the code is invalid.</returns>
+    public Task<SecondFactorCheck> CheckAuthenticatorCodeAsync(Guid userId, string code);
+
+    /// <summary>
+    /// Checks and uses up a recovery code of an account with two-factor authentication: a wrong code counts as a
+    /// failed attempt, like a wrong password, and a right code resets the count and can never be used again.
+    /// </summary>
+    /// <param name="userId">The account, whose password was already verified.</param>
+    /// <param name="recoveryCode">The recovery code entered by the caller.</param>
+    /// <returns>The outcome, with the account unless the code is invalid.</returns>
+    public Task<SecondFactorCheck> CheckRecoveryCodeAsync(Guid userId, string recoveryCode);
+
     /// <summary>Creates the token that confirms the email address of an account.</summary>
     /// <param name="userId">The existing account.</param>
     /// <returns>The token, to be sent only to the address it confirms.</returns>
