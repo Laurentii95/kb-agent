@@ -55,17 +55,9 @@ public sealed class UserAccounts : IUserAccounts
             return new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
         }
 
-        if (await _userManager.IsLockedOutAsync(user))
+        if (await FailedPasswordCheckAsync(user, password) is { } failed)
         {
-            return new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
-        }
-
-        if (!await _userManager.CheckPasswordAsync(user, password))
-        {
-            await _userManager.AccessFailedAsync(user);
-            return await _userManager.IsLockedOutAsync(user)
-                ? new PasswordCheck(PasswordCheckOutcome.LockedOut, ToAccount(user))
-                : new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
+            return failed;
         }
 
         if (!user.EmailConfirmed)
@@ -78,6 +70,18 @@ public sealed class UserAccounts : IUserAccounts
             await _userManager.ResetAccessFailedCountAsync(user);
         }
 
+        return new PasswordCheck(PasswordCheckOutcome.Succeeded, ToAccount(user));
+    }
+
+    public async Task<PasswordCheck> ConfirmPasswordAsync(Guid userId, string password)
+    {
+        var user = await FindRequiredAsync(userId);
+        if (await FailedPasswordCheckAsync(user, password) is { } failed)
+        {
+            return failed;
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
         return new PasswordCheck(PasswordCheckOutcome.Succeeded, ToAccount(user));
     }
 
@@ -111,6 +115,24 @@ public sealed class UserAccounts : IUserAccounts
 
     public async Task<string> CreatePasswordResetTokenAsync(Guid userId) =>
         await _userManager.GeneratePasswordResetTokenAsync(await FindRequiredAsync(userId));
+
+    private async Task<PasswordCheck?> FailedPasswordCheckAsync(User user, string password)
+    {
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
+        }
+
+        if (await _userManager.CheckPasswordAsync(user, password))
+        {
+            return null;
+        }
+
+        await _userManager.AccessFailedAsync(user);
+        return await _userManager.IsLockedOutAsync(user)
+            ? new PasswordCheck(PasswordCheckOutcome.LockedOut, ToAccount(user))
+            : new PasswordCheck(PasswordCheckOutcome.InvalidCredentials, null);
+    }
 
     private async Task<SecondFactorCheck> CheckSecondFactorAsync(Guid userId, Func<User, Task<bool>> verify)
     {
