@@ -13,10 +13,13 @@ public sealed class User : IdentityUser<Guid>
     /// <summary>The language of the UI and of the emails sent to the user.</summary>
     public Language Language { get; private set; }
 
-    /// <summary>Creates a user with a new identifier and an unconfirmed email.</summary>
+    /// <summary>The color theme of the UI.</summary>
+    public Theme Theme { get; private set; }
+
+    /// <summary>Creates a user with a new identifier, an unconfirmed email and the theme of the operating system.</summary>
     /// <param name="email">The email address, also used as user name.</param>
     /// <param name="language">The language chosen by the user.</param>
     /// <returns>The new user, not yet stored.</returns>
     public static User Create(string email, Language language) =>
-        new() { Id = Guid.CreateVersion7(), UserName = email, Email = email, Language = language };
+        new() { Id = Guid.CreateVersion7(), UserName = email, Email = email, Language = language, Theme = Theme.System };
 }
