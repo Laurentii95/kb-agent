@@ -1,6 +1,5 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Accounts;
-using Backend.Infrastructure.Persistence;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -29,7 +28,7 @@ public static class IdentityExtensions
     {
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         services.AddIdentityCore<User>(ConfigureIdentity)
-            .AddEntityFrameworkStores<AppDbContext>()
+            .AddUserStore<ProtectedUserStore>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
         services.ConfigureApplicationCookie(ConfigureCookie);
