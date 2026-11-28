@@ -293,6 +293,36 @@
         }
       }
     },
+    "/api/internal/profile/two-factor/enable": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "EnableTwoFactor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnableTwoFactorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnableTwoFactorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -329,6 +359,31 @@
           },
           "token": {
             "type": "string"
+          }
+        }
+      },
+      "EnableTwoFactorRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "EnableTwoFactorResponse": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
