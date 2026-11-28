@@ -323,6 +323,29 @@
         }
       }
     },
+    "/api/internal/profile/two-factor/disable": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "DisableTwoFactor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableTwoFactorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -358,6 +381,17 @@
             "format": "uuid"
           },
           "token": {
+            "type": "string"
+          }
+        }
+      },
+      "DisableTwoFactorRequest": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
             "type": "string"
           }
         }
