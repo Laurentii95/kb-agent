@@ -104,6 +104,52 @@
         }
       }
     },
+    "/api/internal/account/login/authenticator-code": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "LoginWithAuthenticatorCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginWithAuthenticatorCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/internal/account/login/recovery-code": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "LoginWithRecoveryCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginWithRecoveryCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/account/logout": {
       "post": {
         "tags": [
@@ -300,6 +346,28 @@
         "properties": {
           "twoFactorRequired": {
             "type": "boolean"
+          }
+        }
+      },
+      "LoginWithAuthenticatorCodeRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginWithRecoveryCodeRequest": {
+        "required": [
+          "recoveryCode"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCode": {
+            "type": "string"
           }
         }
       },
