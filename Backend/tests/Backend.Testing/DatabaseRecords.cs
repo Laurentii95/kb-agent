@@ -43,6 +43,15 @@ public sealed class DatabaseRecords
             recipient,
             reader => ReadEmail(JsonDocument.Parse(reader.GetString(0)).RootElement));
 
+    /// <summary>Reads the tokens Identity stores for a user, such as the authenticator key and the recovery codes.</summary>
+    /// <param name="userId">The user.</param>
+    /// <returns>The name and the stored value of every token.</returns>
+    public Task<List<(string Name, string Value)>> UserTokensOfAsync(Guid userId) =>
+        ReadAsync(
+            "SELECT name, value FROM user_tokens WHERE user_id = @id ORDER BY name",
+            userId,
+            reader => (reader.GetString(0), reader.GetString(1)));
+
     private static (string Subject, Uri Link) ReadEmail(JsonElement payload)
     {
         var content = payload.GetProperty("Content");
