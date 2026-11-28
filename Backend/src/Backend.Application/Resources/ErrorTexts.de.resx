@@ -69,4 +69,25 @@
   <data name="accounts.reset_link_invalid" xml:space="preserve">
     <value>Der Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen. Fordern Sie einen neuen an.</value>
   </data>
+  <data name="accounts.theme_invalid" xml:space="preserve">
+    <value>Das Design wird nicht unterstützt.</value>
+  </data>
+  <data name="accounts.two_factor_code_invalid" xml:space="preserve">
+    <value>Der Code ist falsch oder abgelaufen. Nach mehreren Fehlversuchen wird die Anmeldung für einige Minuten gesperrt.</value>
+  </data>
+  <data name="accounts.recovery_code_invalid" xml:space="preserve">
+    <value>Der Wiederherstellungscode ist falsch oder wurde bereits verwendet. Nach mehreren Fehlversuchen wird die Anmeldung für einige Minuten gesperrt.</value>
+  </data>
+  <data name="accounts.two_factor_step_expired" xml:space="preserve">
+    <value>Die Anmeldung hat zu lange gedauert. Geben Sie E-Mail-Adresse und Passwort erneut ein.</value>
+  </data>
+  <data name="accounts.password_incorrect" xml:space="preserve">
+    <value>Das Passwort ist falsch.</value>
+  </data>
+  <data name="accounts.two_factor_already_enabled" xml:space="preserve">
+    <value>Die Zwei-Faktor-Authentifizierung ist bereits aktiviert.</value>
+  </data>
+  <data name="accounts.two_factor_not_enabled" xml:space="preserve">
+    <value>Die Zwei-Faktor-Authentifizierung ist nicht aktiviert.</value>
+  </data>
 </root>

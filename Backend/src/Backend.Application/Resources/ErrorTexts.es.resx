@@ -69,4 +69,25 @@
   <data name="accounts.reset_link_invalid" xml:space="preserve">
     <value>El enlace para restablecer la contraseña no es válido o ha caducado. Solicita uno nuevo.</value>
   </data>
+  <data name="accounts.theme_invalid" xml:space="preserve">
+    <value>El tema no es compatible.</value>
+  </data>
+  <data name="accounts.two_factor_code_invalid" xml:space="preserve">
+    <value>El código no es correcto o ha caducado. Tras varios intentos fallidos, el acceso se bloquea durante unos minutos.</value>
+  </data>
+  <data name="accounts.recovery_code_invalid" xml:space="preserve">
+    <value>El código de recuperación no es correcto o ya se ha usado. Tras varios intentos fallidos, el acceso se bloquea durante unos minutos.</value>
+  </data>
+  <data name="accounts.two_factor_step_expired" xml:space="preserve">
+    <value>El inicio de sesión ha tardado demasiado. Introduce de nuevo el correo electrónico y la contraseña.</value>
+  </data>
+  <data name="accounts.password_incorrect" xml:space="preserve">
+    <value>La contraseña no es correcta.</value>
+  </data>
+  <data name="accounts.two_factor_already_enabled" xml:space="preserve">
+    <value>La autenticación en dos pasos ya está activada.</value>
+  </data>
+  <data name="accounts.two_factor_not_enabled" xml:space="preserve">
+    <value>La autenticación en dos pasos no está activada.</value>
+  </data>
 </root>
