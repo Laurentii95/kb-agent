@@ -14,13 +14,18 @@ public static class IdentityExtensions
 {
     private const string CookieName = "__Host-kb-agent";
 
+    private const string TwoFactorCookieName = "__Host-kb-agent-two-factor";
+
     private const int MaxFailedAccessAttempts = 5;
+
+    private static readonly TimeSpan TwoFactorStepLifetime = TimeSpan.FromMinutes(5);
 
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
     /// <summary>
     /// Registers the user accounts stored in the application database, with the password policy, lockout and email
-    /// confirmation, and the authentication cookie answering 401 and 403 instead of redirecting.
+    /// confirmation, the authentication cookie answering 401 and 403 instead of redirecting, and the short-lived cookie of
+    /// the two-factor step.
     /// </summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -32,6 +37,7 @@ public static class IdentityExtensions
             .AddSignInManager()
             .AddDefaultTokenProviders();
         services.ConfigureApplicationCookie(ConfigureCookie);
+        services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, ConfigureTwoFactorCookie);
         services.Configure<SecurityStampValidatorOptions>(options => options.OnRefreshingPrincipal = KeepSessionClaims);
         services.AddAuthorization();
         services.AddScoped<IUserAccounts, UserAccounts>();
@@ -62,6 +68,16 @@ public static class IdentityExtensions
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.Events.OnRedirectToLogin = context => AnswerWithStatus(context, StatusCodes.Status401Unauthorized);
         options.Events.OnRedirectToAccessDenied = context => AnswerWithStatus(context, StatusCodes.Status403Forbidden);
+    }
+
+    private static void ConfigureTwoFactorCookie(CookieAuthenticationOptions options)
+    {
+        options.Cookie.Name = TwoFactorCookieName;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.ExpireTimeSpan = TwoFactorStepLifetime;
+        options.SlidingExpiration = false;
     }
 
     private static Task KeepSessionClaims(SecurityStampRefreshingPrincipalContext context)
