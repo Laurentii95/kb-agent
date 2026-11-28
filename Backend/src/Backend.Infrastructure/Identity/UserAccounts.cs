@@ -61,7 +61,11 @@ public sealed class UserAccounts : IUserAccounts
             return new PasswordCheck(PasswordCheckOutcome.EmailNotConfirmed, ToAccount(user));
         }
 
-        await _userManager.ResetAccessFailedCountAsync(user);
+        if (!user.TwoFactorEnabled)
+        {
+            await _userManager.ResetAccessFailedCountAsync(user);
+        }
+
         return new PasswordCheck(PasswordCheckOutcome.Succeeded, ToAccount(user));
     }
 
@@ -93,7 +97,7 @@ public sealed class UserAccounts : IUserAccounts
 
     private static UserAccount ToAccount(User user) =>
         new(user.Id, user.Email ?? throw new InvalidOperationException("Every account has an email address."),
-            user.Language, user.EmailConfirmed);
+            user.Language, user.EmailConfirmed, user.TwoFactorEnabled);
 
     private async Task<User> FindRequiredAsync(Guid userId) =>
         await _userManager.FindByIdAsync(userId.ToString())

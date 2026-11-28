@@ -28,7 +28,7 @@ function createFacade(accountApiService: AccountApi): SessionFacade {
 
 function fakeApi(sessions: (GetSessionResponse | null | Error)[]): AccountApi {
   return {
-    login: vi.fn(() => Promise.resolve()),
+    login: vi.fn(() => Promise.resolve({ twoFactorRequired: false })),
     logout: vi.fn(() => Promise.resolve()),
     getSession: vi.fn(() => {
       const next = sessions.shift() ?? null;

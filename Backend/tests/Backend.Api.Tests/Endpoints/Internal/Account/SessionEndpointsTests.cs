@@ -39,7 +39,9 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
         using var login = await PostAsync(client, "login", new { email, password = Password });
         using var session = await AntiforgeryClient.RenewTokenAsync(client);
 
-        login.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await login.Content.ReadFromJsonAsync<Login.Response>(TestContext.Current.CancellationToken))
+            .Should().Be(new Login.Response(TwoFactorRequired: false));
         session.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await session.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         body.GetProperty("email").GetString().Should().Be(email);
@@ -108,7 +110,7 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
 
         request.StatusCode.Should().Be(HttpStatusCode.NoContent);
         reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        login.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
