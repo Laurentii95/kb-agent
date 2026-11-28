@@ -1,0 +1,14 @@
+namespace Backend.Api.Endpoints.Internal.Profile;
+
+/// <summary>Route table of the profile of the signed-in caller: preferences and two-factor authentication.</summary>
+public static class ProfileEndpoints
+{
+    /// <summary>Maps the routes of the profile group, open only to signed-in callers.</summary>
+    /// <param name="api">The internal API route group.</param>
+    public static void MapProfile(this RouteGroupBuilder api)
+    {
+        var group = api.MapGroup("/profile").WithTags("Profile").RequireAuthorization();
+
+        group.MapGet("/", GetProfile.HandleAsync).WithName(nameof(GetProfile));
+    }
+}
