@@ -69,4 +69,25 @@
   <data name="accounts.reset_link_invalid" xml:space="preserve">
     <value>Il link per reimpostare la password non è valido o è scaduto. Richiedine uno nuovo.</value>
   </data>
+  <data name="accounts.theme_invalid" xml:space="preserve">
+    <value>Il tema non è supportato.</value>
+  </data>
+  <data name="accounts.two_factor_code_invalid" xml:space="preserve">
+    <value>Il codice non è corretto o è scaduto. Dopo diversi tentativi falliti, l'accesso viene bloccato per qualche minuto.</value>
+  </data>
+  <data name="accounts.recovery_code_invalid" xml:space="preserve">
+    <value>Il codice di recupero non è corretto o è già stato usato. Dopo diversi tentativi falliti, l'accesso viene bloccato per qualche minuto.</value>
+  </data>
+  <data name="accounts.two_factor_step_expired" xml:space="preserve">
+    <value>L'accesso ha richiesto troppo tempo. Inserisci di nuovo email e password.</value>
+  </data>
+  <data name="accounts.password_incorrect" xml:space="preserve">
+    <value>La password non è corretta.</value>
+  </data>
+  <data name="accounts.two_factor_already_enabled" xml:space="preserve">
+    <value>L'autenticazione a due fattori è già attiva.</value>
+  </data>
+  <data name="accounts.two_factor_not_enabled" xml:space="preserve">
+    <value>L'autenticazione a due fattori non è attiva.</value>
+  </data>
 </root>

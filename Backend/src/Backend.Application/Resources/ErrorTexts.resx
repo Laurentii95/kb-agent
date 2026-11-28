@@ -69,4 +69,25 @@
   <data name="accounts.reset_link_invalid" xml:space="preserve">
     <value>The password reset link is not valid or has expired. Request a new one.</value>
   </data>
+  <data name="accounts.theme_invalid" xml:space="preserve">
+    <value>The theme is not supported.</value>
+  </data>
+  <data name="accounts.two_factor_code_invalid" xml:space="preserve">
+    <value>The code is not correct or has expired. After several failed attempts, sign-in is blocked for a few minutes.</value>
+  </data>
+  <data name="accounts.recovery_code_invalid" xml:space="preserve">
+    <value>The recovery code is not correct or has already been used. After several failed attempts, sign-in is blocked for a few minutes.</value>
+  </data>
+  <data name="accounts.two_factor_step_expired" xml:space="preserve">
+    <value>The sign-in took too long. Enter your email address and password again.</value>
+  </data>
+  <data name="accounts.password_incorrect" xml:space="preserve">
+    <value>The password is not correct.</value>
+  </data>
+  <data name="accounts.two_factor_already_enabled" xml:space="preserve">
+    <value>Two-factor authentication is already enabled.</value>
+  </data>
+  <data name="accounts.two_factor_not_enabled" xml:space="preserve">
+    <value>Two-factor authentication is not enabled.</value>
+  </data>
 </root>
