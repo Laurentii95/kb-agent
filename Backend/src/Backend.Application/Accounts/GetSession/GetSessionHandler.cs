@@ -41,7 +41,7 @@ public sealed class GetSessionHandler : IRequestHandler<GetSessionQuery, Result<
             .Where(membership => membership.UserId == userId)
             .Join(_dbContext.Tenants, membership => membership.TenantId, tenant => tenant.Id,
                 (membership, tenant) => new SessionDto(
-                    account.Id, account.Email, account.Language, tenant.Id, tenant.Name, membership.Role))
+                    account.Id, account.Email, account.Language, account.Theme, tenant.Id, tenant.Name, membership.Role))
             .SingleOrDefaultAsync(cancellationToken);
         return session is null ? AccountErrors.SessionInvalid : session;
     }
