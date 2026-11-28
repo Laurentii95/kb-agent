@@ -1,5 +1,5 @@
 export { ApiProblemError } from './lib/api-problem.error';
-export { BackendHttpService } from './lib/backend-http.service';
+export { BackendHttpService, NO_CONTENT } from './lib/backend-http.service';
 export { HttpActivityFacade } from './lib/http-activity.facade';
 export { HttpErrorReporter } from './lib/http-error-reporter';
 export { provideBackendHttp } from './lib/provide-backend-http';

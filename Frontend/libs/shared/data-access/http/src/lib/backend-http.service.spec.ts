@@ -6,9 +6,12 @@ import {
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as z from 'zod';
-import { BackendHttpService } from './backend-http.service';
+import { BackendHttpService, NO_CONTENT } from './backend-http.service';
 
 const PROBE_RESPONSE = z.object({ id: z.number() });
+const NO_CONTENT_STATUS = { status: 204, statusText: 'No Content' };
+
+type Probe = z.infer<typeof PROBE_RESPONSE>;
 
 @Injectable({ providedIn: 'root' })
 class ProbesApiService extends BackendHttpService {
@@ -16,16 +19,20 @@ class ProbesApiService extends BackendHttpService {
     super('/probes');
   }
 
-  public getProbe(): Promise<z.infer<typeof PROBE_RESPONSE>> {
+  public getProbe(): Promise<Probe> {
     return this.get('/42', PROBE_RESPONSE);
   }
 
-  public findProbe(): Promise<z.infer<typeof PROBE_RESPONSE> | null> {
-    return this.getOrNull('/current', PROBE_RESPONSE);
+  public findProbe(): Promise<Probe | null> {
+    return this.get('/current', PROBE_RESPONSE.nullable());
   }
 
   public startProbe(id: number): Promise<void> {
-    return this.post('/start', { id });
+    return this.post('/start', { id }, NO_CONTENT);
+  }
+
+  public copyProbe(id: number): Promise<Probe> {
+    return this.post('/copy', { id }, PROBE_RESPONSE);
   }
 }
 
@@ -52,38 +59,64 @@ describe('BackendHttpService', () => {
     expect(await probe).toEqual({ id: 42 });
   });
 
-  it('returns null when an optional resource answers with no content', async () => {
+  it('rejects a response that does not match its schema', async () => {
+    const probe = probesApiService.getProbe();
+    http.expectOne('/api/internal/probes/42').flush({ id: 'forty-two' });
+
+    await expect(probe).rejects.toBeInstanceOf(z.ZodError);
+  });
+
+  it('rejects an answer with no content when the schema requires content', async () => {
+    const probe = probesApiService.getProbe();
+    http.expectOne('/api/internal/probes/42').flush(null, NO_CONTENT_STATUS);
+
+    await expect(probe).rejects.toBeInstanceOf(z.ZodError);
+  });
+
+  it('returns null when a nullable schema meets an answer with no content', async () => {
     const probe = probesApiService.findProbe();
     http
-      .expectOne({ method: 'GET', url: '/api/internal/probes/current' })
-      .flush(null, { status: 204, statusText: 'No Content' });
+      .expectOne('/api/internal/probes/current')
+      .flush(null, NO_CONTENT_STATUS);
 
     expect(await probe).toBeNull();
   });
 
-  it('returns an optional resource validated against its schema', async () => {
+  it('returns the content of a nullable schema validated against it', async () => {
     const probe = probesApiService.findProbe();
     http.expectOne('/api/internal/probes/current').flush({ id: 7 });
 
     expect(await probe).toEqual({ id: 7 });
   });
 
-  it('sends a command as JSON to the route group', async () => {
+  it('sends a command as JSON and resolves with nothing when it answers with no content', async () => {
     const started = probesApiService.startProbe(7);
     const request = http.expectOne({
       method: 'POST',
       url: '/api/internal/probes/start',
     });
-    request.flush(null, { status: 204, statusText: 'No Content' });
+    request.flush(null, NO_CONTENT_STATUS);
 
-    await started;
+    await expect(started).resolves.toBeUndefined();
     expect(request.request.body).toEqual({ id: 7 });
   });
 
-  it('rejects a response that does not match its schema', async () => {
-    const probe = probesApiService.getProbe();
-    http.expectOne('/api/internal/probes/42').flush({ id: 'forty-two' });
+  it('rejects content from a command expected to answer with no content', async () => {
+    const started = probesApiService.startProbe(7);
+    http.expectOne('/api/internal/probes/start').flush({ id: 7 });
 
-    await expect(probe).rejects.toBeInstanceOf(z.ZodError);
+    await expect(started).rejects.toBeInstanceOf(z.ZodError);
+  });
+
+  it('returns the response of a command validated against its schema', async () => {
+    const copy = probesApiService.copyProbe(7);
+    const request = http.expectOne({
+      method: 'POST',
+      url: '/api/internal/probes/copy',
+    });
+    request.flush({ id: 8 });
+
+    expect(await copy).toEqual({ id: 8 });
+    expect(request.request.body).toEqual({ id: 7 });
   });
 });

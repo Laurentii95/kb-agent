@@ -4,10 +4,15 @@ import { firstValueFrom } from 'rxjs';
 import * as z from 'zod';
 
 const INTERNAL_API_PREFIX = '/api/internal';
-const NO_CONTENT = 204;
 
 /**
- * Base class of the API services: calls one route group of the internal API and validates every response.
+ * The schema of a response with no content: the endpoint answers 204, and the call resolves with nothing.
+ */
+export const NO_CONTENT = z.null().transform(() => undefined);
+
+/**
+ * Base class of the API services: calls one route group of the internal API and validates every response against the
+ * schema of the call, which also states whether the response may be empty.
  */
 export abstract class BackendHttpService {
   private readonly _httpClient = inject(HttpClient);
@@ -21,44 +26,43 @@ export abstract class BackendHttpService {
    * Reads a resource of the route group.
    *
    * @param path The path of the endpoint, relative to the route group.
-   * @param response The schema the response must match.
+   * @param response The schema the response must match; a nullable schema accepts an answer with no content.
    * @returns The response, validated against its schema.
    */
-  protected async get<T extends z.ZodType>(
+  protected get<T extends z.ZodType>(
     path: string,
     response: T,
   ): Promise<z.output<T>> {
-    return response.parse(
-      await firstValueFrom(this._httpClient.get(this._url(path))),
-    );
+    return this._send('GET', path, undefined, response);
   }
 
   /**
-   * Reads a resource of the route group that may be absent.
-   *
-   * @param path The path of the endpoint, relative to the route group.
-   * @param response The schema the response must match when it has content.
-   * @returns The response, validated against its schema, or `null` when the endpoint answers with no content.
-   */
-  protected async getOrNull<T extends z.ZodType>(
-    path: string,
-    response: T,
-  ): Promise<z.output<T> | null> {
-    const result = await firstValueFrom(
-      this._httpClient.get(this._url(path), { observe: 'response' }),
-    );
-    return result.status === NO_CONTENT ? null : response.parse(result.body);
-  }
-
-  /**
-   * Sends a command to an endpoint of the route group that answers with no content.
+   * Sends a command to an endpoint of the route group.
    *
    * @param path The path of the endpoint, relative to the route group.
    * @param body The request, sent as JSON.
-   * @returns Resolves when the backend accepted the command.
+   * @param response The schema the response must match; `NO_CONTENT` when the endpoint answers with no content.
+   * @returns The response, validated against its schema.
    */
-  protected async post(path: string, body: object): Promise<void> {
-    await firstValueFrom(this._httpClient.post(this._url(path), body));
+  protected post<T extends z.ZodType>(
+    path: string,
+    body: object,
+    response: T,
+  ): Promise<z.output<T>> {
+    return this._send('POST', path, body, response);
+  }
+
+  private async _send<T extends z.ZodType>(
+    method: string,
+    path: string,
+    body: object | undefined,
+    response: T,
+  ): Promise<z.output<T>> {
+    return response.parse(
+      await firstValueFrom(
+        this._httpClient.request(method, this._url(path), { body }),
+      ),
+    );
   }
 
   private _url(path: string): string {

@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import { BackendHttpService } from '#kb-agent/shared/data-access/http';
+import {
+  BackendHttpService,
+  NO_CONTENT,
+} from '#kb-agent/shared/data-access/http';
 import { ConfirmEmailRequest } from './schemas/confirm-email.schema';
 import {
   GET_SESSION_RESPONSE,
@@ -29,7 +32,7 @@ export class AccountApiService extends BackendHttpService {
    * @returns Resolves when the backend accepted the sign-up, also when the address already has an account.
    */
   public signUp(request: SignUpRequest): Promise<void> {
-    return this.post('/sign-up', request);
+    return this.post('/sign-up', request, NO_CONTENT);
   }
 
   /**
@@ -39,7 +42,7 @@ export class AccountApiService extends BackendHttpService {
    * @returns Resolves when the address is confirmed.
    */
   public confirmEmail(request: ConfirmEmailRequest): Promise<void> {
-    return this.post('/confirm-email', request);
+    return this.post('/confirm-email', request, NO_CONTENT);
   }
 
   /**
@@ -51,7 +54,7 @@ export class AccountApiService extends BackendHttpService {
   public resendEmailConfirmation(
     request: ResendEmailConfirmationRequest,
   ): Promise<void> {
-    return this.post('/resend-email-confirmation', request);
+    return this.post('/resend-email-confirmation', request, NO_CONTENT);
   }
 
   /**
@@ -61,7 +64,7 @@ export class AccountApiService extends BackendHttpService {
    * @returns Resolves when the user is signed in.
    */
   public login(request: LoginRequest): Promise<void> {
-    return this.post('/login', request);
+    return this.post('/login', request, NO_CONTENT);
   }
 
   /**
@@ -70,7 +73,7 @@ export class AccountApiService extends BackendHttpService {
    * @returns Resolves when the session has ended.
    */
   public logout(): Promise<void> {
-    return this.post('/logout', {});
+    return this.post('/logout', {}, NO_CONTENT);
   }
 
   /**
@@ -79,7 +82,7 @@ export class AccountApiService extends BackendHttpService {
    * @returns The session, or `null` when nobody is signed in.
    */
   public getSession(): Promise<GetSessionResponse | null> {
-    return this.getOrNull('/session', GET_SESSION_RESPONSE);
+    return this.get('/session', GET_SESSION_RESPONSE.nullable());
   }
 
   /**
@@ -91,7 +94,7 @@ export class AccountApiService extends BackendHttpService {
   public requestPasswordReset(
     request: RequestPasswordResetRequest,
   ): Promise<void> {
-    return this.post('/request-password-reset', request);
+    return this.post('/request-password-reset', request, NO_CONTENT);
   }
 
   /**
@@ -101,6 +104,6 @@ export class AccountApiService extends BackendHttpService {
    * @returns Resolves when the password has changed.
    */
   public resetPassword(request: ResetPasswordRequest): Promise<void> {
-    return this.post('/reset-password', request);
+    return this.post('/reset-password', request, NO_CONTENT);
   }
 }
