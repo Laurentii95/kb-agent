@@ -139,6 +139,12 @@
     },
     {
       "path": "./libs/documents/feature/collections/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/documents/data-access/documents/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/documents/data-access/documents/tsconfig.spec.json"
     }
   ]
 }
