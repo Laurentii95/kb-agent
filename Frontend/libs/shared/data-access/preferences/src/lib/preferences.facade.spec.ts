@@ -2,12 +2,25 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { PreferencesFacade } from './preferences.facade';
+import { PreferencesStore, SavedPreferences } from './preferences-store';
 
 const STORAGE_KEY = 'kb-agent.preferences';
 
-function createFacade(): PreferencesFacade {
+class FakePreferencesStore extends PreferencesStore {
+  public readonly saved: SavedPreferences[] = [];
+
+  public save(preferences: SavedPreferences): Promise<void> {
+    this.saved.push(preferences);
+    return Promise.resolve();
+  }
+}
+
+function createFacade(store?: PreferencesStore): PreferencesFacade {
   TestBed.configureTestingModule({
-    providers: [provideTranslateService({ lang: 'en' })],
+    providers: [
+      provideTranslateService({ lang: 'en' }),
+      store === undefined ? [] : { provide: PreferencesStore, useValue: store },
+    ],
   });
   const facade = TestBed.inject(PreferencesFacade);
   TestBed.tick();
@@ -54,10 +67,10 @@ describe('PreferencesFacade', () => {
     expect(createFacade().theme()).toBe('system');
   });
 
-  it('switches the theme and keeps the choice', () => {
+  it('switches the theme and keeps the choice', async () => {
     const facade = createFacade();
 
-    facade.setTheme('light');
+    await facade.setTheme('light');
     TestBed.tick();
 
     expect(colorScheme()).toBe('light');
@@ -68,7 +81,7 @@ describe('PreferencesFacade', () => {
 
   it('switches the language and keeps the choice with the theme', async () => {
     const facade = createFacade();
-    facade.setTheme('dark');
+    await facade.setTheme('dark');
 
     await facade.setLanguage('it');
 
@@ -88,5 +101,41 @@ describe('PreferencesFacade', () => {
 
     expect(facade.sidebarCollapsed()).toBe(true);
     expect(createFacadeAgain().sidebarCollapsed()).toBe(true);
+  });
+
+  it('switches to the theme and the language of the profile', async () => {
+    const facade = createFacade();
+
+    await facade.applyProfile('dark', 'de');
+    TestBed.tick();
+
+    expect(facade.theme()).toBe('dark');
+    expect(facade.language()).toBe('de');
+    expect(colorScheme()).toBe('dark');
+  });
+
+  it('saves the choices in the profile while a user is signed in', async () => {
+    const store = new FakePreferencesStore();
+    const facade = createFacade(store);
+    await facade.applyProfile('light', 'it');
+
+    await facade.setTheme('dark');
+    await facade.setLanguage('es');
+
+    expect(store.saved).toEqual([
+      { theme: 'dark', language: 'it' },
+      { theme: 'dark', language: 'es' },
+    ]);
+  });
+
+  it('keeps the choices only in the browser once nobody is signed in', async () => {
+    const store = new FakePreferencesStore();
+    const facade = createFacade(store);
+    await facade.applyProfile('light', 'it');
+    facade.forgetProfile();
+
+    await facade.setTheme('dark');
+
+    expect(store.saved).toEqual([]);
   });
 });
