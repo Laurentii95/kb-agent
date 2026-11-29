@@ -1,0 +1,45 @@
+<p class="m-0 text-body-medium">
+  {{ 'auth.profile.twoFactor.scan' | translate }}
+</p>
+<div class="flex flex-wrap items-center gap-4">
+  <kb-qr-code
+    class="two-factor-qr-code"
+    [value]="setup().authenticatorUri"
+    [label]="'auth.profile.twoFactor.qrLabel' | translate"
+  />
+  <div class="flex flex-col gap-1">
+    <span class="text-label-medium text-on-surface-variant">
+      {{ 'auth.profile.twoFactor.key' | translate }}
+    </span>
+    <code class="text-body-large break-words">{{ formattedKey() }}</code>
+  </div>
+</div>
+<form class="flex flex-col gap-2" novalidate (submit)="enable($event)">
+  <mat-form-field>
+    <mat-icon matPrefix>pin</mat-icon>
+    <mat-label>{{
+      'auth.account.fields.authenticatorCode' | translate
+    }}</mat-label>
+    <input
+      matInput
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      [formField]="codeForm.code"
+    />
+    @if (codeForm.code().errors()[0]; as error) {
+      <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+    }
+  </mat-form-field>
+  <div class="flex justify-end gap-2">
+    <button matButton type="button" (click)="cancelled.emit()">
+      {{ 'auth.profile.twoFactor.cancel' | translate }}
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="codeForm().submitting()"
+    >
+      {{ 'auth.profile.twoFactor.enable' | translate }}
+    </button>
+  </div>
+</form>

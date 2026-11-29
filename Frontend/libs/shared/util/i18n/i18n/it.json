@@ -123,6 +123,18 @@
         "title": "Codici di recupero",
         "intro": "Conserva questi codici in un posto sicuro: ognuno ti permette di accedere una volta senza l'app di autenticazione. Vengono mostrati solo ora.",
         "saved": "Ho salvato i codici"
+      },
+      "twoFactor": {
+        "title": "Autenticazione a due fattori",
+        "disabled": "L'autenticazione a due fattori è disattivata: per accedere basta la password.",
+        "enabled": "L'autenticazione a due fattori è attiva: per accedere serve anche un codice della tua app di autenticazione.",
+        "setUp": "Configura",
+        "scan": "Inquadra il codice QR con la tua app di autenticazione, oppure inserisci la chiave, poi scrivi il codice mostrato dall'app.",
+        "key": "Chiave",
+        "qrLabel": "Codice QR che aggiunge l'account a un'app di autenticazione",
+        "enable": "Attiva",
+        "cancel": "Annulla",
+        "recoveryCodesLeft": "Codici di recupero rimasti: {{count}}"
       }
     }
   },
