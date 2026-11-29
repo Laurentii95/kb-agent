@@ -90,4 +90,16 @@
   <data name="accounts.two_factor_not_enabled" xml:space="preserve">
     <value>La autenticación en dos pasos no está activada.</value>
   </data>
+  <data name="common.offset_invalid" xml:space="preserve">
+    <value>El desplazamiento debe ser cero o mayor.</value>
+  </data>
+  <data name="common.limit_invalid" xml:space="preserve">
+    <value>El límite debe estar entre 1 y 200.</value>
+  </data>
+  <data name="common.sort_invalid" xml:space="preserve">
+    <value>La ordenación no está admitida.</value>
+  </data>
+  <data name="common.concurrency_conflict" xml:space="preserve">
+    <value>Alguien ha modificado este elemento mientras tanto. Vuelve a cargarlo e inténtalo de nuevo.</value>
+  </data>
 </root>

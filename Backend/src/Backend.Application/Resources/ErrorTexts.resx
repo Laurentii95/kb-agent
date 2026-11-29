@@ -90,4 +90,16 @@
   <data name="accounts.two_factor_not_enabled" xml:space="preserve">
     <value>Two-factor authentication is not enabled.</value>
   </data>
+  <data name="common.offset_invalid" xml:space="preserve">
+    <value>The offset must be zero or more.</value>
+  </data>
+  <data name="common.limit_invalid" xml:space="preserve">
+    <value>The limit must be between 1 and 200.</value>
+  </data>
+  <data name="common.sort_invalid" xml:space="preserve">
+    <value>The sort order is not supported.</value>
+  </data>
+  <data name="common.concurrency_conflict" xml:space="preserve">
+    <value>Someone changed this item in the meantime. Reload it and try again.</value>
+  </data>
 </root>
