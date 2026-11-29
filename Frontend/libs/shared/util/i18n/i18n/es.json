@@ -113,6 +113,12 @@
         "useRecoveryCode": "Usar un código de recuperación",
         "useAuthenticator": "Usar la aplicación de autenticación"
       }
+    },
+    "profile": {
+      "title": "Perfil",
+      "preferences": {
+        "title": "Preferencias"
+      }
     }
   },
   "admin": {

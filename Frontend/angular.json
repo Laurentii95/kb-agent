@@ -572,6 +572,32 @@
           }
         }
       }
+    },
+    "auth-feature-profile": {
+      "projectType": "library",
+      "root": "libs/auth/feature/profile",
+      "sourceRoot": "libs/auth/feature/profile/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/auth/feature/profile/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/auth/feature/profile/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/auth/feature/profile/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
