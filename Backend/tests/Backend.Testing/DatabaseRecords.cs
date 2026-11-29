@@ -63,6 +63,26 @@ public sealed class DatabaseRecords
             documentId,
             reader => (reader.GetString(0), (DocumentStatus)reader.GetInt16(1), reader.GetString(2)));
 
+    /// <summary>Reads the state of the ingestion of a document, whoever can see it.</summary>
+    /// <param name="documentId">The document.</param>
+    /// <returns>The status, the detected language and the failure reason, or nothing when the document does not exist.</returns>
+    public Task<List<(DocumentStatus Status, DocumentLanguage? Language, DocumentFailureReason? FailureReason)>> IngestionOfAsync(Guid documentId) =>
+        ReadAsync(
+            "SELECT status, language, failure_reason FROM documents WHERE id = @id",
+            documentId,
+            reader => ((DocumentStatus)reader.GetInt16(0),
+                reader.IsDBNull(1) ? (DocumentLanguage?)null : (DocumentLanguage)reader.GetInt16(1),
+                reader.IsDBNull(2) ? (DocumentFailureReason?)null : (DocumentFailureReason)reader.GetInt16(2)));
+
+    /// <summary>Reads the ingestion jobs queued for a document.</summary>
+    /// <param name="documentId">The document.</param>
+    /// <returns>The tenant of every queued ingestion job of the document.</returns>
+    public Task<List<Guid>> QueuedIngestionsOfAsync(Guid documentId) =>
+        ReadAsync(
+            "SELECT (payload->>'TenantId')::uuid FROM jobs WHERE type = 'IngestDocument' AND (payload->>'DocumentId')::uuid = @id",
+            documentId,
+            reader => reader.GetGuid(0));
+
     /// <summary>Reads the chunks of a document, whoever can see them.</summary>
     /// <param name="documentId">The document.</param>
     /// <returns>The ordinal, the page, the text, the embedding model and the number of dimensions of every chunk, in reading order.</returns>
