@@ -1,6 +1,7 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Audit;
 using Backend.Domain.Collections;
+using Backend.Domain.Documents;
 using Backend.Domain.Tenants;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Queue;
@@ -33,6 +34,8 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
 
     public DbSet<CollectionGrant> CollectionGrants => Set<CollectionGrant>();
 
+    public DbSet<Document> Documents => Set<Document>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -63,6 +66,7 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
         modelBuilder.Entity<Membership>().HasQueryFilter(membership => membership.TenantId == ActiveTenantId);
         modelBuilder.Entity<Collection>().HasQueryFilter(collection => collection.TenantId == ActiveTenantId);
         modelBuilder.Entity<CollectionGrant>().HasQueryFilter(grant => grant.TenantId == ActiveTenantId);
+        modelBuilder.Entity<Document>().HasQueryFilter(document => document.TenantId == ActiveTenantId);
         modelBuilder.Entity<AuditEvent>().HasQueryFilter(auditEvent => auditEvent.TenantId == ActiveTenantId);
     }
 

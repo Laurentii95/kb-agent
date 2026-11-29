@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129173722_AddCollections";
+    public override string LastMigrationId => "20261129184836_AddDocuments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -170,6 +170,74 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_collection_grants_tenant_id_principal_type_principal_id");
 
                 b.ToTable("collection_grants");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Documents.Document", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("CollectionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("collection_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<short>("Format")
+                    .HasColumnType("smallint")
+                    .HasColumnName("format");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("name");
+
+                b.Property<long>("SizeBytes")
+                    .HasColumnType("bigint")
+                    .HasColumnName("size_bytes");
+
+                b.Property<short>("Status")
+                    .HasColumnType("smallint")
+                    .HasColumnName("status");
+
+                b.Property<string>("StorageKey")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("storage_key");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_documents");
+
+                b.HasIndex("TenantId")
+                    .HasDatabaseName("ix_documents_tenant_id");
+
+                b.HasIndex("CollectionId", "CreatedAt")
+                    .HasDatabaseName("ix_documents_collection_id_created_at");
+
+                b.ToTable("documents");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>
@@ -489,6 +557,23 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_collection_grants_collections_collection_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Documents.Document", b =>
+            {
+                b.HasOne("Backend.Domain.Collections.Collection", null)
+                    .WithMany()
+                    .HasForeignKey("CollectionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_documents_collections_collection_id");
+
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_documents_tenants_tenant_id");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>

@@ -1,4 +1,5 @@
 using Backend.Domain.Collections;
+using Backend.Domain.Documents;
 using Backend.Domain.Tenants;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,9 @@ public interface IAppDbContext
 
     /// <summary>The grants on the collections of the active tenant.</summary>
     public DbSet<CollectionGrant> CollectionGrants { get; }
+
+    /// <summary>The documents of the active tenant, whatever the grants of the current user; never their content.</summary>
+    public DbSet<Document> Documents { get; }
 
     /// <summary>Saves the pending changes in a single transaction.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>
