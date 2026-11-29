@@ -52,6 +52,22 @@ export abstract class BackendHttpService {
     return this._send('POST', path, body, response);
   }
 
+  /**
+   * Replaces a resource of the route group with the complete record.
+   *
+   * @param path The path of the endpoint, relative to the route group.
+   * @param body The complete record, sent as JSON.
+   * @param response The schema the response must match; `NO_CONTENT` when the endpoint answers with no content.
+   * @returns The response, validated against its schema.
+   */
+  protected put<T extends z.ZodType>(
+    path: string,
+    body: object,
+    response: T,
+  ): Promise<z.output<T>> {
+    return this._send('PUT', path, body, response);
+  }
+
   private async _send<T extends z.ZodType>(
     method: string,
     path: string,
