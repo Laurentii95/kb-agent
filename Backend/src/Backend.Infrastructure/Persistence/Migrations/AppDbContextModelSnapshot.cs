@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128153612_AddUserTheme";
+    public override string LastMigrationId => "20261129173722_AddCollections";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -79,6 +79,97 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_audit_events_tenant_id_occurred_at");
 
                 b.ToTable("audit_events");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Collections.Collection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("description");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_collections");
+
+                b.HasIndex("TenantId")
+                    .HasDatabaseName("ix_collections_tenant_id");
+
+                b.ToTable("collections");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Collections.CollectionGrant", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("CollectionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("collection_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<short>("Level")
+                    .HasColumnType("smallint")
+                    .HasColumnName("level");
+
+                b.Property<Guid>("PrincipalId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("principal_id");
+
+                b.Property<short>("PrincipalType")
+                    .HasColumnType("smallint")
+                    .HasColumnName("principal_type");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_collection_grants");
+
+                b.HasIndex("CollectionId", "PrincipalType", "PrincipalId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_collection_grants_collection_id_principal_type_principal_id");
+
+                b.HasIndex("TenantId", "PrincipalType", "PrincipalId")
+                    .HasDatabaseName("ix_collection_grants_tenant_id_principal_type_principal_id");
+
+                b.ToTable("collection_grants");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>
@@ -378,6 +469,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_user_tokens");
 
                 b.ToTable("user_tokens");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Collections.Collection", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_collections_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Collections.CollectionGrant", b =>
+            {
+                b.HasOne("Backend.Domain.Collections.Collection", null)
+                    .WithMany()
+                    .HasForeignKey("CollectionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_collection_grants_collections_collection_id");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>

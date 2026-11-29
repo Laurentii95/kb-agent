@@ -1,3 +1,4 @@
+using Backend.Domain.Collections;
 using Backend.Domain.Tenants;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,12 @@ public interface IAppDbContext
 
     /// <summary>The memberships of the active tenant.</summary>
     public DbSet<Membership> Memberships { get; }
+
+    /// <summary>The collections of the active tenant, whatever the grants of the current user.</summary>
+    public DbSet<Collection> Collections { get; }
+
+    /// <summary>The grants on the collections of the active tenant.</summary>
+    public DbSet<CollectionGrant> CollectionGrants { get; }
 
     /// <summary>Saves the pending changes in a single transaction.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>
