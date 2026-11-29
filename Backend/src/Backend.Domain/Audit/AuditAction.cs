@@ -14,4 +14,7 @@ public enum AuditAction : short
     CollectionUpdated = 9,
     CollectionDeleted = 10,
     GrantCreated = 11,
+    DocumentUploaded = 12,
+    DocumentRenamed = 13,
+    DocumentDeleted = 14,
 }
