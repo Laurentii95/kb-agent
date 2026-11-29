@@ -63,6 +63,31 @@ public sealed class DatabaseRecords
             documentId,
             reader => (reader.GetString(0), (DocumentStatus)reader.GetInt16(1), reader.GetString(2)));
 
+    /// <summary>Reads the chunks of a document, whoever can see them.</summary>
+    /// <param name="documentId">The document.</param>
+    /// <returns>The ordinal, the page, the text, the embedding model and the number of dimensions of every chunk, in reading order.</returns>
+    public Task<List<(int Ordinal, int? Page, string Content, string EmbeddingModel, int Dimensions)>> ChunksOfAsync(Guid documentId) =>
+        ReadAsync(
+            "SELECT ordinal, page, content, embedding_model, vector_dims(embedding) FROM document_chunks WHERE document_id = @id ORDER BY ordinal",
+            documentId,
+            reader => (reader.GetInt32(0), reader.IsDBNull(1) ? (int?)null : reader.GetInt32(1), reader.GetString(2), reader.GetString(3), reader.GetInt32(4)));
+
+    /// <summary>Counts the chunks of a document whose words match a search, as the full-text search of their language sees them.</summary>
+    /// <param name="documentId">The document.</param>
+    /// <param name="configuration">The text search configuration the search is parsed with.</param>
+    /// <param name="search">The words to search.</param>
+    /// <returns>The number of matching chunks.</returns>
+    public async Task<int> CountMatchingChunksAsync(Guid documentId, string configuration, string search)
+    {
+        var counts = await ReadAsync(
+            "SELECT count(*)::int FROM document_chunks WHERE document_id = @id AND search_vector @@ plainto_tsquery(@configuration::regconfig, @search)",
+            documentId,
+            reader => reader.GetInt32(0),
+            ("configuration", configuration),
+            ("search", search));
+        return counts.Single();
+    }
+
     /// <summary>Reads the emails queued for a recipient.</summary>
     /// <param name="recipient">The address of the recipient.</param>
     /// <returns>The subject and the link of every queued email, oldest first.</returns>
@@ -88,13 +113,19 @@ public sealed class DatabaseRecords
             new Uri(content.GetProperty("Action").GetProperty("Url").GetString() ?? string.Empty));
     }
 
-    private async Task<List<T>> ReadAsync<T, TKey>(string sql, TKey key, Func<NpgsqlDataReader, T> read)
+    private async Task<List<T>> ReadAsync<T, TKey>(
+        string sql, TKey key, Func<NpgsqlDataReader, T> read, params (string Name, string Value)[] parameters)
         where TKey : notnull
     {
         await using var connection = new NpgsqlConnection(_postgres.MigrationsConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("id", key);
+        foreach (var (name, value) in parameters)
+        {
+            command.Parameters.AddWithValue(name, value);
+        }
+
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         var values = new List<T>();
         while (await reader.ReadAsync(TestContext.Current.CancellationToken))
