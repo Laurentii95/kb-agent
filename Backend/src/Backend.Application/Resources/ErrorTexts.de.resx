@@ -120,6 +120,33 @@
   <data name="collections.manage_forbidden" xml:space="preserve">
     <value>Nur die Verwalter der Sammlung können sie ändern oder löschen.</value>
   </data>
+  <data name="collections.not_empty" xml:space="preserve">
+    <value>Die Sammlung enthält noch Dokumente: Löschen Sie diese zuerst.</value>
+  </data>
+  <data name="documents.name_invalid" xml:space="preserve">
+    <value>Geben Sie einen Namen für das Dokument mit höchstens 255 Zeichen ein.</value>
+  </data>
+  <data name="documents.file_required" xml:space="preserve">
+    <value>Wählen Sie eine Datei zum Hochladen aus.</value>
+  </data>
+  <data name="documents.file_size_invalid" xml:space="preserve">
+    <value>Die Datei ist leer oder größer als die maximal zulässige Größe.</value>
+  </data>
+  <data name="documents.format_unsupported" xml:space="preserve">
+    <value>Es können nur PDF-, Word- (.docx), Text- (.txt) und Markdown-Dateien (.md) hochgeladen werden.</value>
+  </data>
+  <data name="documents.content_invalid" xml:space="preserve">
+    <value>Der Inhalt der Datei entspricht nicht ihrer Endung.</value>
+  </data>
+  <data name="documents.status_invalid" xml:space="preserve">
+    <value>Der Statusfilter enthält einen Status, der nicht existiert.</value>
+  </data>
+  <data name="documents.not_found" xml:space="preserve">
+    <value>Das Dokument existiert nicht oder Sie haben keinen Zugriff darauf.</value>
+  </data>
+  <data name="documents.edit_forbidden" xml:space="preserve">
+    <value>Nur die Mitwirkenden und die Verwalter der Sammlung können ihre Dokumente hochladen, umbenennen oder löschen.</value>
+  </data>
   <data name="accounts.app_invalid" xml:space="preserve">
     <value>Die App, von der die Anfrage stammt, wird nicht unterstützt.</value>
   </data>
