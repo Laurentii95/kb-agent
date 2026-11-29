@@ -21,7 +21,7 @@ function type(label: string, value: string): void {
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
 }
 
-async function renderPage(login: () => Promise<void>) {
+async function renderPage(login: () => Promise<boolean | void>) {
   const sessionFacade = { login: vi.fn(login) };
   const accountFacade = {
     resendEmailConfirmation: vi.fn(() => Promise.resolve()),
@@ -41,6 +41,18 @@ async function renderPage(login: () => Promise<void>) {
 }
 
 describe('LoginComponent', () => {
+  it('goes to the two-factor page when the account asks for the second factor', async () => {
+    const { navigateByUrl } = await renderPage(() => Promise.resolve(true));
+
+    type(EMAIL, 'mario@example.com');
+    type(PASSWORD, 'Correct-horse-42');
+    fireEvent.click(screen.getByRole('button', SUBMIT));
+
+    await vi.waitFor(() =>
+      expect(navigateByUrl).toHaveBeenCalledWith('/two-factor'),
+    );
+  });
+
   it('signs in with the trimmed email and goes to the home page', async () => {
     const { sessionFacade, navigateByUrl } = await renderPage(() =>
       Promise.resolve(),

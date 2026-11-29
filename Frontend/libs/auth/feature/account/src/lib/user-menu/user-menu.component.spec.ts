@@ -45,6 +45,18 @@ describe('UserMenuComponent', () => {
     expect(await screen.findByText('mario@example.com')).toBeTruthy();
   });
 
+  it('links to the profile', async () => {
+    await renderMenu(() => Promise.resolve());
+
+    expect(
+      (
+        await screen.findByRole('menuitem', {
+          name: /auth.account.userMenu.profile/,
+        })
+      ).getAttribute('href'),
+    ).toBe('/profile');
+  });
+
   it('signs out and goes to the login page', async () => {
     const { sessionFacade, navigateByUrl } = await renderMenu(() =>
       Promise.resolve(),
