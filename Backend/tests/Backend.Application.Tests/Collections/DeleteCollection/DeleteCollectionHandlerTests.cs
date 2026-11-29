@@ -55,6 +55,19 @@ public sealed class DeleteCollectionHandlerTests(PostgresFixture postgres) : IAs
     }
 
     [Fact]
+    public async Task Fails_with_a_conflict_when_the_collection_holds_documents()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var collection = await postgres.CreateCollectionAsync(owner, [(owner, GrantLevel.Manager)]);
+        await postgres.CreateDocumentAsync(owner, collection);
+
+        var result = await Caller.SendAsAsync(owner, new DeleteCollectionCommand(collection.Id));
+
+        result.Error.Should().Be(CollectionErrors.NotEmpty);
+        (await _records.CollectionAsync(collection.Id)).Should().HaveCount(1);
+    }
+
+    [Fact]
     public async Task Fails_as_not_found_when_the_caller_has_no_grant_on_the_collection()
     {
         var owner = await postgres.CreateTenantAsync();
