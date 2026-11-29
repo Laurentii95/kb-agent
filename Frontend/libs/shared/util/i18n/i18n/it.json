@@ -146,5 +146,10 @@
     "app": {
       "title": "Amministrazione"
     }
+  },
+  "web": {
+    "app": {
+      "title": "Documenti"
+    }
   }
 }

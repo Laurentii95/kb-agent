@@ -1,3 +1,92 @@
 import { Routes } from '@angular/router';
+import {
+  ACCOUNT_SEGMENTS,
+  authGuard,
+  guestGuard,
+} from '#kb-agent/auth/feature/account/routing';
+import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
 
-export const routes: Routes = [];
+const ANY_OTHER_PATH = '**';
+
+export const routes: Routes = [
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./web-shell/web-shell.component').then(
+        (module) => module.WebShellComponent,
+      ),
+    children: [
+      {
+        path: ACCOUNT_SEGMENTS.home,
+        pathMatch: 'full',
+        title: 'auth.account.session.title',
+        data: { breadcrumb: 'auth.account.session.title' },
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.SessionComponent,
+          ),
+      },
+      {
+        path: PROFILE_SEGMENTS.profile,
+        title: 'auth.profile.title',
+        data: { breadcrumb: 'auth.profile.title' },
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/profile').then(
+            (module) => module.ProfileComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: '',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('#kb-agent/shared/feature/shell').then(
+        (module) => module.AuthLayoutComponent,
+      ),
+    children: [
+      {
+        path: ACCOUNT_SEGMENTS.login,
+        title: 'auth.account.login.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.LoginComponent,
+          ),
+      },
+      {
+        path: ACCOUNT_SEGMENTS.twoFactor,
+        title: 'auth.account.twoFactor.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.TwoFactorComponent,
+          ),
+      },
+      {
+        path: ACCOUNT_SEGMENTS.confirmEmail,
+        title: 'auth.account.confirmEmail.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.ConfirmEmailComponent,
+          ),
+      },
+      {
+        path: ACCOUNT_SEGMENTS.forgotPassword,
+        title: 'auth.account.forgotPassword.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.ForgotPasswordComponent,
+          ),
+      },
+      {
+        path: ACCOUNT_SEGMENTS.resetPassword,
+        title: 'auth.account.resetPassword.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.ResetPasswordComponent,
+          ),
+      },
+    ],
+  },
+  { path: ANY_OTHER_PATH, redirectTo: '' },
+];
