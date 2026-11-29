@@ -103,12 +103,14 @@ export class SessionFacade {
       .getSession()
       .catch((error: Error) => this._endInvalidSession(error));
     this._session.set(session);
-    if (session !== null) {
-      await this._preferencesFacade.applyProfile(
-        toUiTheme(session.theme),
-        toUiLanguage(session.language),
-      );
+    if (session === null) {
+      this._preferencesFacade.forgetProfile();
+      return;
     }
+    await this._preferencesFacade.applyProfile(
+      toUiTheme(session.theme),
+      toUiLanguage(session.language),
+    );
   }
 
   private async _endInvalidSession(error: Error): Promise<null> {
