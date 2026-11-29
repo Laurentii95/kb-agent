@@ -189,6 +189,54 @@
         "nameTooLong": "Verwenden Sie höchstens 200 Zeichen.",
         "descriptionTooLong": "Verwenden Sie höchstens 2000 Zeichen."
       }
+    },
+    "documents": {
+      "title": "Dokumente",
+      "listTitle": "Dokumentliste",
+      "upload": "Dokument hochladen",
+      "uploading": "Das Dokument wird hochgeladen",
+      "search": "Nach Name suchen",
+      "empty": "Noch keine Dokumente. Laden Sie eines hoch, um es durchsuchbar zu machen.",
+      "noResults": "Kein Dokument entspricht der Suche.",
+      "actions": "Aktionen",
+      "rename": "Umbenennen",
+      "fields": {
+        "name": "Name",
+        "format": "Format",
+        "size": "Größe",
+        "status": "Status"
+      },
+      "formats": {
+        "Pdf": "PDF",
+        "Docx": "Word",
+        "Text": "Text",
+        "Markdown": "Markdown"
+      },
+      "statuses": {
+        "Pending": "Wartend",
+        "Processing": "In Verarbeitung",
+        "Ready": "Bereit",
+        "Failed": "Fehlgeschlagen"
+      },
+      "size": {
+        "kilobytes": "{{value}} KB",
+        "megabytes": "{{value}} MB"
+      },
+      "dialog": {
+        "renameTitle": "Name des Dokuments",
+        "cancel": "Abbrechen",
+        "save": "Speichern"
+      },
+      "delete": {
+        "action": "Löschen",
+        "title": "Löschen des Dokuments",
+        "message": "Das Dokument „{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+        "confirm": "Löschen"
+      },
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für das Dokument ein.",
+        "nameTooLong": "Verwenden Sie höchstens 255 Zeichen."
+      }
     }
   }
 }

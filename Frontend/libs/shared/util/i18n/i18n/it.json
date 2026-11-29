@@ -189,6 +189,54 @@
         "nameTooLong": "Usa al massimo 200 caratteri.",
         "descriptionTooLong": "Usa al massimo 2000 caratteri."
       }
+    },
+    "documents": {
+      "title": "Documenti",
+      "listTitle": "Elenco dei documenti",
+      "upload": "Carica documento",
+      "uploading": "Caricamento del documento",
+      "search": "Cerca per nome",
+      "empty": "Nessun documento. Caricane uno per renderlo consultabile.",
+      "noResults": "Nessun documento corrisponde alla ricerca.",
+      "actions": "Azioni",
+      "rename": "Rinomina",
+      "fields": {
+        "name": "Nome",
+        "format": "Formato",
+        "size": "Dimensione",
+        "status": "Stato"
+      },
+      "formats": {
+        "Pdf": "PDF",
+        "Docx": "Word",
+        "Text": "Testo",
+        "Markdown": "Markdown"
+      },
+      "statuses": {
+        "Pending": "In attesa",
+        "Processing": "In elaborazione",
+        "Ready": "Pronto",
+        "Failed": "Non riuscito"
+      },
+      "size": {
+        "kilobytes": "{{value}} KB",
+        "megabytes": "{{value}} MB"
+      },
+      "dialog": {
+        "renameTitle": "Nome del documento",
+        "cancel": "Annulla",
+        "save": "Salva"
+      },
+      "delete": {
+        "action": "Elimina",
+        "title": "Eliminazione del documento",
+        "message": "Eliminare il documento «{{name}}»? L'operazione non si può annullare.",
+        "confirm": "Elimina"
+      },
+      "validation": {
+        "nameRequired": "Inserisci un nome per il documento.",
+        "nameTooLong": "Usa al massimo 255 caratteri."
+      }
     }
   }
 }

@@ -38,6 +38,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: COLLECTIONS_SEGMENTS.documents,
+        title: 'documents.documents.title',
+        data: { breadcrumb: 'documents.documents.title' },
+        loadComponent: () =>
+          import('#kb-agent/documents/feature/collections').then(
+            (module) => module.CollectionDocumentsComponent,
+          ),
+      },
+      {
         path: PROFILE_SEGMENTS.profile,
         title: 'auth.profile.title',
         data: { breadcrumb: 'auth.profile.title' },
