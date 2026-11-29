@@ -18,6 +18,8 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
 
     private const string WorkspaceName = "Bianchi Studio";
 
+    private const string WebResetPasswordPage = "http://localhost:4200/reset-password";
+
     private readonly DatabaseRecords _records = new(postgres);
 
     [Fact]
@@ -130,6 +132,19 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
 
     private static async Task<JsonElement> ReadProblemAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+    [Fact]
+    public async Task Emails_the_reset_link_of_the_app_the_request_comes_from()
+    {
+        using var client = await AntiforgeryClient.CreateAsync(factory);
+        var email = await SignUpConfirmedAsync(client);
+
+        using var request = await PostAsync(client, "request-password-reset", new { email, app = "Web" });
+        var link = (await _records.QueuedEmailsToAsync(email)).Last().Link;
+
+        request.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        link.GetLeftPart(UriPartial.Path).Should().Be(WebResetPasswordPage);
+    }
 
     private static (Guid UserId, string Token) ReadLink(Uri link)
     {
