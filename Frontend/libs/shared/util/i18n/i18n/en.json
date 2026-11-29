@@ -42,7 +42,9 @@
         "password": "Password",
         "workspaceName": "Workspace name",
         "newPassword": "New password",
-        "confirmPassword": "Repeat the new password"
+        "confirmPassword": "Repeat the new password",
+        "authenticatorCode": "Authentication code",
+        "recoveryCode": "Recovery code"
       },
       "validation": {
         "emailRequired": "Enter your email address.",
@@ -51,7 +53,8 @@
         "passwordPolicy": "12 to 128 characters, with a lowercase letter, an uppercase letter and a digit.",
         "workspaceNameRequired": "Enter a name for your workspace.",
         "workspaceNameTooLong": "Use at most 200 characters.",
-        "passwordsDiffer": "The passwords do not match."
+        "passwordsDiffer": "The passwords do not match.",
+        "codeRequired": "Enter the code."
       },
       "login": {
         "title": "Authentication",
@@ -101,6 +104,14 @@
         "done": "Your password has changed. Sign in with the new one.",
         "invalid": "This password reset link is not valid or has expired.",
         "requestNew": "Request a new link"
+      },
+      "twoFactor": {
+        "title": "Two-factor authentication",
+        "authenticatorIntro": "Enter the code shown by your authenticator app.",
+        "recoveryIntro": "Enter one of your recovery codes: each one can be used only once.",
+        "submit": "Verify",
+        "useRecoveryCode": "Use a recovery code",
+        "useAuthenticator": "Use the authenticator app"
       }
     }
   },

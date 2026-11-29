@@ -42,7 +42,9 @@
         "password": "Contraseña",
         "workspaceName": "Nombre del espacio de trabajo",
         "newPassword": "Nueva contraseña",
-        "confirmPassword": "Repite la nueva contraseña"
+        "confirmPassword": "Repite la nueva contraseña",
+        "authenticatorCode": "Código de autenticación",
+        "recoveryCode": "Código de recuperación"
       },
       "validation": {
         "emailRequired": "Introduce tu dirección de correo.",
@@ -51,7 +53,8 @@
         "passwordPolicy": "Entre 12 y 128 caracteres, con una letra minúscula, una mayúscula y un dígito.",
         "workspaceNameRequired": "Introduce un nombre para el espacio de trabajo.",
         "workspaceNameTooLong": "Usa 200 caracteres como máximo.",
-        "passwordsDiffer": "Las contraseñas no coinciden."
+        "passwordsDiffer": "Las contraseñas no coinciden.",
+        "codeRequired": "Introduce el código."
       },
       "login": {
         "title": "Autenticación",
@@ -101,6 +104,14 @@
         "done": "Tu contraseña ha cambiado. Inicia sesión con la nueva.",
         "invalid": "Este enlace para restablecer la contraseña no es válido o ha caducado.",
         "requestNew": "Solicitar un nuevo enlace"
+      },
+      "twoFactor": {
+        "title": "Autenticación en dos pasos",
+        "authenticatorIntro": "Introduce el código que muestra tu aplicación de autenticación.",
+        "recoveryIntro": "Introduce uno de tus códigos de recuperación: cada uno solo se puede usar una vez.",
+        "submit": "Verificar",
+        "useRecoveryCode": "Usar un código de recuperación",
+        "useAuthenticator": "Usar la aplicación de autenticación"
       }
     }
   },
