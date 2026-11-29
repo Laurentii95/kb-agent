@@ -6,6 +6,8 @@ import { AccountApiService } from './account-api.service';
 import { toUiLanguage } from './languages';
 import { GetSessionResponse } from './schemas/get-session.schema';
 import { LoginRequest } from './schemas/login.schema';
+import { LoginWithAuthenticatorCodeRequest } from './schemas/login-with-authenticator-code.schema';
+import { LoginWithRecoveryCodeRequest } from './schemas/login-with-recovery-code.schema';
 
 const SESSION_INVALID = 'accounts.session_invalid';
 
@@ -43,13 +45,46 @@ export class SessionFacade {
   }
 
   /**
-   * Signs in and reads the new session, switching the UI to the language of the user.
+   * Signs in and reads the new session, switching the UI to the language of the user; with two-factor authentication,
+   * it only starts the two-factor step.
    *
    * @param request The credentials.
-   * @returns Resolves when the user is signed in; rejects with an `ApiProblemError` when the credentials are refused.
+   * @returns Whether an authenticator or recovery code must still be sent; rejects with an `ApiProblemError` when the
+   * credentials are refused.
    */
-  public async login(request: LoginRequest): Promise<void> {
-    await this._accountApiService.login(request);
+  public async login(request: LoginRequest): Promise<boolean> {
+    const { twoFactorRequired } = await this._accountApiService.login(request);
+    if (!twoFactorRequired) {
+      await this._reload();
+    }
+    return twoFactorRequired;
+  }
+
+  /**
+   * Completes the two-factor step with a code of the authenticator app and reads the new session.
+   *
+   * @param request The code of the authenticator app.
+   * @returns Resolves when the user is signed in; rejects with an `ApiProblemError` when the code is refused or the
+   * step expired.
+   */
+  public async loginWithAuthenticatorCode(
+    request: LoginWithAuthenticatorCodeRequest,
+  ): Promise<void> {
+    await this._accountApiService.loginWithAuthenticatorCode(request);
+    await this._reload();
+  }
+
+  /**
+   * Completes the two-factor step with a recovery code, which is used up, and reads the new session.
+   *
+   * @param request The recovery code.
+   * @returns Resolves when the user is signed in; rejects with an `ApiProblemError` when the code is refused or the
+   * step expired.
+   */
+  public async loginWithRecoveryCode(
+    request: LoginWithRecoveryCodeRequest,
+  ): Promise<void> {
+    await this._accountApiService.loginWithRecoveryCode(request);
     await this._reload();
   }
 

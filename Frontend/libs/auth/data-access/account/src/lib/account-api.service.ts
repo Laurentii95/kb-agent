@@ -13,6 +13,8 @@ import {
   LoginRequest,
   LoginResponse,
 } from './schemas/login.schema';
+import { LoginWithAuthenticatorCodeRequest } from './schemas/login-with-authenticator-code.schema';
+import { LoginWithRecoveryCodeRequest } from './schemas/login-with-recovery-code.schema';
 import { RequestPasswordResetRequest } from './schemas/request-password-reset.schema';
 import { ResendEmailConfirmationRequest } from './schemas/resend-email-confirmation.schema';
 import { ResetPasswordRequest } from './schemas/reset-password.schema';
@@ -70,6 +72,32 @@ export class AccountApiService extends BackendHttpService {
    */
   public login(request: LoginRequest): Promise<LoginResponse> {
     return this.post('/login', request, LOGIN_RESPONSE);
+  }
+
+  /**
+   * Completes the two-factor step with a code of the authenticator app; the session must then be read to renew the
+   * antiforgery token.
+   *
+   * @param request The code of the authenticator app.
+   * @returns Resolves when the user is signed in.
+   */
+  public loginWithAuthenticatorCode(
+    request: LoginWithAuthenticatorCodeRequest,
+  ): Promise<void> {
+    return this.post('/login/authenticator-code', request, NO_CONTENT);
+  }
+
+  /**
+   * Completes the two-factor step with a recovery code, which is used up; the session must then be read to renew the
+   * antiforgery token.
+   *
+   * @param request The recovery code.
+   * @returns Resolves when the user is signed in.
+   */
+  public loginWithRecoveryCode(
+    request: LoginWithRecoveryCodeRequest,
+  ): Promise<void> {
+    return this.post('/login/recovery-code', request, NO_CONTENT);
   }
 
   /**
