@@ -31,6 +31,10 @@
               | translate: { count: profile.recoveryCodesLeft }
           }}
         </p>
+        <kb-two-factor-manage
+          (renewed)="showRecoveryCodes($event)"
+          (failed)="shake()"
+        />
       } @else {
         <p class="m-0 text-body-medium">
           {{ 'auth.profile.twoFactor.disabled' | translate }}

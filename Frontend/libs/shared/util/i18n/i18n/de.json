@@ -134,7 +134,10 @@
         "qrLabel": "QR-Code, der das Konto zu einer Authenticator-App hinzufügt",
         "enable": "Aktivieren",
         "cancel": "Abbrechen",
-        "recoveryCodesLeft": "Verbleibende Wiederherstellungscodes: {{count}}"
+        "recoveryCodesLeft": "Verbleibende Wiederherstellungscodes: {{count}}",
+        "confirmIntro": "Geben Sie Ihr aktuelles Passwort ein, um die Wiederherstellungscodes zu erneuern oder die Zwei-Faktor-Authentifizierung zu deaktivieren.",
+        "renew": "Wiederherstellungscodes erneuern",
+        "disable": "Deaktivieren"
       }
     }
   },

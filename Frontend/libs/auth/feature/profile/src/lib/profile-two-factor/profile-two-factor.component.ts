@@ -8,11 +8,12 @@ import {
   ProfileFacade,
 } from '#kb-agent/auth/data-access/profile';
 import { RecoveryCodesComponent } from '../recovery-codes/recovery-codes.component';
+import { TwoFactorManageComponent } from '../two-factor-manage/two-factor-manage.component';
 import { TwoFactorSetupComponent } from '../two-factor-setup/two-factor-setup.component';
 
 /**
- * The card of the profile with the two-factor authentication of the user: its state, its setup and the recovery
- * codes just created. The card shakes when a request of the card fails.
+ * The card of the profile with the two-factor authentication of the user: its state, its setup, its changes and the
+ * recovery codes just created. The card shakes when a request of the card fails.
  */
 @Component({
   selector: 'kb-profile-two-factor',
@@ -23,6 +24,7 @@ import { TwoFactorSetupComponent } from '../two-factor-setup/two-factor-setup.co
     MatIcon,
     RecoveryCodesComponent,
     TranslatePipe,
+    TwoFactorManageComponent,
     TwoFactorSetupComponent,
   ],
   templateUrl: './profile-two-factor.component.html',

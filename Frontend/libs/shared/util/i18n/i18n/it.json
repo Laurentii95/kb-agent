@@ -134,7 +134,10 @@
         "qrLabel": "Codice QR che aggiunge l'account a un'app di autenticazione",
         "enable": "Attiva",
         "cancel": "Annulla",
-        "recoveryCodesLeft": "Codici di recupero rimasti: {{count}}"
+        "recoveryCodesLeft": "Codici di recupero rimasti: {{count}}",
+        "confirmIntro": "Inserisci la password attuale per rinnovare i codici di recupero o per disattivare l'autenticazione a due fattori.",
+        "renew": "Rinnova i codici di recupero",
+        "disable": "Disattiva"
       }
     }
   },

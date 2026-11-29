@@ -1,0 +1,38 @@
+<form class="flex flex-col gap-2" novalidate (submit)="$event.preventDefault()">
+  <p class="m-0 text-body-medium">
+    {{ 'auth.profile.twoFactor.confirmIntro' | translate }}
+  </p>
+  <mat-form-field>
+    <mat-icon matPrefix>lock</mat-icon>
+    <mat-label>{{ 'auth.account.fields.password' | translate }}</mat-label>
+    <input
+      matInput
+      type="password"
+      autocomplete="current-password"
+      [formField]="passwordForm.password"
+    />
+    @if (passwordForm.password().errors()[0]; as error) {
+      <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+    }
+  </mat-form-field>
+  <div class="flex flex-wrap justify-end gap-2">
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="passwordForm().submitting()"
+      (click)="disable()"
+    >
+      <mat-icon>remove_moderator</mat-icon>
+      {{ 'auth.profile.twoFactor.disable' | translate }}
+    </button>
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="passwordForm().submitting()"
+      (click)="renewRecoveryCodes()"
+    >
+      <mat-icon>autorenew</mat-icon>
+      {{ 'auth.profile.twoFactor.renew' | translate }}
+    </button>
+  </div>
+</form>

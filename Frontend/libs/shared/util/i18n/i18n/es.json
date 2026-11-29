@@ -134,7 +134,10 @@
         "qrLabel": "Código QR que añade la cuenta a una aplicación de autenticación",
         "enable": "Activar",
         "cancel": "Cancelar",
-        "recoveryCodesLeft": "Códigos de recuperación restantes: {{count}}"
+        "recoveryCodesLeft": "Códigos de recuperación restantes: {{count}}",
+        "confirmIntro": "Introduce tu contraseña actual para renovar los códigos de recuperación o para desactivar la autenticación en dos pasos.",
+        "renew": "Renovar los códigos de recuperación",
+        "disable": "Desactivar"
       }
     }
   },
