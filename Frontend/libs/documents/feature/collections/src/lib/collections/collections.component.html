@@ -1,0 +1,110 @@
+<kb-page-header [heading]="'documents.collections.title' | translate">
+  <button matButton="filled" type="button" (click)="create()">
+    <mat-icon>add</mat-icon>
+    {{ 'documents.collections.create' | translate }}
+  </button>
+</kb-page-header>
+<mat-card appearance="outlined" class="collections-card">
+  <header
+    class="collections-card-header primary-container flex items-center gap-3"
+  >
+    <mat-icon>folder</mat-icon>
+    <h2 class="text-title-medium m-0">
+      {{ 'documents.collections.listTitle' | translate }}
+    </h2>
+  </header>
+  <mat-card-content class="collections-card-content flex flex-col gap-2">
+    <form role="search" (submit)="search($event, searchText.value)">
+      <mat-form-field class="collections-search">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>{{ 'documents.collections.search' | translate }}</mat-label>
+        <input #searchText matInput type="search" [value]="query().search" />
+      </mat-form-field>
+    </form>
+    @if (totalCount() === 0 && !loading()) {
+      <p class="text-body-medium m-0">
+        {{
+          (query().search === ''
+            ? 'documents.collections.empty'
+            : 'documents.collections.noResults'
+          ) | translate
+        }}
+      </p>
+    } @else {
+      <table
+        mat-table
+        matSort
+        [dataSource]="collections()"
+        [matSortActive]="nameColumn"
+        [matSortDirection]="query().sort === 'NameDesc' ? 'desc' : 'asc'"
+        matSortDisableClear
+        (matSortChange)="changeSort($event)"
+      >
+        <ng-container [matColumnDef]="nameColumn">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'documents.collections.fields.name' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let collection">{{ collection.name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'documents.collections.fields.description' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let collection">
+            {{ collection.description }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="access">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'documents.collections.fields.access' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let collection">
+            {{
+              'documents.collections.access.' + collection.access | translate
+            }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            [attr.aria-label]="'documents.collections.actions' | translate"
+          ></th>
+          <td mat-cell *matCellDef="let collection" class="collections-actions">
+            @if (collection.access === 'Manager') {
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'documents.collections.edit' | translate"
+                [matTooltip]="'documents.collections.edit' | translate"
+                (click)="edit(collection)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="
+                  'documents.collections.delete.action' | translate
+                "
+                [matTooltip]="'documents.collections.delete.action' | translate"
+                (click)="delete(collection)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      <mat-paginator
+        [length]="totalCount()"
+        [pageIndex]="query().offset / query().limit"
+        [pageSize]="query().limit"
+        [pageSizeOptions]="pageSizes"
+        (page)="changePage($event)"
+      />
+    }
+  </mat-card-content>
+</mat-card>

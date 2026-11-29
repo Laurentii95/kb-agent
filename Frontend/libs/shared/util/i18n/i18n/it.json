@@ -151,5 +151,44 @@
     "app": {
       "title": "Documenti"
     }
+  },
+  "documents": {
+    "collections": {
+      "title": "Collezioni",
+      "listTitle": "Elenco delle collezioni",
+      "create": "Crea collezione",
+      "search": "Cerca per nome",
+      "empty": "Non ci sono ancora collezioni. Creane una per organizzare i tuoi documenti.",
+      "noResults": "Nessuna collezione corrisponde alla ricerca.",
+      "actions": "Azioni",
+      "edit": "Modifica",
+      "fields": {
+        "name": "Nome",
+        "description": "Descrizione",
+        "access": "Accesso"
+      },
+      "access": {
+        "Viewer": "Lettore",
+        "Contributor": "Collaboratore",
+        "Manager": "Gestore"
+      },
+      "dialog": {
+        "createTitle": "Nuova collezione",
+        "editTitle": "Dettagli della collezione",
+        "cancel": "Annulla",
+        "save": "Salva"
+      },
+      "delete": {
+        "action": "Elimina",
+        "title": "Eliminazione della collezione",
+        "message": "Eliminare la collezione «{{name}}»? L'operazione non si può annullare.",
+        "confirm": "Elimina"
+      },
+      "validation": {
+        "nameRequired": "Inserisci un nome per la collezione.",
+        "nameTooLong": "Usa al massimo 200 caratteri.",
+        "descriptionTooLong": "Usa al massimo 2000 caratteri."
+      }
+    }
   }
 }

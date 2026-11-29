@@ -1,0 +1,53 @@
+<form
+  novalidate
+  [class.shake]="shaking()"
+  (animationend)="stopShaking()"
+  (submit)="save($event)"
+>
+  <h2 mat-dialog-title>
+    {{
+      (editing
+        ? 'documents.collections.dialog.editTitle'
+        : 'documents.collections.dialog.createTitle'
+      ) | translate
+    }}
+  </h2>
+  <mat-dialog-content class="flex flex-col gap-2">
+    <mat-form-field>
+      <mat-icon matPrefix>folder</mat-icon>
+      <mat-label>{{
+        'documents.collections.fields.name' | translate
+      }}</mat-label>
+      <input matInput cdkFocusInitial [formField]="collectionForm.name" />
+      @if (collectionForm.name().errors()[0]; as error) {
+        <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-icon matPrefix>notes</mat-icon>
+      <mat-label>{{
+        'documents.collections.fields.description' | translate
+      }}</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        [formField]="collectionForm.description"
+      ></textarea>
+      @if (collectionForm.description().errors()[0]; as error) {
+        <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>
+      {{ 'documents.collections.dialog.cancel' | translate }}
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="collectionForm().submitting()"
+    >
+      {{ 'documents.collections.dialog.save' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

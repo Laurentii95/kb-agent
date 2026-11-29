@@ -151,5 +151,44 @@
     "app": {
       "title": "Dokumente"
     }
+  },
+  "documents": {
+    "collections": {
+      "title": "Sammlungen",
+      "listTitle": "Liste der Sammlungen",
+      "create": "Sammlung erstellen",
+      "search": "Nach Namen suchen",
+      "empty": "Noch keine Sammlungen. Erstellen Sie eine, um Ihre Dokumente zu ordnen.",
+      "noResults": "Keine Sammlung entspricht der Suche.",
+      "actions": "Aktionen",
+      "edit": "Bearbeiten",
+      "fields": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "access": "Zugriff"
+      },
+      "access": {
+        "Viewer": "Leser",
+        "Contributor": "Mitwirkender",
+        "Manager": "Verwalter"
+      },
+      "dialog": {
+        "createTitle": "Neue Sammlung",
+        "editTitle": "Details der Sammlung",
+        "cancel": "Abbrechen",
+        "save": "Speichern"
+      },
+      "delete": {
+        "action": "Löschen",
+        "title": "Löschen der Sammlung",
+        "message": "Die Sammlung „{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+        "confirm": "Löschen"
+      },
+      "validation": {
+        "nameRequired": "Geben Sie einen Namen für die Sammlung ein.",
+        "nameTooLong": "Verwenden Sie höchstens 200 Zeichen.",
+        "descriptionTooLong": "Verwenden Sie höchstens 2000 Zeichen."
+      }
+    }
   }
 }

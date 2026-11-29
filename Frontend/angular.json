@@ -625,6 +625,33 @@
           }
         }
       }
+    },
+    "documents-feature-collections": {
+      "projectType": "library",
+      "root": "libs/documents/feature/collections",
+      "sourceRoot": "libs/documents/feature/collections/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/documents/feature/collections/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/documents/feature/collections/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/documents/feature/collections/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
+          }
+        }
+      }
     }
   }
 }
