@@ -18,7 +18,10 @@ namespace Backend.Testing;
 /// <summary>The use cases of the API, with their real dependencies, run against the shared test database.</summary>
 public sealed class ApplicationHost : IAsyncDisposable
 {
-    /// <summary>The address of the admin app the account links lead to.</summary>
+    /// <summary>The address of the web app the account links of its requests lead to.</summary>
+    public const string WebBaseUrl = "https://kb-agent.test/";
+
+    /// <summary>The address of the admin app the account links of its requests lead to.</summary>
     public const string AdminBaseUrl = "https://kb-agent.test/admin/";
 
     /// <summary>The issuer authenticator apps show next to the accounts.</summary>
@@ -32,6 +35,7 @@ public sealed class ApplicationHost : IAsyncDisposable
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Default"] = postgres.ApplicationConnectionString,
+                ["AccountLinks:WebBaseUrl"] = WebBaseUrl,
                 ["AccountLinks:AdminBaseUrl"] = AdminBaseUrl,
                 ["TwoFactor:Issuer"] = TwoFactorIssuer,
             })

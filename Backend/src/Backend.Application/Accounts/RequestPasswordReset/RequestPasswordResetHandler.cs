@@ -35,7 +35,7 @@ public sealed class RequestPasswordResetHandler : IRequestHandler<RequestPasswor
         }
 
         var token = await _accounts.CreatePasswordResetTokenAsync(account.Id);
-        _jobQueue.Enqueue(AccountEmails.PasswordReset(account.Email, account.Language, _links.PasswordReset(account.Id, token)));
+        _jobQueue.Enqueue(AccountEmails.PasswordReset(account.Email, account.Language, _links.PasswordReset(request.App, account.Id, token)));
         await _dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

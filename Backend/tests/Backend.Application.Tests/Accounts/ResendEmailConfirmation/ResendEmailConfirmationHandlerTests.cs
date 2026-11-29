@@ -23,7 +23,7 @@ public sealed class ResendEmailConfirmationHandlerTests(PostgresFixture postgres
     {
         var email = await SignUpAsync();
 
-        var result = await _host.SendAsync(new ResendEmailConfirmationCommand(email));
+        var result = await _host.SendAsync(new ResendEmailConfirmationCommand(email, ClientApp.Admin));
 
         result.IsSuccess.Should().BeTrue();
         (await _records.QueuedEmailsToAsync(email)).Select(queued => queued.Subject)
@@ -36,7 +36,7 @@ public sealed class ResendEmailConfirmationHandlerTests(PostgresFixture postgres
         var email = await SignUpAsync();
         await ConfirmAsync(email);
 
-        var result = await _host.SendAsync(new ResendEmailConfirmationCommand(email));
+        var result = await _host.SendAsync(new ResendEmailConfirmationCommand(email, ClientApp.Admin));
 
         result.IsSuccess.Should().BeTrue();
         (await _records.QueuedEmailsToAsync(email)).Should().ContainSingle();
@@ -47,7 +47,7 @@ public sealed class ResendEmailConfirmationHandlerTests(PostgresFixture postgres
     {
         var email = $"{Guid.CreateVersion7():N}@kb-agent.test";
 
-        var result = await _host.SendAsync(new ResendEmailConfirmationCommand(email));
+        var result = await _host.SendAsync(new ResendEmailConfirmationCommand(email, ClientApp.Admin));
 
         result.IsSuccess.Should().BeTrue();
         (await _records.QueuedEmailsToAsync(email)).Should().BeEmpty();
@@ -56,7 +56,7 @@ public sealed class ResendEmailConfirmationHandlerTests(PostgresFixture postgres
     [Fact]
     public async Task Fails_with_the_invalid_field_when_the_email_is_not_valid()
     {
-        var result = await _host.SendAsync(new ResendEmailConfirmationCommand("not-an-email"));
+        var result = await _host.SendAsync(new ResendEmailConfirmationCommand("not-an-email", ClientApp.Admin));
 
         result.Error.Fields.Should().Equal(
             new FieldError(nameof(ResendEmailConfirmationCommand.Email), AccountErrors.EmailInvalidCode));

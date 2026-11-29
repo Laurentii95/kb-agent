@@ -7,7 +7,11 @@ public sealed class AccountLinksOptions
 {
     public const string SectionName = "AccountLinks";
 
-    /// <summary>The absolute address of the admin app, ending with a slash; the account pages are relative to it.</summary>
+    /// <summary>The absolute address of the web app, ending with a slash; its account pages are relative to it.</summary>
+    [Required, Url]
+    public string WebBaseUrl { get; init; } = default!;
+
+    /// <summary>The absolute address of the admin app, ending with a slash; its account pages are relative to it.</summary>
     [Required, Url]
     public string AdminBaseUrl { get; init; } = default!;
 }

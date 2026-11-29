@@ -108,7 +108,7 @@ public sealed class AccountEndpointsTests(ApiFactory factory, PostgresFixture po
         using var client = await AntiforgeryClient.CreateAsync(factory);
 
         using var response = await client.PostAsJsonAsync(
-            ResendEmailConfirmationPath, new { email = UniqueEmail() }, TestContext.Current.CancellationToken);
+            ResendEmailConfirmationPath, new { email = UniqueEmail(), app = "Admin" }, TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }

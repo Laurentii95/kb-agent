@@ -33,6 +33,7 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/env
         value:
+          - { name: AccountLinks__WebBaseUrl, value: "http://kb-agent.localhost:8090/" }
           - { name: AccountLinks__AdminBaseUrl, value: "http://kb-agent.localhost:8090/admin/" }
           - { name: ObjectStorage__Endpoint, value: "http://seaweedfs:8333" }
           - { name: ObjectStorage__Region, value: us-east-1 }

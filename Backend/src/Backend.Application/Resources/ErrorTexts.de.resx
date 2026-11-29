@@ -120,4 +120,7 @@
   <data name="collections.manage_forbidden" xml:space="preserve">
     <value>Nur die Verwalter der Sammlung können sie ändern oder löschen.</value>
   </data>
+  <data name="accounts.app_invalid" xml:space="preserve">
+    <value>Die App, von der die Anfrage stammt, wird nicht unterstützt.</value>
+  </data>
 </root>

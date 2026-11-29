@@ -52,7 +52,7 @@ public static class ApplicationServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Registers the links of the account emails, with the address of the admin app validated at startup.</summary>
+    /// <summary>Registers the links of the account emails, with the addresses of the web and admin apps validated at startup.</summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddAccountLinks(this IServiceCollection services)
@@ -60,6 +60,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddOptions<AccountLinksOptions>()
             .BindConfiguration(AccountLinksOptions.SectionName)
             .ValidateDataAnnotations()
+            .Validate(
+                options => options.WebBaseUrl.EndsWith('/'),
+                $"{AccountLinksOptions.SectionName}:{nameof(AccountLinksOptions.WebBaseUrl)} ends with a slash.")
             .Validate(
                 options => options.AdminBaseUrl.EndsWith('/'),
                 $"{AccountLinksOptions.SectionName}:{nameof(AccountLinksOptions.AdminBaseUrl)} ends with a slash.")
