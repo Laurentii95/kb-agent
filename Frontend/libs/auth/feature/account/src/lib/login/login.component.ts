@@ -15,7 +15,7 @@ import {
 } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   AccountFacade,
@@ -29,7 +29,10 @@ import {
   hasErrorCode,
   SERVER_ERROR_KIND,
 } from '../account-errors';
-import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
+import {
+  ACCOUNT_PATHS,
+  returnUrlFrom,
+} from '#kb-agent/auth/feature/account/routing';
 import { LOGIN_FORM, LoginForm } from './login-form.schema';
 
 const EMAIL_NOT_CONFIRMED = 'accounts.email_not_confirmed';
@@ -71,6 +74,7 @@ export class LoginComponent {
     private readonly _sessionFacade: SessionFacade,
     private readonly _accountFacade: AccountFacade,
     private readonly _router: Router,
+    private readonly _route: ActivatedRoute,
     @Inject(CLIENT_APP) clientApp: ClientApp,
   ) {
     this.signUpOffered = clientApp === 'Admin';
@@ -109,9 +113,19 @@ export class LoginComponent {
 
   private async _continue(twoFactorRequired: boolean): Promise<undefined> {
     await this._router.navigateByUrl(
-      twoFactorRequired ? ACCOUNT_PATHS.twoFactor : ACCOUNT_PATHS.home,
+      twoFactorRequired
+        ? this._twoFactorUrl()
+        : returnUrlFrom(this._route.snapshot.queryParamMap),
     );
     return undefined;
+  }
+
+  private _twoFactorUrl(): string {
+    return this._router.serializeUrl(
+      this._router.createUrlTree([ACCOUNT_PATHS.twoFactor], {
+        queryParamsHandling: 'preserve',
+      }),
+    );
   }
 
   private _fail(error: Error): TreeValidationResult {
