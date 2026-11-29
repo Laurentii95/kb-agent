@@ -11,6 +11,15 @@
           "AWSSDK.Core": "[4.1.1.1, 5.0.0)"
         }
       },
+      "DocumentFormat.OpenXml": {
+        "type": "Direct",
+        "requested": "[3.5.1, )",
+        "resolved": "3.5.1",
+        "contentHash": "zxdOf5VVCe/uNklbRhj8dVBzQGj3DoqkUuqOp9cAZVuN8mNYDjof1lvSQA2OQNr8Ptc9d7pbA7Azq/ReaI3FpA==",
+        "dependencies": {
+          "DocumentFormat.OpenXml.Framework": "3.5.1"
+        }
+      },
       "EFCore.NamingConventions": {
         "type": "Direct",
         "requested": "[11.0.0, )",
@@ -126,6 +135,21 @@
           "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)"
         }
       },
+      "Panlingo.LanguageIdentification.Whatlang": {
+        "type": "Direct",
+        "requested": "[0.8.1, )",
+        "resolved": "0.8.1",
+        "contentHash": "HhxaU8ZZ7aLy50QH1vCo8DhBPsF2uPqcFaTKaDeszzoXdivA5eYTnxVH/1MKTi3yjoRWuNyQWioT7MXP3r+A6w==",
+        "dependencies": {
+          "Panlingo.LanguageIdentification.Whatlang.Native": "0.8.1"
+        }
+      },
+      "PdfPig": {
+        "type": "Direct",
+        "requested": "[0.1.16, )",
+        "resolved": "0.1.16",
+        "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
+      },
       "Serilog.AspNetCore": {
         "type": "Direct",
         "requested": "[11.0.0, )",
@@ -163,6 +187,14 @@
         "type": "Transitive",
         "resolved": "4.1.0",
         "contentHash": "hhoiXT1aUyVgIiQbQoqG3L1EEneqXDh2GKyH5izUlO6Rzi9GAAi8S6mlLiVwow23+EGg77zHjdmUi+ia3RSUTg=="
+      },
+      "DocumentFormat.OpenXml.Framework": {
+        "type": "Transitive",
+        "resolved": "3.5.1",
+        "contentHash": "U5txtc3ORno73xQx9Lf2gWzfaSZnZwKHfLkTAslhlew9lxe5XbUiCt0dY1fHeAf8yRqszUAe5i/+xLC9R/Xfsw==",
+        "dependencies": {
+          "System.IO.Packaging": "10.0.2"
+        }
       },
       "Humanizer.Core": {
         "type": "Transitive",
@@ -342,6 +374,11 @@
           "OpenTelemetry.Api": "1.21.0"
         }
       },
+      "Panlingo.LanguageIdentification.Whatlang.Native": {
+        "type": "Transitive",
+        "resolved": "0.8.1",
+        "contentHash": "IT48iSVo+GcmzWiAdEVJMTrz7aB7QfN1YoY0ZFh3L6jOv7/lmXt19AbtUsoZ0yP972Pf5mccZ6BZ8Tk0RHw79A=="
+      },
       "Serilog": {
         "type": "Transitive",
         "resolved": "4.4.0",
@@ -463,6 +500,11 @@
         "resolved": "11.0.0",
         "contentHash": "U+Bv2qCYt6eONi+arSP0QIp4uTO6os6uceBsqiAwruZ+Wo2HrRhO/0tj38M9URJtS+4DhAtT3ka2TGNFYsnhyQ=="
       },
+      "System.IO.Packaging": {
+        "type": "Transitive",
+        "resolved": "10.0.2",
+        "contentHash": "JTpM4z0wpoIHHDvlCU27HsXo+zVnpWib94HXQpzzr+jc/P9NYf4w353AK4MXyGq/grm1mbLi7eXsOsDU8sGmNg=="
+      },
       "backend.application": {
         "type": "Project",
         "dependencies": {
@@ -512,7 +554,19 @@
         }
       }
     },
-    "net11.0/linux-arm64": {},
-    "net11.0/linux-x64": {}
+    "net11.0/linux-arm64": {
+      "Panlingo.LanguageIdentification.Whatlang.Native": {
+        "type": "Transitive",
+        "resolved": "0.8.1",
+        "contentHash": "IT48iSVo+GcmzWiAdEVJMTrz7aB7QfN1YoY0ZFh3L6jOv7/lmXt19AbtUsoZ0yP972Pf5mccZ6BZ8Tk0RHw79A=="
+      }
+    },
+    "net11.0/linux-x64": {
+      "Panlingo.LanguageIdentification.Whatlang.Native": {
+        "type": "Transitive",
+        "resolved": "0.8.1",
+        "contentHash": "IT48iSVo+GcmzWiAdEVJMTrz7aB7QfN1YoY0ZFh3L6jOv7/lmXt19AbtUsoZ0yP972Pf5mccZ6BZ8Tk0RHw79A=="
+      }
+    }
   }
 }
