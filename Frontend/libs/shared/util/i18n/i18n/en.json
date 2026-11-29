@@ -76,7 +76,8 @@
       },
       "userMenu": {
         "label": "Account",
-        "logout": "Sign out"
+        "logout": "Sign out",
+        "profile": "Profile"
       },
       "signUp": {
         "title": "Sign-up",

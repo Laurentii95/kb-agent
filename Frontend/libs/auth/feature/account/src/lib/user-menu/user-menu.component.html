@@ -16,6 +16,10 @@
     >
       {{ session.email }}
     </p>
+    <a mat-menu-item [routerLink]="profilePaths.profile">
+      <mat-icon>person</mat-icon>
+      <span>{{ 'auth.account.userMenu.profile' | translate }}</span>
+    </a>
     <button mat-menu-item type="button" (click)="logout()">
       <mat-icon>logout</mat-icon>
       <span>{{ 'auth.account.userMenu.logout' | translate }}</span>

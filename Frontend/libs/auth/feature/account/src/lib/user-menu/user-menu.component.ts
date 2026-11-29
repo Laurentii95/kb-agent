@@ -3,13 +3,15 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SessionFacade } from '#kb-agent/auth/data-access/account';
 import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
+import { PROFILE_PATHS } from '#kb-agent/auth/feature/profile/routing';
 
 /**
- * The menu of the signed-in user in the top bar: an avatar with their initial, their email address and sign-out.
+ * The menu of the signed-in user in the top bar: an avatar with their initial, their email address, the profile and
+ * sign-out.
  */
 @Component({
   imports: [
@@ -19,6 +21,7 @@ import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
     MatMenuItem,
     MatMenuTrigger,
     MatTooltip,
+    RouterLink,
     TranslatePipe,
   ],
   selector: 'kb-user-menu',
@@ -26,6 +29,7 @@ import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
   templateUrl: './user-menu.component.html',
 })
 export class UserMenuComponent {
+  protected readonly profilePaths = PROFILE_PATHS;
   protected readonly session = this._sessionFacade.session;
   protected readonly initial = computed(() => this._initial());
 

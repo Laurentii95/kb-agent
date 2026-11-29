@@ -4,6 +4,7 @@ import {
   authGuard,
   guestGuard,
 } from '#kb-agent/auth/feature/account/routing';
+import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
 
 const ANY_OTHER_PATH = '**';
 
@@ -24,6 +25,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/auth/feature/account').then(
             (module) => module.SessionComponent,
+          ),
+      },
+      {
+        path: PROFILE_SEGMENTS.profile,
+        title: 'auth.profile.title',
+        data: { breadcrumb: 'auth.profile.title' },
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/profile').then(
+            (module) => module.ProfileComponent,
           ),
       },
     ],
