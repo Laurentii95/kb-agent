@@ -40,6 +40,7 @@ public static class ApplicationServiceCollectionExtensions
             configuration.TypeEvaluator = type => IsJobHandler(type) == jobHandlers;
             configuration.AddOpenBehavior(typeof(TracingBehavior<,>));
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            configuration.AddOpenBehavior(typeof(TenantJobBehavior<,>));
             configuration.AddOpenBehavior(typeof(TransactionBehavior<,>));
         });
         services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);

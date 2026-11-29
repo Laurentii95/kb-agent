@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Infrastructure.Identity;
 
-/// <summary>Makes the current user, the query filters and Row-Level Security act as a user before sign-in.</summary>
+/// <summary>Makes the current user, the query filters and Row-Level Security act as a user before sign-in, or in a tenant without a user.</summary>
 public sealed class AccountContext : IAccountContext
 {
     private readonly ClaimsCurrentUser _currentUser;
@@ -21,6 +21,12 @@ public sealed class AccountContext : IAccountContext
 
     public async Task ActAsAsync(Guid userId, Guid? tenantId, TenantRole? tenantRole, CancellationToken cancellationToken)
         => await ActAsUserAsync(userId, tenantId, tenantRole, cancellationToken);
+
+    public async Task ActInTenantAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        _currentUser.ActInTenant(tenantId);
+        await ApplyToOpenConnectionAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyList<Membership>> ListMembershipsAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -40,6 +46,11 @@ public sealed class AccountContext : IAccountContext
     private async Task ActAsUserAsync(Guid userId, Guid? tenantId, TenantRole? tenantRole, CancellationToken cancellationToken)
     {
         _currentUser.ActAs(userId, tenantId, tenantRole);
+        await ApplyToOpenConnectionAsync(cancellationToken);
+    }
+
+    private async Task ApplyToOpenConnectionAsync(CancellationToken cancellationToken)
+    {
         var connection = _dbContext.Database.GetDbConnection();
         if (connection.State == ConnectionState.Open)
         {

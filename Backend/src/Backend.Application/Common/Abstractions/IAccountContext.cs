@@ -2,7 +2,7 @@ using Backend.Domain.Tenants;
 
 namespace Backend.Application.Common.Abstractions;
 
-/// <summary>Lets the account use cases that run before the caller is signed in act as a user.</summary>
+/// <summary>Lets the account use cases that run before the caller is signed in act as a user, and the background jobs act in a tenant.</summary>
 public interface IAccountContext
 {
     /// <summary>
@@ -15,6 +15,12 @@ public interface IAccountContext
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <returns>A task completed once the data access acts as the user.</returns>
     public Task ActAsAsync(Guid userId, Guid? tenantId, TenantRole? tenantRole, CancellationToken cancellationToken);
+
+    /// <summary>Acts in a tenant without a user for the rest of the request: the active tenant of data access only.</summary>
+    /// <param name="tenantId">The tenant to act in.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <returns>A task completed once the data access acts in the tenant.</returns>
+    public Task ActInTenantAsync(Guid tenantId, CancellationToken cancellationToken);
 
     /// <summary>Lists the memberships of a user in every tenant, acting as that user without an active tenant.</summary>
     /// <param name="userId">The user the request acts as from now on.</param>
