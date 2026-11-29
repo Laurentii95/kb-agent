@@ -134,7 +134,10 @@
         "qrLabel": "QR code that adds the account to an authenticator app",
         "enable": "Enable",
         "cancel": "Cancel",
-        "recoveryCodesLeft": "Recovery codes left: {{count}}"
+        "recoveryCodesLeft": "Recovery codes left: {{count}}",
+        "confirmIntro": "Enter your current password to renew the recovery codes or to disable two-factor authentication.",
+        "renew": "Renew recovery codes",
+        "disable": "Disable"
       }
     }
   },
