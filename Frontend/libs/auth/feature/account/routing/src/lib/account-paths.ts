@@ -5,6 +5,7 @@
 export const ACCOUNT_SEGMENTS = {
   home: '',
   login: 'login',
+  twoFactor: 'two-factor',
   signUp: 'sign-up',
   confirmEmail: 'confirm-email',
   forgotPassword: 'forgot-password',
@@ -17,6 +18,7 @@ export const ACCOUNT_SEGMENTS = {
 export const ACCOUNT_PATHS = {
   home: `/${ACCOUNT_SEGMENTS.home}`,
   login: `/${ACCOUNT_SEGMENTS.login}`,
+  twoFactor: `/${ACCOUNT_SEGMENTS.twoFactor}`,
   signUp: `/${ACCOUNT_SEGMENTS.signUp}`,
   confirmEmail: `/${ACCOUNT_SEGMENTS.confirmEmail}`,
   forgotPassword: `/${ACCOUNT_SEGMENTS.forgotPassword}`,
