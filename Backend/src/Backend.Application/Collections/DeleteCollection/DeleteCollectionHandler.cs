@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Application.Collections.DeleteCollection;
 
-/// <summary>Deletes a collection and its grants; only its managers delete it.</summary>
+/// <summary>Deletes an empty collection and its grants; only its managers delete it.</summary>
 public sealed class DeleteCollectionHandler : IRequestHandler<DeleteCollectionCommand, Result>
 {
     private readonly ICurrentUser _currentUser;
@@ -41,6 +41,11 @@ public sealed class DeleteCollectionHandler : IRequestHandler<DeleteCollectionCo
         if (readable.Access < GrantLevel.Manager)
         {
             return CollectionErrors.ManageForbidden;
+        }
+
+        if (await _dbContext.Documents.AnyAsync(document => document.CollectionId == request.Id, cancellationToken))
+        {
+            return CollectionErrors.NotEmpty;
         }
 
         _dbContext.Collections.Remove(readable.Collection);
