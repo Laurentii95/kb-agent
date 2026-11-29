@@ -42,6 +42,17 @@ public sealed class UploadDocumentHandlerTests(PostgresFixture postgres, Seaweed
     }
 
     [Fact]
+    public async Task Enqueues_the_ingestion_of_the_document_in_its_tenant()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var collection = await postgres.CreateCollectionAsync(owner, [(owner, GrantLevel.Manager)]);
+
+        var result = await Caller.SendAsAsync(owner, new UploadDocumentCommand(collection.Id, DocumentFiles.Text("notes.md", "# Notes")));
+
+        (await _records.QueuedIngestionsOfAsync(result.Value.Id)).Should().Equal(owner.ActiveTenantId);
+    }
+
+    [Fact]
     public async Task Records_the_upload()
     {
         var owner = await postgres.CreateTenantAsync();

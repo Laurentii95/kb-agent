@@ -1,6 +1,9 @@
 using System.Security.Claims;
 using Backend.Application;
+using Backend.Application.Common.Abstractions;
+using Backend.Application.Common.Jobs;
 using Backend.Infrastructure.Identity;
+using Backend.Infrastructure.Ingestion;
 using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Persistence;
 using MediatR;
@@ -17,8 +20,8 @@ using Xunit;
 namespace Backend.Testing;
 
 /// <summary>
-/// The use cases of the API, with their real dependencies, run against the shared test database and, when given, the
-/// shared test bucket.
+/// The use cases of the API, or the background jobs of the worker, with their real dependencies, run against the shared
+/// test database and, when given, the shared test bucket.
 /// </summary>
 public sealed class ApplicationHost : IAsyncDisposable
 {
@@ -33,7 +36,11 @@ public sealed class ApplicationHost : IAsyncDisposable
 
     private readonly ServiceProvider _provider;
 
-    public ApplicationHost(PostgresFixture postgres, SeaweedFsFixture? seaweedFs = null)
+    /// <summary>Creates the host of the use cases or of the background jobs.</summary>
+    /// <param name="postgres">The shared test database.</param>
+    /// <param name="seaweedFs">The shared test bucket, for the use cases that store files.</param>
+    /// <param name="jobEmbeddings">When given, the host runs the background jobs instead of the use cases, with these embeddings.</param>
+    public ApplicationHost(PostgresFixture postgres, SeaweedFsFixture? seaweedFs = null, FakeEmbeddingProvider? jobEmbeddings = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -53,7 +60,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddSingleton<IConfiguration>(configuration);
         services.AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Development });
         services.AddLogging();
-        services.AddApplication();
+        services.AddApplication(jobHandlers: jobEmbeddings is not null);
         services.AddAccountLinks();
         services.AddCurrentUser();
         services.AddPersistence();
@@ -62,6 +69,12 @@ public sealed class ApplicationHost : IAsyncDisposable
         if (seaweedFs is not null)
         {
             services.AddObjectStorage();
+        }
+
+        if (jobEmbeddings is not null)
+        {
+            services.AddIngestion();
+            services.AddSingleton<IEmbeddingProvider>(jobEmbeddings);
         }
 
         _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
@@ -73,6 +86,15 @@ public sealed class ApplicationHost : IAsyncDisposable
     /// <returns>The result of the handler.</returns>
     public async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request) =>
         (await SendInRequestAsync(request, user: null)).Response;
+
+    /// <summary>Runs a background job in a new scope, outside any HTTP request, as the worker does.</summary>
+    /// <param name="job">The job.</param>
+    /// <returns>A task completed once the job has run.</returns>
+    public async Task RunJobAsync(IJob job)
+    {
+        await using var scope = _provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISender>().Send((object)job, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Sends a command or query in a new scope, within an HTTP request of the given caller.</summary>
     /// <param name="request">The command or query.</param>
