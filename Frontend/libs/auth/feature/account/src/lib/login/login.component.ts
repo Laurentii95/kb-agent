@@ -33,8 +33,8 @@ import { LOGIN_FORM, LoginForm } from './login-form.schema';
 const EMAIL_NOT_CONFIRMED = 'accounts.email_not_confirmed';
 
 /**
- * The login page: signs in with email and password, and offers to send the confirmation link again when the email
- * address is not confirmed yet.
+ * The login page: signs in with email and password, continuing to the second factor when the account requires it,
+ * and offers to send the confirmation link again when the email address is not confirmed yet.
  */
 @Component({
   selector: 'kb-login',
@@ -97,13 +97,15 @@ export class LoginComponent {
         password: this._model().password,
       })
       .then(
-        () => this._goHome(),
+        (twoFactorRequired) => this._continue(twoFactorRequired),
         (error: Error) => this._fail(error),
       );
   }
 
-  private async _goHome(): Promise<undefined> {
-    await this._router.navigateByUrl(ACCOUNT_PATHS.home);
+  private async _continue(twoFactorRequired: boolean): Promise<undefined> {
+    await this._router.navigateByUrl(
+      twoFactorRequired ? ACCOUNT_PATHS.twoFactor : ACCOUNT_PATHS.home,
+    );
     return undefined;
   }
 

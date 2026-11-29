@@ -45,6 +45,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: ACCOUNT_SEGMENTS.twoFactor,
+        title: 'auth.account.twoFactor.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.TwoFactorComponent,
+          ),
+      },
+      {
         path: ACCOUNT_SEGMENTS.signUp,
         title: 'auth.account.signUp.title',
         loadComponent: () =>
