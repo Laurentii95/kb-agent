@@ -155,11 +155,14 @@ public sealed class PostgresFixture : IAsyncLifetime
     }
 
     private static AppDbContext CreateContext(string connectionString, TestUser user) =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options, user);
+        new(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(connectionString, npgsql => npgsql.ConfigureDataSource(dataSource => dataSource.UseVector()))
+            .Options, user);
 
     private async Task MigrateAsync(string connectionString)
     {
-        await using (var context = CreateContext(connectionString, new TestUser()))
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
+        await using (var context = new AppDbContext(options, new TestUser()))
         {
             await context.Database.MigrateAsync();
         }
