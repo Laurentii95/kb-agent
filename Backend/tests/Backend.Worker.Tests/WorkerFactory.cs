@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Backend.Worker.Tests;
 
-/// <summary>The worker host of the tests, running jobs from its own empty database and sending emails to Mailpit.</summary>
+/// <summary>The worker host of the tests, running jobs from its own empty database, sending emails to Mailpit and storing files in the shared test bucket.</summary>
 public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>The number of attempts after which a failing job is marked failed.</summary>
@@ -16,10 +16,13 @@ public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifeti
 
     private readonly MailpitFixture _mailpit;
 
-    public WorkerFactory(PostgresFixture postgres, MailpitFixture mailpit)
+    private readonly SeaweedFsFixture _seaweedFs;
+
+    public WorkerFactory(PostgresFixture postgres, MailpitFixture mailpit, SeaweedFsFixture seaweedFs)
     {
         _postgres = postgres;
         _mailpit = mailpit;
+        _seaweedFs = seaweedFs;
     }
 
     /// <summary>The connection string of the application role to the database of this worker.</summary>
@@ -38,6 +41,7 @@ public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseSetting("Email:Security", "None");
         builder.UseSetting("Email:FromAddress", "noreply@kb-agent.test");
         builder.UseSetting("Email:FromName", "kb-agent tests");
+        _seaweedFs.ConfigureHost(builder);
         builder.UseSetting("Queue:MaxAttempts", MaxAttempts.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Queue:RetryDelay", "00:00:01");
         builder.UseSetting("Queue:PollingInterval", "00:00:00.100");
