@@ -4,6 +4,7 @@ import {
   effect,
   Inject,
   Injectable,
+  Optional,
   Signal,
   signal,
 } from '@angular/core';
@@ -14,6 +15,7 @@ import {
   SUPPORTED_LANGUAGES,
   SupportedLanguage,
 } from '#kb-agent/shared/util/i18n';
+import { PreferencesStore } from './preferences-store';
 import { readPreferences, storePreferences } from './stored-preferences';
 import { Theme } from './theme';
 
@@ -45,6 +47,7 @@ export class PreferencesFacade {
   private readonly _theme = signal(
     readPreferences(this._storage).theme ?? DEFAULT_THEME,
   );
+  private _profileActive = false;
   private readonly _sidebarCollapsed = signal(
     readPreferences(this._storage).sidebarCollapsed ?? false,
   );
@@ -52,32 +55,34 @@ export class PreferencesFacade {
   constructor(
     private readonly _translateService: TranslateService,
     @Inject(DOCUMENT) private readonly _document: Document,
+    @Optional() private readonly _preferencesStore: PreferencesStore | null,
   ) {
     this.theme = this._theme.asReadonly();
     this.sidebarCollapsed = this._sidebarCollapsed.asReadonly();
-    this.language = computed(() =>
-      this._toSupportedLanguage(this._translateService.currentLang()),
-    );
+    this.language = computed(() => this._currentLanguage());
     effect(() => this._applyTheme(this._theme()));
   }
 
   /**
-   * Switches the color theme and keeps the choice.
+   * Switches the color theme and keeps the choice, also in the profile of the signed-in user.
    *
    * @param theme The chosen theme.
+   * @returns Resolves when the choice is saved.
    */
-  public setTheme(theme: Theme): void {
+  public async setTheme(theme: Theme): Promise<void> {
     this._useTheme(theme);
+    await this._saveToProfile();
   }
 
   /**
-   * Switches the language of the UI and keeps the choice.
+   * Switches the language of the UI and keeps the choice, also in the profile of the signed-in user.
    *
    * @param language The chosen language.
-   * @returns Resolves when the translations of the language are loaded.
+   * @returns Resolves when the translations of the language are loaded and the choice is saved.
    */
   public async setLanguage(language: SupportedLanguage): Promise<void> {
     await this._useLanguage(language);
+    await this._saveToProfile();
   }
 
   /**
@@ -92,8 +97,16 @@ export class PreferencesFacade {
     theme: Theme,
     language: SupportedLanguage,
   ): Promise<void> {
+    this._profileActive = true;
     this._useTheme(theme);
     await this._useLanguage(language);
+  }
+
+  /**
+   * Stops saving the choices in a profile once nobody is signed in; the current theme and language stay.
+   */
+  public forgetProfile(): void {
+    this._profileActive = false;
   }
 
   /**
@@ -104,6 +117,15 @@ export class PreferencesFacade {
   public setSidebarCollapsed(collapsed: boolean): void {
     this._sidebarCollapsed.set(collapsed);
     storePreferences(this._storage, { sidebarCollapsed: collapsed });
+  }
+
+  private async _saveToProfile(): Promise<void> {
+    if (this._profileActive && this._preferencesStore !== null) {
+      await this._preferencesStore.save({
+        theme: this._theme(),
+        language: this._currentLanguage(),
+      });
+    }
   }
 
   private _useTheme(theme: Theme): void {
@@ -121,7 +143,8 @@ export class PreferencesFacade {
       theme === DEFAULT_THEME ? SYSTEM_COLOR_SCHEME : theme;
   }
 
-  private _toSupportedLanguage(language: string | null): SupportedLanguage {
+  private _currentLanguage(): SupportedLanguage {
+    const language = this._translateService.currentLang();
     return (
       SUPPORTED_LANGUAGES.find((supported) => supported === language) ??
       FALLBACK_LANGUAGE

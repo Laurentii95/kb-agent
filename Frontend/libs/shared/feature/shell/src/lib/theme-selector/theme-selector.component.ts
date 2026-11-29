@@ -40,7 +40,7 @@ export class ThemeSelectorComponent {
 
   constructor(private readonly _preferencesFacade: PreferencesFacade) {}
 
-  protected select(theme: Theme): void {
-    this._preferencesFacade.setTheme(theme);
+  protected async select(theme: Theme): Promise<void> {
+    await this._preferencesFacade.setTheme(theme);
   }
 }
