@@ -115,6 +115,12 @@
     },
     {
       "path": "./libs/auth/data-access/profile/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/ui/qr-code/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/ui/qr-code/tsconfig.spec.json"
     }
   ]
 }
