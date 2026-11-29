@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129184836_AddDocuments";
+    public override string LastMigrationId => "20261129210706_AddDocumentChunks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -190,9 +190,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("created_by");
 
+                b.Property<short?>("FailureReason")
+                    .HasColumnType("smallint")
+                    .HasColumnName("failure_reason");
+
                 b.Property<short>("Format")
                     .HasColumnType("smallint")
                     .HasColumnName("format");
+
+                b.Property<short?>("Language")
+                    .HasColumnType("smallint")
+                    .HasColumnName("language");
 
                 b.Property<string>("Name")
                     .IsRequired()

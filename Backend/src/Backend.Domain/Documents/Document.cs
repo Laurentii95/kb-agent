@@ -27,6 +27,12 @@ public sealed class Document
 
     public DocumentStatus Status { get; private set; }
 
+    /// <summary>The language detected in the text, or <see langword="null"/> until the document is ingested.</summary>
+    public DocumentLanguage? Language { get; private set; }
+
+    /// <summary>Why the ingestion failed, or <see langword="null"/> unless the document is <see cref="DocumentStatus.Failed"/>.</summary>
+    public DocumentFailureReason? FailureReason { get; private set; }
+
     /// <summary>The key the file is stored under in object storage.</summary>
     public string StorageKey { get; private set; } = string.Empty;
 
