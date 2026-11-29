@@ -34,6 +34,10 @@ class ProbesApiService extends BackendHttpService {
   public copyProbe(id: number): Promise<Probe> {
     return this.post('/copy', { id }, PROBE_RESPONSE);
   }
+
+  public replaceProbe(probe: Probe): Promise<void> {
+    return this.put('/42', probe, NO_CONTENT);
+  }
 }
 
 describe('BackendHttpService', () => {
@@ -118,5 +122,17 @@ describe('BackendHttpService', () => {
 
     expect(await copy).toEqual({ id: 8 });
     expect(request.request.body).toEqual({ id: 7 });
+  });
+
+  it('replaces a resource with the complete record sent as JSON', async () => {
+    const replaced = probesApiService.replaceProbe({ id: 42 });
+    const request = http.expectOne({
+      method: 'PUT',
+      url: '/api/internal/probes/42',
+    });
+    request.flush(null, NO_CONTENT_STATUS);
+
+    await expect(replaced).resolves.toBeUndefined();
+    expect(request.request.body).toEqual({ id: 42 });
   });
 });
