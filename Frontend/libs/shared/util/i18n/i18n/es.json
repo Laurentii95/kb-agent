@@ -189,6 +189,54 @@
         "nameTooLong": "Usa 200 caracteres como máximo.",
         "descriptionTooLong": "Usa 2000 caracteres como máximo."
       }
+    },
+    "documents": {
+      "title": "Documentos",
+      "listTitle": "Lista de documentos",
+      "upload": "Subir documento",
+      "uploading": "Subiendo el documento",
+      "search": "Buscar por nombre",
+      "empty": "Todavía no hay documentos. Sube uno para poder consultarlo.",
+      "noResults": "Ningún documento coincide con la búsqueda.",
+      "actions": "Acciones",
+      "rename": "Renombrar",
+      "fields": {
+        "name": "Nombre",
+        "format": "Formato",
+        "size": "Tamaño",
+        "status": "Estado"
+      },
+      "formats": {
+        "Pdf": "PDF",
+        "Docx": "Word",
+        "Text": "Texto",
+        "Markdown": "Markdown"
+      },
+      "statuses": {
+        "Pending": "En espera",
+        "Processing": "En proceso",
+        "Ready": "Listo",
+        "Failed": "Fallido"
+      },
+      "size": {
+        "kilobytes": "{{value}} KB",
+        "megabytes": "{{value}} MB"
+      },
+      "dialog": {
+        "renameTitle": "Nombre del documento",
+        "cancel": "Cancelar",
+        "save": "Guardar"
+      },
+      "delete": {
+        "action": "Eliminar",
+        "title": "Eliminación del documento",
+        "message": "¿Eliminar el documento «{{name}}»? No se puede deshacer.",
+        "confirm": "Eliminar"
+      },
+      "validation": {
+        "nameRequired": "Introduce un nombre para el documento.",
+        "nameTooLong": "Usa como máximo 255 caracteres."
+      }
     }
   }
 }

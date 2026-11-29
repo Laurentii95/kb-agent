@@ -189,6 +189,54 @@
         "nameTooLong": "Use at most 200 characters.",
         "descriptionTooLong": "Use at most 2000 characters."
       }
+    },
+    "documents": {
+      "title": "Documents",
+      "listTitle": "Document list",
+      "upload": "Upload document",
+      "uploading": "Uploading the document",
+      "search": "Search by name",
+      "empty": "No documents yet. Upload one to make it searchable.",
+      "noResults": "No document matches the search.",
+      "actions": "Actions",
+      "rename": "Rename",
+      "fields": {
+        "name": "Name",
+        "format": "Format",
+        "size": "Size",
+        "status": "Status"
+      },
+      "formats": {
+        "Pdf": "PDF",
+        "Docx": "Word",
+        "Text": "Text",
+        "Markdown": "Markdown"
+      },
+      "statuses": {
+        "Pending": "Waiting",
+        "Processing": "Processing",
+        "Ready": "Ready",
+        "Failed": "Failed"
+      },
+      "size": {
+        "kilobytes": "{{value}} KB",
+        "megabytes": "{{value}} MB"
+      },
+      "dialog": {
+        "renameTitle": "Document name",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Document deletion",
+        "message": "Delete the document “{{name}}”? This cannot be undone.",
+        "confirm": "Delete"
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the document.",
+        "nameTooLong": "Use at most 255 characters."
+      }
     }
   }
 }
