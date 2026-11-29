@@ -130,13 +130,17 @@ describe('AccountApiService', () => {
       () =>
         accountApiService.resendEmailConfirmation({
           email: 'mario@example.com',
+          app: 'Web',
         }),
     ],
     ['logout', () => accountApiService.logout()],
     [
       'request-password-reset',
       () =>
-        accountApiService.requestPasswordReset({ email: 'mario@example.com' }),
+        accountApiService.requestPasswordReset({
+          email: 'mario@example.com',
+          app: 'Admin',
+        }),
     ],
     [
       'reset-password',

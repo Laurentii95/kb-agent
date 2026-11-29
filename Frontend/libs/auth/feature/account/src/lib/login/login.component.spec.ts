@@ -4,6 +4,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import {
   AccountFacade,
+  provideClientApp,
   SessionFacade,
 } from '#kb-agent/auth/data-access/account';
 import { ApiProblemError } from '#kb-agent/shared/data-access/http';
@@ -32,6 +33,7 @@ async function renderPage(login: () => Promise<boolean | void>) {
       provideTranslateService(),
       { provide: SessionFacade, useValue: sessionFacade },
       { provide: AccountFacade, useValue: accountFacade },
+      provideClientApp('Admin'),
     ],
   });
   const navigateByUrl = vi

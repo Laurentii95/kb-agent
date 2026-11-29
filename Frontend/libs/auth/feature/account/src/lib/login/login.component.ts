@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, Inject, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -19,6 +19,8 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   AccountFacade,
+  CLIENT_APP,
+  ClientApp,
   SessionFacade,
 } from '#kb-agent/auth/data-access/account';
 import { AuthCardComponent } from '#kb-agent/auth/ui/card';
@@ -61,6 +63,7 @@ export class LoginComponent {
   protected readonly failures = signal(0);
   protected readonly emailNotConfirmed = signal(false);
   protected readonly confirmationResent = signal(false);
+  protected readonly signUpOffered: boolean;
 
   private readonly _model = signal<LoginForm>({ email: '', password: '' });
 
@@ -68,7 +71,9 @@ export class LoginComponent {
     private readonly _sessionFacade: SessionFacade,
     private readonly _accountFacade: AccountFacade,
     private readonly _router: Router,
+    @Inject(CLIENT_APP) clientApp: ClientApp,
   ) {
+    this.signUpOffered = clientApp === 'Admin';
     this.loginForm = form(this._model, (path) =>
       validateStandardSchema(path, LOGIN_FORM),
     );

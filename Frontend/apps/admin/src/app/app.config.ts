@@ -4,6 +4,7 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideClientApp } from '#kb-agent/auth/data-access/account';
 import { provideProfilePreferences } from '#kb-agent/auth/data-access/profile';
 import { provideBackendHttp } from '#kb-agent/shared/data-access/http';
 import { providePreferences } from '#kb-agent/shared/data-access/preferences';
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
+    provideClientApp('Admin'),
     provideBackendHttp(),
     provideRouter(routes),
     provideI18n(),

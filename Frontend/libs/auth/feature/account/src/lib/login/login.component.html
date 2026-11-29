@@ -62,8 +62,10 @@
     <a [routerLink]="paths.forgotPassword">{{
       'auth.account.login.forgotPassword' | translate
     }}</a>
-    <a [routerLink]="paths.signUp">{{
-      'auth.account.login.signUp' | translate
-    }}</a>
+    @if (signUpOffered) {
+      <a [routerLink]="paths.signUp">{{
+        'auth.account.login.signUp' | translate
+      }}</a>
+    }
   </ng-container>
 </kb-auth-card>

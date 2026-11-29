@@ -1,10 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AccountApiService } from './account-api.service';
+import { CLIENT_APP, ClientApp } from './client-app';
 import { toApiLanguage } from './languages';
 import { ConfirmEmailRequest } from './schemas/confirm-email.schema';
 import { RequestPasswordResetRequest } from './schemas/request-password-reset.schema';
-import { ResendEmailConfirmationRequest } from './schemas/resend-email-confirmation.schema';
 import { ResetPasswordRequest } from './schemas/reset-password.schema';
 import { SignUpRequest } from './schemas/sign-up.schema';
 
@@ -14,6 +14,11 @@ import { SignUpRequest } from './schemas/sign-up.schema';
 export type NewAccount = Omit<SignUpRequest, 'language'>;
 
 /**
+ * The account a confirmation or reset link is asked for; the running app is added by the facade.
+ */
+export type AccountEmail = Omit<RequestPasswordResetRequest, 'app'>;
+
+/**
  * The account steps taken without a session: sign-up, email confirmation and password reset.
  */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +26,7 @@ export class AccountFacade {
   constructor(
     private readonly _accountApiService: AccountApiService,
     private readonly _translateService: TranslateService,
+    @Inject(CLIENT_APP) private readonly _clientApp: ClientApp,
   ) {}
 
   /**
@@ -47,27 +53,29 @@ export class AccountFacade {
   }
 
   /**
-   * Asks for the confirmation link again.
+   * Asks for the confirmation link again, leading to the running app.
    *
-   * @param request The account to confirm.
+   * @param account The account to confirm.
    * @returns Resolves when the request is accepted, whether or not the address has an account.
    */
-  public resendEmailConfirmation(
-    request: ResendEmailConfirmationRequest,
-  ): Promise<void> {
-    return this._accountApiService.resendEmailConfirmation(request);
+  public resendEmailConfirmation(account: AccountEmail): Promise<void> {
+    return this._accountApiService.resendEmailConfirmation({
+      ...account,
+      app: this._clientApp,
+    });
   }
 
   /**
-   * Asks for a password reset link.
+   * Asks for a password reset link, leading to the running app.
    *
-   * @param request The account whose password is forgotten.
+   * @param account The account whose password is forgotten.
    * @returns Resolves when the request is accepted, whether or not the address has an account.
    */
-  public requestPasswordReset(
-    request: RequestPasswordResetRequest,
-  ): Promise<void> {
-    return this._accountApiService.requestPasswordReset(request);
+  public requestPasswordReset(account: AccountEmail): Promise<void> {
+    return this._accountApiService.requestPasswordReset({
+      ...account,
+      app: this._clientApp,
+    });
   }
 
   /**
