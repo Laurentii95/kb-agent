@@ -28,122 +28,125 @@ $_surfaces: (
   ),
 );
 
-.flex {
-  display: flex;
-}
-.inline-flex {
-  display: inline-flex;
-}
-.grid {
-  display: grid;
-}
-.flex-col {
-  flex-direction: column;
-}
-.flex-wrap {
-  flex-wrap: wrap;
-}
-.grow {
-  flex-grow: 1;
-}
-.items-start {
-  align-items: flex-start;
-}
-.items-center {
-  align-items: center;
-}
-.items-end {
-  align-items: flex-end;
-}
-.justify-start {
-  justify-content: flex-start;
-}
-.justify-center {
-  justify-content: center;
-}
-.justify-end {
-  justify-content: flex-end;
-}
-.justify-between {
-  justify-content: space-between;
-}
-.mx-auto {
-  margin-inline: auto;
-}
-.break-words {
-  overflow-wrap: anywhere;
-}
+// Nested in :root so that the utilities outrank the Material component styles of equal specificity, which load after this stylesheet.
+:root {
+  .flex {
+    display: flex;
+  }
+  .inline-flex {
+    display: inline-flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .grow {
+    flex-grow: 1;
+  }
+  .items-start {
+    align-items: flex-start;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .items-end {
+    align-items: flex-end;
+  }
+  .justify-start {
+    justify-content: flex-start;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .justify-end {
+    justify-content: flex-end;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .mx-auto {
+    margin-inline: auto;
+  }
+  .break-words {
+    overflow-wrap: anywhere;
+  }
 
-@each $step, $size in $_spacing {
-  .gap-#{$step} {
-    gap: $size;
-  }
-  .p-#{$step} {
-    padding: $size;
-  }
-  .px-#{$step} {
-    padding-inline: $size;
-  }
-  .py-#{$step} {
-    padding-block: $size;
-  }
-  .pt-#{$step} {
-    padding-top: $size;
-  }
-  .m-#{$step} {
-    margin: $size;
-  }
-  .mt-#{$step} {
-    margin-top: $size;
-  }
-  .mb-#{$step} {
-    margin-bottom: $size;
-  }
-}
-
-@each $role in $_type-roles {
-  @each $size in $_type-sizes {
-    .text-#{$role}-#{$size} {
-      font: var(--mat-sys-#{$role}-#{$size});
-      letter-spacing: var(--mat-sys-#{$role}-#{$size}-tracking);
+  @each $step, $size in $_spacing {
+    .gap-#{$step} {
+      gap: $size;
+    }
+    .p-#{$step} {
+      padding: $size;
+    }
+    .px-#{$step} {
+      padding-inline: $size;
+    }
+    .py-#{$step} {
+      padding-block: $size;
+    }
+    .pt-#{$step} {
+      padding-top: $size;
+    }
+    .m-#{$step} {
+      margin: $size;
+    }
+    .mt-#{$step} {
+      margin-top: $size;
+    }
+    .mb-#{$step} {
+      margin-bottom: $size;
     }
   }
-}
 
-@each $color in $_text-colors {
-  .text-#{$color} {
-    color: var(--mat-sys-#{$color});
+  @each $role in $_type-roles {
+    @each $size in $_type-sizes {
+      .text-#{$role}-#{$size} {
+        font: var(--mat-sys-#{$role}-#{$size});
+        letter-spacing: var(--mat-sys-#{$role}-#{$size}-tracking);
+      }
+    }
   }
-}
 
-@each $name, $pair in $_surfaces {
-  .#{$name} {
-    background: var(--mat-sys-#{nth($pair, 1)});
-    color: var(--mat-sys-#{nth($pair, 2)});
+  @each $color in $_text-colors {
+    .text-#{$color} {
+      color: var(--mat-sys-#{$color});
+    }
   }
-}
 
-.shake {
-  animation: shake 400ms ease-in-out;
-}
+  @each $name, $pair in $_surfaces {
+    .#{$name} {
+      background: var(--mat-sys-#{nth($pair, 1)});
+      color: var(--mat-sys-#{nth($pair, 2)});
+    }
+  }
 
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20%,
-  60% {
-    transform: translateX(-8px);
-  }
-  40%,
-  80% {
-    transform: translateX(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .shake {
-    animation: none;
+    animation: shake 400ms ease-in-out;
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-8px);
+    }
+    40%,
+    80% {
+      transform: translateX(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shake {
+      animation: none;
+    }
   }
 }
