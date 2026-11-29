@@ -520,6 +520,32 @@
           }
         }
       }
+    },
+    "auth-data-access-profile": {
+      "projectType": "library",
+      "root": "libs/auth/data-access/profile",
+      "sourceRoot": "libs/auth/data-access/profile/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/auth/data-access/profile/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/auth/data-access/profile/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/auth/data-access/profile/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
