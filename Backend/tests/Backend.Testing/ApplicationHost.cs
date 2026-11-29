@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Backend.Application;
 using Backend.Infrastructure.Identity;
+using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Persistence;
 using MediatR;
 using Microsoft.AspNetCore.DataProtection;
@@ -15,7 +16,10 @@ using Xunit;
 
 namespace Backend.Testing;
 
-/// <summary>The use cases of the API, with their real dependencies, run against the shared test database.</summary>
+/// <summary>
+/// The use cases of the API, with their real dependencies, run against the shared test database and, when given, the
+/// shared test bucket.
+/// </summary>
 public sealed class ApplicationHost : IAsyncDisposable
 {
     /// <summary>The address of the web app the account links of its requests lead to.</summary>
@@ -29,17 +33,21 @@ public sealed class ApplicationHost : IAsyncDisposable
 
     private readonly ServiceProvider _provider;
 
-    public ApplicationHost(PostgresFixture postgres)
+    public ApplicationHost(PostgresFixture postgres, SeaweedFsFixture? seaweedFs = null)
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:Default"] = postgres.ApplicationConnectionString,
-                ["AccountLinks:WebBaseUrl"] = WebBaseUrl,
-                ["AccountLinks:AdminBaseUrl"] = AdminBaseUrl,
-                ["TwoFactor:Issuer"] = TwoFactorIssuer,
-            })
-            .Build();
+        var settings = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Default"] = postgres.ApplicationConnectionString,
+            ["AccountLinks:WebBaseUrl"] = WebBaseUrl,
+            ["AccountLinks:AdminBaseUrl"] = AdminBaseUrl,
+            ["TwoFactor:Issuer"] = TwoFactorIssuer,
+        };
+        if (seaweedFs is not null)
+        {
+            seaweedFs.AddSettings(settings);
+        }
+
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
 
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
@@ -51,6 +59,11 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddPersistence();
         services.AddIdentityAccounts();
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        if (seaweedFs is not null)
+        {
+            services.AddObjectStorage();
+        }
+
         _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 
