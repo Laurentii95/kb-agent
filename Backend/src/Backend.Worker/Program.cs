@@ -1,6 +1,7 @@
 using Backend.Application;
 using Backend.Application.Emails.SendEmail;
 using Backend.Infrastructure.Email;
+using Backend.Infrastructure.Embeddings;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.ObjectStorage;
@@ -19,6 +20,7 @@ builder.Services.AddCurrentUser();
 builder.Services.AddPersistence();
 builder.Services.AddObjectStorage();
 builder.Services.AddEmail();
+builder.Services.AddEmbeddings();
 builder.Services.AddJobConsumer();
 builder.Services.AddJob<SendEmailCommand>();
 builder.Services.AddHostedService<JobProcessor>();
