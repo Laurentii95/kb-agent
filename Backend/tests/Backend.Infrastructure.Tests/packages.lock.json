@@ -1532,6 +1532,7 @@
           "OpenTelemetry.Instrumentation.Http": "[1.21.0, )",
           "Panlingo.LanguageIdentification.Whatlang": "[0.8.1, )",
           "PdfPig": "[0.1.16, )",
+          "Pgvector": "[0.3.2, )",
           "Serilog.AspNetCore": "[11.0.0, )",
           "Serilog.Expressions": "[5.0.0, )"
         }
@@ -1726,6 +1727,15 @@
         "requested": "[0.1.16, )",
         "resolved": "0.1.16",
         "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
+      },
+      "Pgvector": {
+        "type": "CentralTransitive",
+        "requested": "[0.3.2, )",
+        "resolved": "0.3.2",
+        "contentHash": "n7M5LuNejHUmtWky3zCbNO+tP1Gnjiuv9Qtu4LyvB1602dD8RiBxxCQp9jEjM0ZFDxAZF1oOWkNIkXw46KT00Q==",
+        "dependencies": {
+          "Npgsql": "8.0.5"
+        }
       },
       "Serilog.AspNetCore": {
         "type": "CentralTransitive",
