@@ -4,6 +4,7 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideProfilePreferences } from '#kb-agent/auth/data-access/profile';
 import { provideBackendHttp } from '#kb-agent/shared/data-access/http';
 import { providePreferences } from '#kb-agent/shared/data-access/preferences';
 import { provideShell } from '#kb-agent/shared/feature/shell/providers';
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideI18n(),
     providePreferences(),
+    provideProfilePreferences(),
     provideIcons(),
     provideShell(),
   ],
