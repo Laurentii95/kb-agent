@@ -2,6 +2,7 @@ using Backend.Application.Accounts;
 using Backend.Application.Common;
 using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
+using Backend.Application.Documents;
 using Backend.Application.Profile;
 using FluentValidation;
 using MediatR;
@@ -47,6 +48,10 @@ public static class ApplicationServiceCollectionExtensions
         {
             services.AddScoped<AccountSignIn>();
             services.AddScoped<ProfilePassword>();
+            services.AddOptions<DocumentUploadOptions>()
+                .BindConfiguration(DocumentUploadOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
         }
 
         return services;
