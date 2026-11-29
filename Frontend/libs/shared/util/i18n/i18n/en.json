@@ -151,5 +151,44 @@
     "app": {
       "title": "Documents"
     }
+  },
+  "documents": {
+    "collections": {
+      "title": "Collections",
+      "listTitle": "Collection list",
+      "create": "Create collection",
+      "search": "Search by name",
+      "empty": "No collections yet. Create one to organize your documents.",
+      "noResults": "No collection matches the search.",
+      "actions": "Actions",
+      "edit": "Edit",
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "access": "Access"
+      },
+      "access": {
+        "Viewer": "Viewer",
+        "Contributor": "Contributor",
+        "Manager": "Manager"
+      },
+      "dialog": {
+        "createTitle": "New collection",
+        "editTitle": "Collection details",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Collection deletion",
+        "message": "Delete the collection “{{name}}”? This cannot be undone.",
+        "confirm": "Delete"
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the collection.",
+        "nameTooLong": "Use at most 200 characters.",
+        "descriptionTooLong": "Use at most 2000 characters."
+      }
+    }
   }
 }

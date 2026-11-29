@@ -5,6 +5,7 @@ import {
   guestGuard,
 } from '#kb-agent/auth/feature/account/routing';
 import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
+import { COLLECTIONS_SEGMENTS } from '#kb-agent/documents/feature/collections/routing';
 
 const ANY_OTHER_PATH = '**';
 
@@ -25,6 +26,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/auth/feature/account').then(
             (module) => module.SessionComponent,
+          ),
+      },
+      {
+        path: COLLECTIONS_SEGMENTS.list,
+        title: 'documents.collections.title',
+        data: { breadcrumb: 'documents.collections.title' },
+        loadComponent: () =>
+          import('#kb-agent/documents/feature/collections').then(
+            (module) => module.CollectionsComponent,
           ),
       },
       {

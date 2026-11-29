@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>
+  {{ 'documents.collections.delete.title' | translate }}
+</h2>
+<mat-dialog-content>
+  <p class="m-0">
+    {{
+      'documents.collections.delete.message'
+        | translate: { name: collection.name }
+    }}
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="false" cdkFocusInitial>
+    {{ 'documents.collections.dialog.cancel' | translate }}
+  </button>
+  <button matButton="filled" type="button" [mat-dialog-close]="true">
+    {{ 'documents.collections.delete.confirm' | translate }}
+  </button>
+</mat-dialog-actions>
