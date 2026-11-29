@@ -15,10 +15,13 @@ import {
 } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SessionFacade } from '#kb-agent/auth/data-access/account';
-import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
+import {
+  ACCOUNT_PATHS,
+  returnUrlFrom,
+} from '#kb-agent/auth/feature/account/routing';
 import { AuthCardComponent } from '#kb-agent/auth/ui/card';
 import { fieldErrors, SERVER_ERROR_KIND } from '../account-errors';
 import { TWO_FACTOR_FORM, TwoFactorForm } from './two-factor-form.schema';
@@ -58,6 +61,7 @@ export class TwoFactorComponent {
   constructor(
     private readonly _sessionFacade: SessionFacade,
     private readonly _router: Router,
+    private readonly _route: ActivatedRoute,
   ) {
     this.recoveryMode = this._recoveryMode.asReadonly();
     this.codeForm = form(this._model, (path) =>
@@ -81,13 +85,15 @@ export class TwoFactorComponent {
       ? this._sessionFacade.loginWithRecoveryCode({ recoveryCode: code })
       : this._sessionFacade.loginWithAuthenticatorCode({ code });
     return verification.then(
-      () => this._goHome(),
+      () => this._continue(),
       (error: Error) => this._fail(error),
     );
   }
 
-  private async _goHome(): Promise<undefined> {
-    await this._router.navigateByUrl(ACCOUNT_PATHS.home);
+  private async _continue(): Promise<undefined> {
+    await this._router.navigateByUrl(
+      returnUrlFrom(this._route.snapshot.queryParamMap),
+    );
     return undefined;
   }
 
