@@ -67,8 +67,7 @@ export class PreferencesFacade {
    * @param theme The chosen theme.
    */
   public setTheme(theme: Theme): void {
-    this._theme.set(theme);
-    storePreferences(this._storage, { theme });
+    this._useTheme(theme);
   }
 
   /**
@@ -78,8 +77,23 @@ export class PreferencesFacade {
    * @returns Resolves when the translations of the language are loaded.
    */
   public async setLanguage(language: SupportedLanguage): Promise<void> {
-    await firstValueFrom(this._translateService.use(language));
-    storePreferences(this._storage, { language });
+    await this._useLanguage(language);
+  }
+
+  /**
+   * Switches to the theme and the language saved in the profile of the user who signed in, and keeps them in the
+   * browser too.
+   *
+   * @param theme The theme of the profile.
+   * @param language The language of the profile.
+   * @returns Resolves when the translations of the language are loaded.
+   */
+  public async applyProfile(
+    theme: Theme,
+    language: SupportedLanguage,
+  ): Promise<void> {
+    this._useTheme(theme);
+    await this._useLanguage(language);
   }
 
   /**
@@ -90,6 +104,16 @@ export class PreferencesFacade {
   public setSidebarCollapsed(collapsed: boolean): void {
     this._sidebarCollapsed.set(collapsed);
     storePreferences(this._storage, { sidebarCollapsed: collapsed });
+  }
+
+  private _useTheme(theme: Theme): void {
+    this._theme.set(theme);
+    storePreferences(this._storage, { theme });
+  }
+
+  private async _useLanguage(language: SupportedLanguage): Promise<void> {
+    await firstValueFrom(this._translateService.use(language));
+    storePreferences(this._storage, { language });
   }
 
   private _applyTheme(theme: Theme): void {
