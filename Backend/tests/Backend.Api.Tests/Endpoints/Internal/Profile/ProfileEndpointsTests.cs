@@ -9,11 +9,9 @@ namespace Backend.Api.Tests.Endpoints.Internal.Profile;
 
 public sealed class ProfileEndpointsTests(ApiFactory factory, PostgresFixture postgres) : IClassFixture<ApiFactory>
 {
-    private const string AccountPath = "/api/internal/account";
+    private const string SessionPath = "/api/internal/account/session";
 
     private const string ProfilePath = "/api/internal/profile";
-
-    private const string Password = "Correct-horse-42";
 
     private const int RecoveryCodeCount = 10;
 
@@ -32,13 +30,12 @@ public sealed class ProfileEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Saves_the_preferences_and_shows_them_in_the_profile_and_in_the_session()
     {
-        using var client = await AntiforgeryClient.CreateAsync(factory);
-        await SignInAsync(client);
+        using var client = await SignedInClient.CreateAsync(factory, _records);
 
         using var update = await client.PutAsJsonAsync(
             ProfilePath, new { language = "It", theme = "Dark" }, TestContext.Current.CancellationToken);
         var profile = await GetJsonAsync(client, ProfilePath);
-        var session = await GetJsonAsync(client, $"{AccountPath}/session");
+        var session = await GetJsonAsync(client, SessionPath);
 
         update.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (profile.GetProperty("language").GetString(), profile.GetProperty("theme").GetString()).Should().Be(("It", "Dark"));
@@ -48,8 +45,7 @@ public sealed class ProfileEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Enables_two_factor_authentication_with_a_code_of_the_key_just_set_up()
     {
-        using var client = await AntiforgeryClient.CreateAsync(factory);
-        await SignInAsync(client);
+        using var client = await SignedInClient.CreateAsync(factory, _records);
 
         using var setup = await PostAsync(client, $"{ProfilePath}/two-factor/setup", new { });
         var key = (await ReadJsonAsync(setup)).GetProperty("key").GetString() ?? string.Empty;
@@ -64,8 +60,7 @@ public sealed class ProfileEndpointsTests(ApiFactory factory, PostgresFixture po
     [Fact]
     public async Task Answers_the_error_of_a_wrong_password_when_disabling_two_factor_authentication()
     {
-        using var client = await AntiforgeryClient.CreateAsync(factory);
-        await SignInAsync(client);
+        using var client = await SignedInClient.CreateAsync(factory, _records);
         using var setup = await PostAsync(client, $"{ProfilePath}/two-factor/setup", new { });
         var key = (await ReadJsonAsync(setup)).GetProperty("key").GetString() ?? string.Empty;
         using var enable = await PostAsync(client, $"{ProfilePath}/two-factor/enable", new { code = TotpCode.Current(key) });
@@ -84,17 +79,4 @@ public sealed class ProfileEndpointsTests(ApiFactory factory, PostgresFixture po
 
     private static async Task<JsonElement> GetJsonAsync(HttpClient client, string path) =>
         await client.GetFromJsonAsync<JsonElement>(path, TestContext.Current.CancellationToken);
-
-    private async Task SignInAsync(HttpClient client)
-    {
-        var email = $"{Guid.CreateVersion7():N}@kb-agent.test";
-        using var signUp = await PostAsync(client, $"{AccountPath}/sign-up", new { email, password = Password, workspaceName = "Workspace", language = "En" });
-        var link = (await _records.QueuedEmailsToAsync(email)).Single().Link;
-        var values = link.Fragment.TrimStart('#').Split('&')
-            .Select(pair => pair.Split('=', 2))
-            .ToDictionary(pair => pair[0], pair => Uri.UnescapeDataString(pair[1]));
-        using var confirm = await PostAsync(client, $"{AccountPath}/confirm-email", new { userId = values["userId"], token = values["token"] });
-        using var login = await PostAsync(client, $"{AccountPath}/login", new { email, password = Password });
-        using var session = await AntiforgeryClient.RenewTokenAsync(client);
-    }
 }
