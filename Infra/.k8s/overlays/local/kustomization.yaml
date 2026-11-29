@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ../../base
   - mailpit.yaml
+  - seaweedfs.yaml
 images:
   - name: ghcr.io/laurentii95/kb-agent/api
     newName: kb-agent/api
@@ -33,6 +34,9 @@ patches:
         path: /spec/template/spec/containers/0/env
         value:
           - { name: AccountLinks__AdminBaseUrl, value: "http://kb-agent.localhost:8090/admin/" }
+          - { name: ObjectStorage__Endpoint, value: "http://seaweedfs:8333" }
+          - { name: ObjectStorage__Region, value: us-east-1 }
+          - { name: ObjectStorage__Bucket, value: kb-agent-local-documents }
   - target: { kind: Deployment, name: worker }
     patch: |-
       - op: add
@@ -43,3 +47,6 @@ patches:
           - { name: Email__Security, value: None }
           - { name: Email__FromAddress, value: noreply@kb-agent.localhost }
           - { name: Email__FromName, value: kb-agent (k3d) }
+          - { name: ObjectStorage__Endpoint, value: "http://seaweedfs:8333" }
+          - { name: ObjectStorage__Region, value: us-east-1 }
+          - { name: ObjectStorage__Bucket, value: kb-agent-local-documents }
