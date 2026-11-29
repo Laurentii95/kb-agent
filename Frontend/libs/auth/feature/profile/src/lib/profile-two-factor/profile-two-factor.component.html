@@ -1,0 +1,47 @@
+<mat-card
+  appearance="outlined"
+  class="profile-card"
+  [class.shake]="shaking()"
+  (animationend)="stopShaking()"
+>
+  <header class="profile-card-header primary-container flex items-center gap-3">
+    <mat-icon>security</mat-icon>
+    <h2 class="text-title-medium m-0">
+      {{ 'auth.profile.twoFactor.title' | translate }}
+    </h2>
+  </header>
+  <mat-card-content class="profile-card-content flex flex-col gap-4">
+    @if (recoveryCodes(); as codes) {
+      <kb-recovery-codes [codes]="codes" (saved)="hideRecoveryCodes()" />
+    } @else if (setup(); as setup) {
+      <kb-two-factor-setup
+        [setup]="setup"
+        (enabled)="showRecoveryCodes($event)"
+        (cancelled)="cancelSetup()"
+        (failed)="shake()"
+      />
+    } @else if (profile(); as profile) {
+      @if (profile.twoFactorEnabled) {
+        <p class="m-0 text-body-medium">
+          {{ 'auth.profile.twoFactor.enabled' | translate }}
+        </p>
+        <p class="m-0 text-body-medium">
+          {{
+            'auth.profile.twoFactor.recoveryCodesLeft'
+              | translate: { count: profile.recoveryCodesLeft }
+          }}
+        </p>
+      } @else {
+        <p class="m-0 text-body-medium">
+          {{ 'auth.profile.twoFactor.disabled' | translate }}
+        </p>
+        <div class="flex justify-end">
+          <button matButton="filled" type="button" (click)="startSetup()">
+            <mat-icon>qr_code_2</mat-icon>
+            {{ 'auth.profile.twoFactor.setUp' | translate }}
+          </button>
+        </div>
+      }
+    }
+  </mat-card-content>
+</mat-card>

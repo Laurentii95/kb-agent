@@ -123,6 +123,18 @@
         "title": "Códigos de recuperación",
         "intro": "Guarda estos códigos en un lugar seguro: cada uno te permite iniciar sesión una vez sin la aplicación de autenticación. Solo se muestran ahora.",
         "saved": "He guardado los códigos"
+      },
+      "twoFactor": {
+        "title": "Autenticación en dos pasos",
+        "disabled": "La autenticación en dos pasos está desactivada: para iniciar sesión basta con tu contraseña.",
+        "enabled": "La autenticación en dos pasos está activada: para iniciar sesión también necesitas un código de tu aplicación de autenticación.",
+        "setUp": "Configurar",
+        "scan": "Escanea el código QR con tu aplicación de autenticación, o introduce la clave, y luego escribe el código que muestra la aplicación.",
+        "key": "Clave",
+        "qrLabel": "Código QR que añade la cuenta a una aplicación de autenticación",
+        "enable": "Activar",
+        "cancel": "Cancelar",
+        "recoveryCodesLeft": "Códigos de recuperación restantes: {{count}}"
       }
     }
   },

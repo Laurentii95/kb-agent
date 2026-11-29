@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.two-factor-qr-code {
+  width: 192px;
+  height: 192px;
+}
