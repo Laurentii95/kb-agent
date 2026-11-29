@@ -594,7 +594,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "libs/auth/feature/profile/tsconfig.spec.json"
+            "tsConfig": "libs/auth/feature/profile/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
           }
         }
       }
