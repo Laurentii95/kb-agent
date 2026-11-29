@@ -23,6 +23,8 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     private const string InitScriptsDirectory = "/docker-entrypoint-initdb.d/";
 
+    private const string CreateVectorExtensionSql = "CREATE EXTENSION IF NOT EXISTS vector";
+
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(Image)
         .WithDatabase(Database)
         .WithResourceMapping(new FileInfo(Path.Combine(AppContext.BaseDirectory, RolesScript)), InitScriptsDirectory)
@@ -38,6 +40,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     {
         await _container.StartAsync();
         await ExecuteAsSuperuserAsync($"CREATE DATABASE {TemplateDatabase} OWNER {DatabaseRoles.Migrations}");
+        await ExecuteAsSuperuserAsync(CreateVectorExtensionSql, TemplateDatabase);
         await MigrateAsync(MigrationsConnectionString);
         await MigrateAsync(ConnectionStringFor(DatabaseRoles.Migrations, TemplateDatabase));
     }
@@ -164,9 +167,10 @@ public sealed class PostgresFixture : IAsyncLifetime
         NpgsqlConnection.ClearAllPools();
     }
 
-    private async Task ExecuteAsSuperuserAsync(string sql)
+    private async Task ExecuteAsSuperuserAsync(string sql, string database = Database)
     {
-        await using var connection = new NpgsqlConnection(_container.GetConnectionString());
+        var connectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = database }.ConnectionString;
+        await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync();
