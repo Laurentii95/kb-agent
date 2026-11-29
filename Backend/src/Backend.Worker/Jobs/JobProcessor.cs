@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace Backend.Worker.Jobs;
 
-/// <summary>Runs the queued jobs one at a time, retrying the failed ones, until the process stops.</summary>
+/// <summary>Runs the queued jobs one at a time, retrying the failed ones and recording the failure of their last attempt, until the process stops.</summary>
 public sealed partial class JobProcessor : BackgroundService
 {
     private const string InstrumentationName = "Backend.Worker";
@@ -81,6 +81,10 @@ public sealed partial class JobProcessor : BackgroundService
             activity?.SetStatus(ActivityStatusCode.Error);
             LogFailure(job, exception);
             await consumer.FailAsync(job, stoppingToken);
+            if (job.Attempts >= _options.MaxAttempts)
+            {
+                await RunFailureAsync(job, stoppingToken);
+            }
         }
 
         return true;
@@ -90,6 +94,24 @@ public sealed partial class JobProcessor : BackgroundService
         _registrations.TryGetValue(job.Type, out var registration)
             ? registration.RunAsync(job.Payload, sender, cancellationToken)
             : throw new InvalidOperationException($"No handler is registered for jobs of type '{job.Type}'.");
+
+    private async Task RunFailureAsync(LeasedJob job, CancellationToken stoppingToken)
+    {
+        if (!_registrations.TryGetValue(job.Type, out var registration))
+        {
+            return;
+        }
+
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        try
+        {
+            await registration.RunFailureAsync(job.Payload, scope.ServiceProvider.GetRequiredService<ISender>(), stoppingToken);
+        }
+        catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
+        {
+            LogFailureNotRecorded(job.Id, job.Type, exception);
+        }
+    }
 
     private void LogFailure(LeasedJob job, Exception exception)
     {
@@ -125,4 +147,7 @@ public sealed partial class JobProcessor : BackgroundService
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Job {JobId} of type {JobType} failed at attempt {Attempt}, the last one")]
     private partial void LogJobFailed(Guid jobId, string jobType, int attempt, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The failure of job {JobId} of type {JobType} could not be recorded")]
+    private partial void LogFailureNotRecorded(Guid jobId, string jobType, Exception exception);
 }
