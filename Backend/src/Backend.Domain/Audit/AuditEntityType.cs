@@ -8,4 +8,5 @@ public enum AuditEntityType : short
     User = 3,
     Collection = 4,
     CollectionGrant = 5,
+    Document = 6,
 }
