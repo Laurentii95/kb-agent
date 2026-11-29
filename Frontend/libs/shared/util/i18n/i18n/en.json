@@ -147,11 +147,6 @@
       "title": "Administration"
     }
   },
-  "web": {
-    "app": {
-      "title": "Documents"
-    }
-  },
   "documents": {
     "collections": {
       "title": "Collections",

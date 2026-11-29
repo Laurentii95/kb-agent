@@ -82,9 +82,10 @@ export class ShellComponent {
   public readonly menu = input.required<readonly MenuItem[]>();
 
   /**
-   * The translation key of the name of the application, shown in the top bar.
+   * The translation key of the name of the application, shown in the top bar next to the product name; `null` shows
+   * the product name alone.
    */
-  public readonly appTitle = input.required<string>();
+  public readonly appTitle = input<string | null>(null);
 
   protected readonly handset;
   protected readonly collapsed;

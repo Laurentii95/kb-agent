@@ -9,8 +9,10 @@
     <mat-icon>menu</mat-icon>
   </button>
   <span class="text-title-large">kb-agent</span>
-  @if (!handset()) {
-    <span class="text-title-medium">{{ appTitle() | translate }}</span>
+  @if (appTitle(); as title) {
+    @if (!handset()) {
+      <span class="text-title-medium">{{ title | translate }}</span>
+    }
   }
   <span class="grow"></span>
   <button

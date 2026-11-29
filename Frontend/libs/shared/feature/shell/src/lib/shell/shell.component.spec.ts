@@ -17,14 +17,14 @@ const MENU = [
 ];
 
 const TEMPLATE = `
-  <kb-shell appTitle="admin.title" [menu]="menu">
+  <kb-shell [appTitle]="appTitle" [menu]="menu">
     <button kbShellUserMenu>Account</button>
     <p>Page content</p>
   </kb-shell>
 `;
 
 async function renderShell(
-  options: { handset?: boolean; busy?: boolean } = {},
+  options: { handset?: boolean; busy?: boolean; appTitle?: string | null } = {},
 ) {
   const sidebarCollapsed = signal(false);
   const preferencesFacade = {
@@ -37,7 +37,11 @@ async function renderShell(
   };
   await render(TEMPLATE, {
     imports: [ShellComponent],
-    componentProperties: { menu: MENU },
+    componentProperties: {
+      menu: MENU,
+      appTitle:
+        options.appTitle === undefined ? 'admin.title' : options.appTitle,
+    },
     providers: [
       provideTranslateService(),
       provideRouter([]),
@@ -70,6 +74,13 @@ describe('ShellComponent', () => {
     expect(screen.getByRole('button', { name: 'Account' })).toBeTruthy();
     expect(screen.getByText('Page content')).toBeTruthy();
     expect(screen.getByText('admin.title')).toBeTruthy();
+  });
+
+  it('shows the product name alone when the application has no title', async () => {
+    await renderShell({ appTitle: null });
+
+    expect(screen.getByText('kb-agent')).toBeTruthy();
+    expect(screen.queryByText('admin.title')).toBeNull();
   });
 
   it('collapses the sidebar to its icons on desktop', async () => {
