@@ -76,7 +76,8 @@
       },
       "userMenu": {
         "label": "Cuenta",
-        "logout": "Cerrar sesión"
+        "logout": "Cerrar sesión",
+        "profile": "Perfil"
       },
       "signUp": {
         "title": "Registro",

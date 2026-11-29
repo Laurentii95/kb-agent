@@ -76,7 +76,8 @@
       },
       "userMenu": {
         "label": "Account",
-        "logout": "Esci"
+        "logout": "Esci",
+        "profile": "Profilo"
       },
       "signUp": {
         "title": "Registrazione",
