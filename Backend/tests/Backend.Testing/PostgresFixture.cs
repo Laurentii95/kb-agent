@@ -1,3 +1,4 @@
+using Backend.Domain.Collections;
 using Backend.Domain.Tenants;
 using Backend.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -78,6 +79,44 @@ public sealed class PostgresFixture : IAsyncLifetime
         context.Memberships.Add(Membership.Create(tenant.Id, owner.Id, TenantRole.Owner, DateTimeOffset.UnixEpoch));
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return owner;
+    }
+
+    /// <summary>Adds a member to the tenant of an owner.</summary>
+    /// <param name="owner">The owner of the tenant, acting in it.</param>
+    /// <param name="role">The role of the new member.</param>
+    /// <returns>The new member, acting in the tenant.</returns>
+    public async Task<TestUser> CreateMemberAsync(TestUser owner, TenantRole role = TenantRole.Member)
+    {
+        var member = new TestUser { TenantId = owner.ActiveTenantId, TenantRole = role };
+        await using var context = CreateContext(ApplicationConnectionString, owner);
+        context.Memberships.Add(Membership.Create(owner.ActiveTenantId, member.Id, role, DateTimeOffset.UnixEpoch));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return member;
+    }
+
+    /// <summary>Creates a collection in the tenant of an owner, with the given grants and no other.</summary>
+    /// <param name="owner">The owner of the tenant, acting in it.</param>
+    /// <param name="grants">The users who receive a grant on the collection, with its level.</param>
+    /// <param name="name">The name of the collection; a unique one when not given.</param>
+    /// <param name="createdAt">When the collection was created; the Unix epoch when not given.</param>
+    /// <returns>The new collection.</returns>
+    public async Task<Collection> CreateCollectionAsync(
+        TestUser owner,
+        IReadOnlyList<(TestUser User, GrantLevel Level)>? grants = null,
+        string? name = null,
+        DateTimeOffset? createdAt = null)
+    {
+        var now = createdAt ?? DateTimeOffset.UnixEpoch;
+        var collection = Collection.Create(owner.ActiveTenantId, name ?? $"Collection {Guid.CreateVersion7()}", null, owner.Id, now);
+        await using var context = CreateContext(ApplicationConnectionString, owner);
+        context.Collections.Add(collection);
+        foreach (var (user, level) in grants ?? [])
+        {
+            context.CollectionGrants.Add(CollectionGrant.ForUser(collection, user.Id, level, now));
+        }
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return collection;
     }
 
     private static AppDbContext CreateContext(string connectionString, TestUser user) =>
