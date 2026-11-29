@@ -3,6 +3,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { AccountFacade } from './account.facade';
 import { AccountApiService } from './account-api.service';
+import { provideClientApp } from './client-app';
 
 const NEW_ACCOUNT = {
   email: 'mario@example.com',
@@ -21,6 +22,7 @@ function createFacade(): {
   TestBed.configureTestingModule({
     providers: [
       provideTranslateService(),
+      provideClientApp('Web'),
       { provide: AccountApiService, useValue: api },
     ],
   });
