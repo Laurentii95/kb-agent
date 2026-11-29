@@ -6,4 +6,6 @@ public enum AuditEntityType : short
     Tenant = 1,
     Membership = 2,
     User = 3,
+    Collection = 4,
+    CollectionGrant = 5,
 }

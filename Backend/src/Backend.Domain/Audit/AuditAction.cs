@@ -10,4 +10,8 @@ public enum AuditAction : short
     TwoFactorEnabled = 5,
     TwoFactorDisabled = 6,
     RecoveryCodesRenewed = 7,
+    CollectionCreated = 8,
+    CollectionUpdated = 9,
+    CollectionDeleted = 10,
+    GrantCreated = 11,
 }
