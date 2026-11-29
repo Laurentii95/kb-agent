@@ -8,6 +8,7 @@ using Backend.Application;
 using Backend.Infrastructure.DataProtection;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Identity;
+using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
 
@@ -25,6 +26,7 @@ builder.Services.AddAccountLinks();
 builder.Services.AddCurrentUser();
 builder.Services.AddIdentityAccounts();
 builder.Services.AddPersistence();
+builder.Services.AddObjectStorage();
 if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 {
     builder.AddDataProtectionKeys();

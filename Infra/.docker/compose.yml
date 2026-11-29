@@ -68,14 +68,27 @@ services:
   seaweedfs:
     container_name: seaweedfs
     image: chrislusf/seaweedfs:4.53
-    command: server -dir=/data -s3 -s3.port=8333
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
     ports: ["127.0.0.1:8333:8333"]
-    volumes: [seaweedfs-data:/data]
+    volumes:
+      - seaweedfs-data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8333/healthz"]
       interval: 5s
       timeout: 3s
       retries: 20
+
+  seaweedfs-init:
+    container_name: seaweedfs-init
+    image: chrislusf/seaweedfs:4.53
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        echo "s3.bucket.list" | weed shell -master=seaweedfs:9333 | grep -q kb-agent-local-documents
+        || echo "s3.bucket.create -name kb-agent-local-documents" | weed shell -master=seaweedfs:9333
+    depends_on:
+      seaweedfs: { condition: service_healthy }
 
   migrations:
     container_name: migrations
@@ -98,6 +111,7 @@ services:
       <<: *backend-env
       ASPNETCORE_URLS: http://+:5000
       ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
+      ObjectStorage__Endpoint: http://seaweedfs:8333
     ports: ["127.0.0.1:5000:5000"]
     volumes:
       - *source-volume
@@ -106,6 +120,7 @@ services:
       - api-artifacts:/src/Backend/artifacts
     depends_on:
       <<: *backend-depends-on
+      seaweedfs-init: { condition: service_completed_successfully }
       migrations: { condition: service_completed_successfully }
 
   worker:
@@ -117,6 +132,7 @@ services:
       ASPNETCORE_URLS: http://+:5001
       ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
       Email__Host: mailpit
+      ObjectStorage__Endpoint: http://seaweedfs:8333
     ports: ["127.0.0.1:5001:5001"]
     volumes:
       - *source-volume
@@ -126,6 +142,7 @@ services:
     depends_on:
       <<: *backend-depends-on
       mailpit: { condition: service_healthy }
+      seaweedfs-init: { condition: service_completed_successfully }
       migrations: { condition: service_completed_successfully }
 
   dashboard:

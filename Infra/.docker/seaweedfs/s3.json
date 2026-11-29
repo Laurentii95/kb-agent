@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "kb-agent",
+      "credentials": [{ "accessKey": "kb-agent-local", "secretKey": "kb-agent-local-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
