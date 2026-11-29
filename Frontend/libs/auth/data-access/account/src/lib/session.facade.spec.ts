@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { DOCUMENT } from '@angular/core';
 import { ApiProblemError } from '#kb-agent/shared/data-access/http';
+import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { AccountApiService } from './account-api.service';
 import { GetSessionResponse } from './schemas/get-session.schema';
 import { SessionFacade } from './session.facade';
@@ -15,7 +17,14 @@ const SESSION: GetSessionResponse = {
   tenantRole: 'Owner',
 };
 
-type AccountApi = Pick<AccountApiService, 'login' | 'logout' | 'getSession'>;
+type AccountApi = Pick<
+  AccountApiService,
+  | 'login'
+  | 'loginWithAuthenticatorCode'
+  | 'loginWithRecoveryCode'
+  | 'logout'
+  | 'getSession'
+>;
 
 function createFacade(accountApiService: AccountApi): SessionFacade {
   TestBed.configureTestingModule({
@@ -30,6 +39,8 @@ function createFacade(accountApiService: AccountApi): SessionFacade {
 function fakeApi(sessions: (GetSessionResponse | null | Error)[]): AccountApi {
   return {
     login: vi.fn(() => Promise.resolve({ twoFactorRequired: false })),
+    loginWithAuthenticatorCode: vi.fn(() => Promise.resolve()),
+    loginWithRecoveryCode: vi.fn(() => Promise.resolve()),
     logout: vi.fn(() => Promise.resolve()),
     getSession: vi.fn(() => {
       const next = sessions.shift() ?? null;
@@ -41,6 +52,13 @@ function fakeApi(sessions: (GetSessionResponse | null | Error)[]): AccountApi {
 }
 
 describe('SessionFacade', () => {
+  afterEach(() => {
+    localStorage.clear();
+    TestBed.inject(DOCUMENT).documentElement.style.removeProperty(
+      'color-scheme',
+    );
+  });
+
   it('has no session before loading', () => {
     const facade = createFacade(fakeApi([SESSION]));
 
@@ -64,6 +82,53 @@ describe('SessionFacade', () => {
     await facade.login(credentials);
 
     expect(api.login).toHaveBeenCalledWith(credentials);
+    expect(facade.session()).toEqual(SESSION);
+  });
+
+  it('switches the UI to the theme of the user', async () => {
+    const facade = createFacade(fakeApi([{ ...SESSION, theme: 'Dark' }]));
+
+    await facade.load();
+
+    expect(TestBed.inject(PreferencesFacade).theme()).toBe('dark');
+  });
+
+  it('only starts the two-factor step when the second factor is required', async () => {
+    const api = fakeApi([SESSION]);
+    api.login = vi.fn(() => Promise.resolve({ twoFactorRequired: true }));
+    const facade = createFacade(api);
+
+    const twoFactorRequired = await facade.login({
+      email: SESSION.email,
+      password: 'Correct-horse-42',
+    });
+
+    expect(twoFactorRequired).toBe(true);
+    expect(api.getSession).not.toHaveBeenCalled();
+    expect(facade.session()).toBeNull();
+  });
+
+  it('reads the new session after the code of the authenticator app', async () => {
+    const api = fakeApi([SESSION]);
+    const facade = createFacade(api);
+
+    await facade.loginWithAuthenticatorCode({ code: '123456' });
+
+    expect(api.loginWithAuthenticatorCode).toHaveBeenCalledWith({
+      code: '123456',
+    });
+    expect(facade.session()).toEqual(SESSION);
+  });
+
+  it('reads the new session after a recovery code', async () => {
+    const api = fakeApi([SESSION]);
+    const facade = createFacade(api);
+
+    await facade.loginWithRecoveryCode({ recoveryCode: 'AB12C-DE34F' });
+
+    expect(api.loginWithRecoveryCode).toHaveBeenCalledWith({
+      recoveryCode: 'AB12C-DE34F',
+    });
     expect(facade.session()).toEqual(SESSION);
   });
 

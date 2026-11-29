@@ -63,6 +63,34 @@ describe('AccountApiService', () => {
     await expect(login).resolves.toEqual({ twoFactorRequired: true });
   });
 
+  it('sends the code of the authenticator app to complete the two-factor step', async () => {
+    const login = accountApiService.loginWithAuthenticatorCode({
+      code: '123456',
+    });
+    const request = http.expectOne({
+      method: 'POST',
+      url: '/api/internal/account/login/authenticator-code',
+    });
+    request.flush(null, NO_CONTENT);
+
+    await expect(login).resolves.toBeUndefined();
+    expect(request.request.body).toEqual({ code: '123456' });
+  });
+
+  it('sends a recovery code to complete the two-factor step', async () => {
+    const login = accountApiService.loginWithRecoveryCode({
+      recoveryCode: 'AB12C-DE34F',
+    });
+    const request = http.expectOne({
+      method: 'POST',
+      url: '/api/internal/account/login/recovery-code',
+    });
+    request.flush(null, NO_CONTENT);
+
+    await expect(login).resolves.toBeUndefined();
+    expect(request.request.body).toEqual({ recoveryCode: 'AB12C-DE34F' });
+  });
+
   it('returns the session read from the session endpoint', async () => {
     const session = accountApiService.getSession();
     http
