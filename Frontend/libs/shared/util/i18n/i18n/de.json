@@ -118,6 +118,11 @@
       "title": "Profil",
       "preferences": {
         "title": "Einstellungen"
+      },
+      "recoveryCodes": {
+        "title": "Wiederherstellungscodes",
+        "intro": "Bewahren Sie diese Codes an einem sicheren Ort auf: Mit jedem können Sie sich einmal ohne die Authenticator-App anmelden. Sie werden nur jetzt angezeigt.",
+        "saved": "Ich habe die Codes gespeichert"
       }
     }
   },

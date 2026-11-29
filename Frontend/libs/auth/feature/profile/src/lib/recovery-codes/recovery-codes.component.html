@@ -1,0 +1,18 @@
+<section class="flex flex-col gap-3" role="status">
+  <h3 class="text-title-small m-0">
+    {{ 'auth.profile.recoveryCodes.title' | translate }}
+  </h3>
+  <p class="m-0 text-body-medium">
+    {{ 'auth.profile.recoveryCodes.intro' | translate }}
+  </p>
+  <ul class="recovery-codes m-0 p-0 grid gap-2 text-body-large">
+    @for (code of codes(); track code) {
+      <li>{{ code }}</li>
+    }
+  </ul>
+  <div class="flex justify-end">
+    <button matButton="filled" type="button" (click)="saved.emit()">
+      {{ 'auth.profile.recoveryCodes.saved' | translate }}
+    </button>
+  </div>
+</section>
