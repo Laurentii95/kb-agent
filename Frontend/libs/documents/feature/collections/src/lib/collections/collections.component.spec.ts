@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import {
@@ -45,6 +46,7 @@ async function renderPage(collections: Collection[]) {
   const facade = fakeFacade(collections);
   await render(CollectionsComponent, {
     providers: [
+      provideRouter([]),
       provideTranslateService(),
       { provide: CollectionsFacade, useValue: facade },
     ],
@@ -80,6 +82,14 @@ describe('CollectionsComponent', () => {
         'documents.collections.access.Viewer',
       ),
     ).toBeTruthy();
+  });
+
+  it('links every collection to the page of its documents', async () => {
+    await renderPage([MANAGED]);
+
+    expect(
+      screen.getByRole('link', { name: 'Contracts' }).getAttribute('href'),
+    ).toBe(`/collections/${MANAGED.id}`);
   });
 
   it('offers edit and delete only on the collections the user manages', async () => {

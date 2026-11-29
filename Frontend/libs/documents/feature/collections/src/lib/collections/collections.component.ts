@@ -24,12 +24,14 @@ import {
   MatTable,
 } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import {
   Collection,
   CollectionsFacade,
 } from '#kb-agent/documents/data-access/collections';
+import { collectionDocumentsPath } from '#kb-agent/documents/feature/collections/routing';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
 import {
   CollectionDialogComponent,
@@ -43,7 +45,7 @@ const DESCENDING = 'desc';
 
 /**
  * The collections page: the collections the user has a grant on, searched by name, sorted and paged, with their
- * creation, edit and deletion.
+ * creation, edit and deletion, and a link to the documents of each one.
  */
 @Component({
   selector: 'kb-collections',
@@ -72,6 +74,7 @@ const DESCENDING = 'desc';
     MatTable,
     MatTooltip,
     PageHeaderComponent,
+    RouterLink,
     TranslatePipe,
   ],
   templateUrl: './collections.component.html',
@@ -98,6 +101,10 @@ export class CollectionsComponent implements OnInit {
 
   public ngOnInit(): void {
     void this._load({});
+  }
+
+  protected documentsPath(collection: Collection): string {
+    return collectionDocumentsPath(collection.id);
   }
 
   protected search(event: Event, text: string): void {
