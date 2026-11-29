@@ -102,4 +102,22 @@
   <data name="common.concurrency_conflict" xml:space="preserve">
     <value>Qualcuno ha modificato questo elemento nel frattempo. Ricaricalo e riprova.</value>
   </data>
+  <data name="collections.name_invalid" xml:space="preserve">
+    <value>Inserisci un nome per la collezione di al massimo 200 caratteri.</value>
+  </data>
+  <data name="collections.description_invalid" xml:space="preserve">
+    <value>La descrizione può avere al massimo 2000 caratteri.</value>
+  </data>
+  <data name="collections.not_found" xml:space="preserve">
+    <value>La collezione non esiste o non hai accesso.</value>
+  </data>
+  <data name="collections.name_already_exists" xml:space="preserve">
+    <value>Esiste già una collezione con questo nome.</value>
+  </data>
+  <data name="collections.create_forbidden" xml:space="preserve">
+    <value>Solo i proprietari e gli amministratori del workspace possono creare collezioni.</value>
+  </data>
+  <data name="collections.manage_forbidden" xml:space="preserve">
+    <value>Solo i gestori della collezione possono modificarla o eliminarla.</value>
+  </data>
 </root>

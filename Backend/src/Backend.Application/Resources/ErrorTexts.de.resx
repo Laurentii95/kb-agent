@@ -102,4 +102,22 @@
   <data name="common.concurrency_conflict" xml:space="preserve">
     <value>Jemand hat dieses Element inzwischen geändert. Laden Sie es neu und versuchen Sie es erneut.</value>
   </data>
+  <data name="collections.name_invalid" xml:space="preserve">
+    <value>Geben Sie einen Namen für die Sammlung mit höchstens 200 Zeichen ein.</value>
+  </data>
+  <data name="collections.description_invalid" xml:space="preserve">
+    <value>Die Beschreibung darf höchstens 2000 Zeichen lang sein.</value>
+  </data>
+  <data name="collections.not_found" xml:space="preserve">
+    <value>Die Sammlung existiert nicht oder Sie haben keinen Zugriff darauf.</value>
+  </data>
+  <data name="collections.name_already_exists" xml:space="preserve">
+    <value>Es gibt bereits eine Sammlung mit diesem Namen.</value>
+  </data>
+  <data name="collections.create_forbidden" xml:space="preserve">
+    <value>Nur die Inhaber und die Administratoren des Arbeitsbereichs können Sammlungen erstellen.</value>
+  </data>
+  <data name="collections.manage_forbidden" xml:space="preserve">
+    <value>Nur die Verwalter der Sammlung können sie ändern oder löschen.</value>
+  </data>
 </root>
