@@ -147,11 +147,6 @@
       "title": "Verwaltung"
     }
   },
-  "web": {
-    "app": {
-      "title": "Dokumente"
-    }
-  },
   "documents": {
     "collections": {
       "title": "Sammlungen",
