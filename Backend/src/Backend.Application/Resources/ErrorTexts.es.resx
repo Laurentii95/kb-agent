@@ -120,6 +120,33 @@
   <data name="collections.manage_forbidden" xml:space="preserve">
     <value>Solo los gestores de la colección pueden modificarla o eliminarla.</value>
   </data>
+  <data name="collections.not_empty" xml:space="preserve">
+    <value>La colección todavía contiene documentos: elimínalos primero.</value>
+  </data>
+  <data name="documents.name_invalid" xml:space="preserve">
+    <value>Introduce un nombre para el documento de 255 caracteres como máximo.</value>
+  </data>
+  <data name="documents.file_required" xml:space="preserve">
+    <value>Elige un archivo para subir.</value>
+  </data>
+  <data name="documents.file_size_invalid" xml:space="preserve">
+    <value>El archivo está vacío o supera el tamaño máximo permitido.</value>
+  </data>
+  <data name="documents.format_unsupported" xml:space="preserve">
+    <value>Solo se pueden subir archivos PDF, Word (.docx), de texto (.txt) y Markdown (.md).</value>
+  </data>
+  <data name="documents.content_invalid" xml:space="preserve">
+    <value>El contenido del archivo no corresponde a su extensión.</value>
+  </data>
+  <data name="documents.status_invalid" xml:space="preserve">
+    <value>El filtro de estado contiene un estado que no existe.</value>
+  </data>
+  <data name="documents.not_found" xml:space="preserve">
+    <value>El documento no existe o no tienes acceso a él.</value>
+  </data>
+  <data name="documents.edit_forbidden" xml:space="preserve">
+    <value>Solo los colaboradores y los gestores de la colección pueden subir, renombrar o eliminar sus documentos.</value>
+  </data>
   <data name="accounts.app_invalid" xml:space="preserve">
     <value>La aplicación de la que procede la solicitud no está admitida.</value>
   </data>

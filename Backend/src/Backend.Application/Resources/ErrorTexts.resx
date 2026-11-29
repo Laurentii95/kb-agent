@@ -120,6 +120,33 @@
   <data name="collections.manage_forbidden" xml:space="preserve">
     <value>Only the managers of the collection can change or delete it.</value>
   </data>
+  <data name="collections.not_empty" xml:space="preserve">
+    <value>The collection still holds documents: delete them first.</value>
+  </data>
+  <data name="documents.name_invalid" xml:space="preserve">
+    <value>Enter a document name of at most 255 characters.</value>
+  </data>
+  <data name="documents.file_required" xml:space="preserve">
+    <value>Choose a file to upload.</value>
+  </data>
+  <data name="documents.file_size_invalid" xml:space="preserve">
+    <value>The file is empty or larger than the maximum size allowed.</value>
+  </data>
+  <data name="documents.format_unsupported" xml:space="preserve">
+    <value>Only PDF, Word (.docx), text (.txt) and Markdown (.md) files can be uploaded.</value>
+  </data>
+  <data name="documents.content_invalid" xml:space="preserve">
+    <value>The content of the file does not match its extension.</value>
+  </data>
+  <data name="documents.status_invalid" xml:space="preserve">
+    <value>The status filter contains a status that does not exist.</value>
+  </data>
+  <data name="documents.not_found" xml:space="preserve">
+    <value>The document does not exist or you do not have access to it.</value>
+  </data>
+  <data name="documents.edit_forbidden" xml:space="preserve">
+    <value>Only the contributors and the managers of the collection can upload, rename or delete its documents.</value>
+  </data>
   <data name="accounts.app_invalid" xml:space="preserve">
     <value>The app the request comes from is not supported.</value>
   </data>

@@ -20,4 +20,7 @@ public static class CollectionErrors
 
     /// <summary>Only the managers of a collection edit or delete it.</summary>
     public static readonly Error ManageForbidden = Error.Forbidden("collections.manage_forbidden");
+
+    /// <summary>A collection that still holds documents is not deleted: its documents are deleted first.</summary>
+    public static readonly Error NotEmpty = Error.Conflict("collections.not_empty");
 }
