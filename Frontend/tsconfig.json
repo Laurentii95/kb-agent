@@ -127,6 +127,12 @@
     },
     {
       "path": "./libs/auth/feature/profile/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/documents/data-access/collections/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/documents/data-access/collections/tsconfig.spec.json"
     }
   ]
 }
