@@ -4,6 +4,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import {
   AccountFacade,
+  ClientApp,
   provideClientApp,
   SessionFacade,
 } from '#kb-agent/auth/data-access/account';
@@ -22,7 +23,10 @@ function type(label: string, value: string): void {
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
 }
 
-async function renderPage(login: () => Promise<boolean | void>) {
+async function renderPage(
+  login: () => Promise<boolean | void>,
+  { app = 'Admin', url = '/' }: { app?: ClientApp; url?: string } = {},
+) {
   const sessionFacade = { login: vi.fn(login) };
   const accountFacade = {
     resendEmailConfirmation: vi.fn(() => Promise.resolve()),
@@ -33,9 +37,10 @@ async function renderPage(login: () => Promise<boolean | void>) {
       provideTranslateService(),
       { provide: SessionFacade, useValue: sessionFacade },
       { provide: AccountFacade, useValue: accountFacade },
-      provideClientApp('Admin'),
+      provideClientApp(app),
     ],
   });
+  await TestBed.inject(Router).navigateByUrl(url);
   const navigateByUrl = vi
     .spyOn(TestBed.inject(Router), 'navigateByUrl')
     .mockResolvedValue(true);
@@ -43,6 +48,52 @@ async function renderPage(login: () => Promise<boolean | void>) {
 }
 
 describe('LoginComponent', () => {
+  it('offers sign-up in the admin app', async () => {
+    await renderPage(() => Promise.resolve());
+
+    expect(
+      screen.getByRole('link', { name: 'auth.account.login.signUp' }),
+    ).toBeTruthy();
+  });
+
+  it('never offers sign-up in the web app', async () => {
+    await renderPage(() => Promise.resolve(), { app: 'Web' });
+
+    expect(
+      screen.queryByRole('link', { name: 'auth.account.login.signUp' }),
+    ).toBeNull();
+  });
+
+  it('returns to the requested page after signing in', async () => {
+    const { navigateByUrl } = await renderPage(() => Promise.resolve(), {
+      url: '/?returnUrl=%2Fcollections',
+    });
+
+    type(EMAIL, 'mario@example.com');
+    type(PASSWORD, 'Correct-horse-42');
+    fireEvent.click(screen.getByRole('button', SUBMIT));
+
+    await vi.waitFor(() =>
+      expect(navigateByUrl).toHaveBeenCalledWith('/collections'),
+    );
+  });
+
+  it('keeps the requested page on the way to the second factor', async () => {
+    const { navigateByUrl } = await renderPage(() => Promise.resolve(true), {
+      url: '/?returnUrl=%2Fcollections',
+    });
+
+    type(EMAIL, 'mario@example.com');
+    type(PASSWORD, 'Correct-horse-42');
+    fireEvent.click(screen.getByRole('button', SUBMIT));
+
+    await vi.waitFor(() =>
+      expect(navigateByUrl).toHaveBeenCalledWith(
+        '/two-factor?returnUrl=%2Fcollections',
+      ),
+    );
+  });
+
   it('goes to the two-factor page when the account asks for the second factor', async () => {
     const { navigateByUrl } = await renderPage(() => Promise.resolve(true));
 

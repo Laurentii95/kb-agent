@@ -13,11 +13,19 @@ const NEW_ACCOUNT = {
 
 function createFacade(): {
   facade: AccountFacade;
-  api: Pick<AccountApiService, 'signUp' | 'resetPassword'>;
+  api: Pick<
+    AccountApiService,
+    | 'signUp'
+    | 'resetPassword'
+    | 'requestPasswordReset'
+    | 'resendEmailConfirmation'
+  >;
 } {
   const api = {
     signUp: vi.fn(() => Promise.resolve()),
     resetPassword: vi.fn(() => Promise.resolve()),
+    requestPasswordReset: vi.fn(() => Promise.resolve()),
+    resendEmailConfirmation: vi.fn(() => Promise.resolve()),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -58,5 +66,27 @@ describe('AccountFacade', () => {
     await facade.resetPassword(request);
 
     expect(api.resetPassword).toHaveBeenCalledWith(request);
+  });
+
+  it('asks for a reset link leading to the running app', async () => {
+    const { facade, api } = createFacade();
+
+    await facade.requestPasswordReset({ email: 'mario@example.com' });
+
+    expect(api.requestPasswordReset).toHaveBeenCalledWith({
+      email: 'mario@example.com',
+      app: 'Web',
+    });
+  });
+
+  it('asks for the confirmation link again leading to the running app', async () => {
+    const { facade, api } = createFacade();
+
+    await facade.resendEmailConfirmation({ email: 'mario@example.com' });
+
+    expect(api.resendEmailConfirmation).toHaveBeenCalledWith({
+      email: 'mario@example.com',
+      app: 'Web',
+    });
   });
 });
