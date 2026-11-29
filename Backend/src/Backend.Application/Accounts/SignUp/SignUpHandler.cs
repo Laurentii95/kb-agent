@@ -1,4 +1,5 @@
 using Backend.Application.Common.Abstractions;
+using Backend.Domain.Accounts;
 using Backend.Domain.Audit;
 using Backend.Domain.Common;
 using Backend.Domain.Tenants;
@@ -50,7 +51,7 @@ public sealed class SignUpHandler : IRequestHandler<SignUpCommand, Result>
         {
             var resetToken = await _accounts.CreatePasswordResetTokenAsync(existing.Id);
             _jobQueue.Enqueue(AccountEmails.AccountAlreadyExists(
-                existing.Email, existing.Language, _links.PasswordReset(existing.Id, resetToken)));
+                existing.Email, existing.Language, _links.PasswordReset(ClientApp.Admin, existing.Id, resetToken)));
         }
         else
         {
@@ -76,6 +77,6 @@ public sealed class SignUpHandler : IRequestHandler<SignUpCommand, Result>
 
         var confirmationToken = await _accounts.CreateEmailConfirmationTokenAsync(user.Id);
         _jobQueue.Enqueue(AccountEmails.EmailConfirmation(
-            user.Email, user.Language, _links.EmailConfirmation(user.Id, confirmationToken)));
+            user.Email, user.Language, _links.EmailConfirmation(ClientApp.Admin, user.Id, confirmationToken)));
     }
 }

@@ -120,4 +120,7 @@
   <data name="collections.manage_forbidden" xml:space="preserve">
     <value>Solo los gestores de la colección pueden modificarla o eliminarla.</value>
   </data>
+  <data name="accounts.app_invalid" xml:space="preserve">
+    <value>La aplicación de la que procede la solicitud no está admitida.</value>
+  </data>
 </root>

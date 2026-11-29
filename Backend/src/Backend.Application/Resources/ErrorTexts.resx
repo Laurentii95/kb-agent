@@ -120,4 +120,7 @@
   <data name="collections.manage_forbidden" xml:space="preserve">
     <value>Only the managers of the collection can change or delete it.</value>
   </data>
+  <data name="accounts.app_invalid" xml:space="preserve">
+    <value>The app the request comes from is not supported.</value>
+  </data>
 </root>

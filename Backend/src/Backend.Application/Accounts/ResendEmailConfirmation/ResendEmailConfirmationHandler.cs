@@ -36,7 +36,7 @@ public sealed class ResendEmailConfirmationHandler : IRequestHandler<ResendEmail
 
         var token = await _accounts.CreateEmailConfirmationTokenAsync(account.Id);
         _jobQueue.Enqueue(AccountEmails.EmailConfirmation(
-            account.Email, account.Language, _links.EmailConfirmation(account.Id, token)));
+            account.Email, account.Language, _links.EmailConfirmation(request.App, account.Id, token)));
         await _dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

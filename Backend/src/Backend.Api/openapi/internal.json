@@ -587,6 +587,12 @@
   },
   "components": {
     "schemas": {
+      "ClientApp": {
+        "enum": [
+          "Web",
+          "Admin"
+        ]
+      },
       "CollectionSort": {
         "enum": [
           "NameAsc",
@@ -927,23 +933,31 @@
       },
       "RequestPasswordResetRequest": {
         "required": [
-          "email"
+          "email",
+          "app"
         ],
         "type": "object",
         "properties": {
           "email": {
             "type": "string"
+          },
+          "app": {
+            "$ref": "#/components/schemas/ClientApp"
           }
         }
       },
       "ResendEmailConfirmationRequest": {
         "required": [
-          "email"
+          "email",
+          "app"
         ],
         "type": "object",
         "properties": {
           "email": {
             "type": "string"
+          },
+          "app": {
+            "$ref": "#/components/schemas/ClientApp"
           }
         }
       },

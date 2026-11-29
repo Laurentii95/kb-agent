@@ -56,7 +56,7 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
         using var client = await SignedInClientAsync();
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
 
-        using var response = await PostAsync(client, "request-password-reset", new { email = "not-an-email" });
+        using var response = await PostAsync(client, "request-password-reset", new { email = "not-an-email", app = "Admin" });
 
         (await ReadProblemAsync(response)).GetProperty("detail").GetString().Should().Be("Uno o più campi non sono validi.");
     }
@@ -102,7 +102,7 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
     {
         using var client = await AntiforgeryClient.CreateAsync(factory);
         var email = await SignUpConfirmedAsync(client);
-        using var request = await PostAsync(client, "request-password-reset", new { email });
+        using var request = await PostAsync(client, "request-password-reset", new { email, app = "Admin" });
         var (userId, token) = ReadLink((await _records.QueuedEmailsToAsync(email)).Last().Link);
 
         using var reset = await PostAsync(client, "reset-password", new { userId, token, newPassword = NewPassword });

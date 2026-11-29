@@ -20,7 +20,7 @@ public sealed class RequestPasswordResetHandlerTests(PostgresFixture postgres) :
     {
         var account = await Accounts.SignUpConfirmedAsync(Language.It);
 
-        var result = await _host.SendAsync(new RequestPasswordResetCommand(account.Email));
+        var result = await _host.SendAsync(new RequestPasswordResetCommand(account.Email, ClientApp.Admin));
 
         result.IsSuccess.Should().BeTrue();
         var reset = (await _records.QueuedEmailsToAsync(account.Email)).Last();
@@ -34,7 +34,7 @@ public sealed class RequestPasswordResetHandlerTests(PostgresFixture postgres) :
     {
         var email = AccountScenarios.UniqueEmail();
 
-        var result = await _host.SendAsync(new RequestPasswordResetCommand(email));
+        var result = await _host.SendAsync(new RequestPasswordResetCommand(email, ClientApp.Admin));
 
         result.IsSuccess.Should().BeTrue();
         (await _records.QueuedEmailsToAsync(email)).Should().BeEmpty();
@@ -43,7 +43,7 @@ public sealed class RequestPasswordResetHandlerTests(PostgresFixture postgres) :
     [Fact]
     public async Task Fails_with_the_invalid_field_when_the_email_is_not_valid()
     {
-        var result = await _host.SendAsync(new RequestPasswordResetCommand("not-an-email"));
+        var result = await _host.SendAsync(new RequestPasswordResetCommand("not-an-email", ClientApp.Admin));
 
         result.Error.Fields.Should().Equal(
             new FieldError(nameof(RequestPasswordResetCommand.Email), AccountErrors.EmailInvalidCode));

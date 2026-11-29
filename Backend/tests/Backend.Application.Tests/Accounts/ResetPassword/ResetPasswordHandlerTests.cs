@@ -80,7 +80,7 @@ public sealed class ResetPasswordHandlerTests(PostgresFixture postgres) : IAsync
 
     private async Task<(Guid UserId, string Token)> RequestResetLinkAsync(string email)
     {
-        await _host.SendAsync(new RequestPasswordResetCommand(email));
+        await _host.SendAsync(new RequestPasswordResetCommand(email, ClientApp.Admin));
         return AccountScenarios.ReadLink((await _records.QueuedEmailsToAsync(email)).Last().Link);
     }
 }

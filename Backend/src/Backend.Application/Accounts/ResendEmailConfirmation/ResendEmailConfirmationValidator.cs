@@ -1,3 +1,4 @@
+using Backend.Domain.Accounts;
 using FluentValidation;
 
 namespace Backend.Application.Accounts.ResendEmailConfirmation;
@@ -8,5 +9,6 @@ public sealed class ResendEmailConfirmationValidator : AbstractValidator<ResendE
     public ResendEmailConfirmationValidator()
     {
         RuleFor(command => command.Email).ValidEmail();
+        RuleFor(command => command.App).IsInEnum().WithErrorCode(AccountErrors.AppInvalidCode);
     }
 }

@@ -1,3 +1,4 @@
+using Backend.Domain.Accounts;
 using FluentValidation;
 
 namespace Backend.Application.Accounts.RequestPasswordReset;
@@ -8,5 +9,6 @@ public sealed class RequestPasswordResetValidator : AbstractValidator<RequestPas
     public RequestPasswordResetValidator()
     {
         RuleFor(command => command.Email).ValidEmail();
+        RuleFor(command => command.App).IsInEnum().WithErrorCode(AccountErrors.AppInvalidCode);
     }
 }

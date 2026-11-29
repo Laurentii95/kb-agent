@@ -15,6 +15,8 @@ public static class AccountErrors
 
     public const string ThemeInvalidCode = "accounts.theme_invalid";
 
+    public const string AppInvalidCode = "accounts.app_invalid";
+
     /// <summary>The email confirmation link is wrong, already used or expired.</summary>
     public static readonly Error ConfirmationLinkInvalid = Error.Failure("accounts.confirmation_link_invalid");
 
