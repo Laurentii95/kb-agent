@@ -9,6 +9,7 @@ resources:
   - database.yaml
   - migrations.yaml
   - api.yaml
+  - embeddings.yaml
   - worker.yaml
   - frontend.yaml
   - httproute.yaml

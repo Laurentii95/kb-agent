@@ -90,6 +90,14 @@ services:
     depends_on:
       seaweedfs: { condition: service_healthy }
 
+  embeddings:
+    container_name: embeddings
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4@sha256:2538ea1c9640d3763b15af668039d24172d063b42337b0c27796fc2be180c78d
+    command: [--model-id=BAAI/bge-m3, --revision=5617a9f61b028005a4858fdac845db406aefb181, --port=8080, --json-output]
+    ports: ["127.0.0.1:8081:8080"]
+    volumes:
+      - embeddings-models:/data
+
   migrations:
     container_name: migrations
     <<: *backend-dev
@@ -132,6 +140,7 @@ services:
       ASPNETCORE_URLS: http://+:5001
       ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
       Email__Host: mailpit
+      Embeddings__Endpoint: http://embeddings:8080
       ObjectStorage__Endpoint: http://seaweedfs:8333
     ports: ["127.0.0.1:5001:5001"]
     volumes:
@@ -156,6 +165,7 @@ services:
 volumes:
   postgres-data:
   seaweedfs-data:
+  embeddings-models:
   nuget-cache:
   api-artifacts:
   worker-artifacts:
