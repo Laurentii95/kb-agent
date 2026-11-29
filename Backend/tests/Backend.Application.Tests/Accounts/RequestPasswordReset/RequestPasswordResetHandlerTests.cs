@@ -9,6 +9,8 @@ namespace Backend.Application.Tests.Accounts.RequestPasswordReset;
 
 public sealed class RequestPasswordResetHandlerTests(PostgresFixture postgres) : IAsyncDisposable
 {
+    private const ClientApp UnknownApp = (ClientApp)99;
+
     private readonly ApplicationHost _host = new(postgres);
 
     private readonly DatabaseRecords _records = new(postgres);
@@ -47,6 +49,26 @@ public sealed class RequestPasswordResetHandlerTests(PostgresFixture postgres) :
 
         result.Error.Fields.Should().Equal(
             new FieldError(nameof(RequestPasswordResetCommand.Email), AccountErrors.EmailInvalidCode));
+    }
+
+    [Fact]
+    public async Task Queues_a_reset_link_to_the_web_app_when_the_request_comes_from_it()
+    {
+        var account = await Accounts.SignUpConfirmedAsync();
+
+        await _host.SendAsync(new RequestPasswordResetCommand(account.Email, ClientApp.Web));
+
+        var reset = (await _records.QueuedEmailsToAsync(account.Email)).Last();
+        reset.Link.AbsoluteUri.Should().StartWith($"{ApplicationHost.WebBaseUrl}reset-password#");
+    }
+
+    [Fact]
+    public async Task Fails_with_the_invalid_field_when_the_app_is_unknown()
+    {
+        var result = await _host.SendAsync(new RequestPasswordResetCommand(AccountScenarios.UniqueEmail(), UnknownApp));
+
+        result.Error.Fields.Should().Equal(
+            new FieldError(nameof(RequestPasswordResetCommand.App), AccountErrors.AppInvalidCode));
     }
 
     public ValueTask DisposeAsync() => _host.DisposeAsync();

@@ -62,6 +62,17 @@ public sealed class ResendEmailConfirmationHandlerTests(PostgresFixture postgres
             new FieldError(nameof(ResendEmailConfirmationCommand.Email), AccountErrors.EmailInvalidCode));
     }
 
+    [Fact]
+    public async Task Queues_a_confirmation_link_to_the_app_the_request_comes_from()
+    {
+        var email = await SignUpAsync();
+
+        await _host.SendAsync(new ResendEmailConfirmationCommand(email, ClientApp.Web));
+
+        var resent = (await _records.QueuedEmailsToAsync(email)).Last();
+        resent.Link.AbsoluteUri.Should().StartWith($"{ApplicationHost.WebBaseUrl}confirm-email#");
+    }
+
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 
     private async Task<string> SignUpAsync()
