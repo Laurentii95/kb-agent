@@ -20,6 +20,7 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
     <PackageReference Include="Panlingo.LanguageIdentification.Whatlang" />
     <PackageReference Include="PdfPig" />
+    <PackageReference Include="Pgvector" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Serilog.Expressions" />
   </ItemGroup>
