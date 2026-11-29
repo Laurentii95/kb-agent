@@ -1,5 +1,6 @@
 using Backend.Application.Collections;
 using Backend.Application.Common.Abstractions;
+using Backend.Application.Documents.IngestDocument;
 using Backend.Domain.Accounts;
 using Backend.Domain.Audit;
 using Backend.Domain.Collections;
@@ -11,8 +12,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Backend.Application.Documents.UploadDocument;
 
 /// <summary>
-/// Stores an uploaded file and creates its document, waiting for its ingestion; only the contributors and the managers
-/// of the collection upload documents.
+/// Stores an uploaded file and creates its document, with the job that ingests it; only the contributors and the
+/// managers of the collection upload documents.
 /// </summary>
 public sealed class UploadDocumentHandler : IRequestHandler<UploadDocumentCommand, Result<DocumentDto>>
 {
@@ -24,6 +25,8 @@ public sealed class UploadDocumentHandler : IRequestHandler<UploadDocumentComman
 
     private readonly IAuditLog _auditLog;
 
+    private readonly IJobQueue _jobQueue;
+
     private readonly TimeProvider _timeProvider;
 
     public UploadDocumentHandler(
@@ -31,12 +34,14 @@ public sealed class UploadDocumentHandler : IRequestHandler<UploadDocumentComman
         IAppDbContext dbContext,
         IObjectStorage objectStorage,
         IAuditLog auditLog,
+        IJobQueue jobQueue,
         TimeProvider timeProvider)
     {
         _currentUser = currentUser;
         _dbContext = dbContext;
         _objectStorage = objectStorage;
         _auditLog = auditLog;
+        _jobQueue = jobQueue;
         _timeProvider = timeProvider;
     }
 
@@ -76,6 +81,7 @@ public sealed class UploadDocumentHandler : IRequestHandler<UploadDocumentComman
         _dbContext.Documents.Add(document);
         _auditLog.Record(
             AuditAction.DocumentUploaded, document.Id, new DocumentUploadedMetadata(document.CollectionId, format, document.SizeBytes));
+        _jobQueue.Enqueue(new IngestDocumentCommand(tenantId, document.Id));
         await _dbContext.SaveChangesAsync(cancellationToken);
         return DocumentDto.From(document, readable.Access);
     }
