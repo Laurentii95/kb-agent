@@ -1,9 +1,9 @@
 import { Injectable, Signal, signal } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
 import { ApiProblemError } from '#kb-agent/shared/data-access/http';
+import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { AccountApiService } from './account-api.service';
 import { toUiLanguage } from './languages';
+import { toUiTheme } from './themes';
 import { GetSessionResponse } from './schemas/get-session.schema';
 import { LoginRequest } from './schemas/login.schema';
 import { LoginWithAuthenticatorCodeRequest } from './schemas/login-with-authenticator-code.schema';
@@ -30,7 +30,7 @@ export class SessionFacade {
 
   constructor(
     private readonly _accountApiService: AccountApiService,
-    private readonly _translateService: TranslateService,
+    private readonly _preferencesFacade: PreferencesFacade,
   ) {
     this.session = this._session.asReadonly();
   }
@@ -45,7 +45,7 @@ export class SessionFacade {
   }
 
   /**
-   * Signs in and reads the new session, switching the UI to the language of the user; with two-factor authentication,
+   * Signs in and reads the new session, switching the UI to the theme and the language of the user; with two-factor authentication,
    * it only starts the two-factor step.
    *
    * @param request The credentials.
@@ -104,8 +104,9 @@ export class SessionFacade {
       .catch((error: Error) => this._endInvalidSession(error));
     this._session.set(session);
     if (session !== null) {
-      await firstValueFrom(
-        this._translateService.use(toUiLanguage(session.language)),
+      await this._preferencesFacade.applyProfile(
+        toUiTheme(session.theme),
+        toUiLanguage(session.language),
       );
     }
   }
