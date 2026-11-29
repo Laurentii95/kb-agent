@@ -88,4 +88,33 @@ public sealed class Document
         Name = name;
         UpdatedAt = updatedAt;
     }
+
+    /// <summary>Marks the document as being ingested, also when a previous attempt was interrupted.</summary>
+    /// <param name="updatedAt">The current time.</param>
+    public void StartIngestion(DateTimeOffset updatedAt)
+    {
+        Status = DocumentStatus.Processing;
+        FailureReason = null;
+        UpdatedAt = updatedAt;
+    }
+
+    /// <summary>Marks the document as ingested and searchable.</summary>
+    /// <param name="language">The language detected in its text.</param>
+    /// <param name="updatedAt">The current time.</param>
+    public void CompleteIngestion(DocumentLanguage language, DateTimeOffset updatedAt)
+    {
+        Status = DocumentStatus.Ready;
+        Language = language;
+        UpdatedAt = updatedAt;
+    }
+
+    /// <summary>Marks the ingestion of the document as failed.</summary>
+    /// <param name="reason">Why the ingestion failed.</param>
+    /// <param name="updatedAt">The current time.</param>
+    public void FailIngestion(DocumentFailureReason reason, DateTimeOffset updatedAt)
+    {
+        Status = DocumentStatus.Failed;
+        FailureReason = reason;
+        UpdatedAt = updatedAt;
+    }
 }
