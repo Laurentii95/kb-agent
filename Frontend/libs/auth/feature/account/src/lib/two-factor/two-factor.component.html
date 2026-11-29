@@ -1,0 +1,73 @@
+<kb-auth-card
+  icon="security"
+  [heading]="'auth.account.twoFactor.title' | translate"
+  [failures]="failures()"
+>
+  <p class="m-0 text-body-medium">
+    {{
+      (recoveryMode()
+        ? 'auth.account.twoFactor.recoveryIntro'
+        : 'auth.account.twoFactor.authenticatorIntro'
+      ) | translate
+    }}
+  </p>
+  <form class="flex flex-col gap-2" novalidate (submit)="verify($event)">
+    @if (recoveryMode()) {
+      <mat-form-field>
+        <mat-icon matPrefix>key</mat-icon>
+        <mat-label>{{
+          'auth.account.fields.recoveryCode' | translate
+        }}</mat-label>
+        <input matInput autocomplete="off" [formField]="codeForm.code" />
+        @if (codeForm.code().errors()[0]; as error) {
+          <mat-error>{{
+            error.kind === serverError
+              ? error.message
+              : (error.message ?? '' | translate)
+          }}</mat-error>
+        }
+      </mat-form-field>
+    } @else {
+      <mat-form-field>
+        <mat-icon matPrefix>pin</mat-icon>
+        <mat-label>{{
+          'auth.account.fields.authenticatorCode' | translate
+        }}</mat-label>
+        <input
+          matInput
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          [formField]="codeForm.code"
+        />
+        @if (codeForm.code().errors()[0]; as error) {
+          <mat-error>{{
+            error.kind === serverError
+              ? error.message
+              : (error.message ?? '' | translate)
+          }}</mat-error>
+        }
+      </mat-form-field>
+    }
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="codeForm().submitting()"
+    >
+      {{ 'auth.account.twoFactor.submit' | translate }}
+    </button>
+  </form>
+  <button matButton="outlined" type="button" (click)="toggleRecoveryMode()">
+    <mat-icon>{{ recoveryMode() ? 'pin' : 'key' }}</mat-icon>
+    {{
+      (recoveryMode()
+        ? 'auth.account.twoFactor.useAuthenticator'
+        : 'auth.account.twoFactor.useRecoveryCode'
+      ) | translate
+    }}
+  </button>
+  <ng-container kbAuthCardLinks>
+    <a [routerLink]="paths.login">{{
+      'auth.account.backToLogin' | translate
+    }}</a>
+  </ng-container>
+</kb-auth-card>

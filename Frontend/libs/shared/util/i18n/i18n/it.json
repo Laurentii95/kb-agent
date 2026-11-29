@@ -42,7 +42,9 @@
         "password": "Password",
         "workspaceName": "Nome del workspace",
         "newPassword": "Nuova password",
-        "confirmPassword": "Ripeti la nuova password"
+        "confirmPassword": "Ripeti la nuova password",
+        "authenticatorCode": "Codice di autenticazione",
+        "recoveryCode": "Codice di recupero"
       },
       "validation": {
         "emailRequired": "Inserisci il tuo indirizzo email.",
@@ -51,7 +53,8 @@
         "passwordPolicy": "Da 12 a 128 caratteri, con una lettera minuscola, una maiuscola e una cifra.",
         "workspaceNameRequired": "Inserisci un nome per il workspace.",
         "workspaceNameTooLong": "Usa al massimo 200 caratteri.",
-        "passwordsDiffer": "Le password non coincidono."
+        "passwordsDiffer": "Le password non coincidono.",
+        "codeRequired": "Inserisci il codice."
       },
       "login": {
         "title": "Autenticazione",
@@ -101,6 +104,14 @@
         "done": "La password è cambiata. Accedi con quella nuova.",
         "invalid": "Questo link per reimpostare la password non è valido o è scaduto.",
         "requestNew": "Richiedi un nuovo link"
+      },
+      "twoFactor": {
+        "title": "Autenticazione a due fattori",
+        "authenticatorIntro": "Inserisci il codice mostrato dalla tua app di autenticazione.",
+        "recoveryIntro": "Inserisci uno dei tuoi codici di recupero: ognuno si può usare una sola volta.",
+        "submit": "Verifica",
+        "useRecoveryCode": "Usa un codice di recupero",
+        "useAuthenticator": "Usa l'app di autenticazione"
       }
     }
   },

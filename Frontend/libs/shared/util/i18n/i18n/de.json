@@ -42,7 +42,9 @@
         "password": "Passwort",
         "workspaceName": "Name des Arbeitsbereichs",
         "newPassword": "Neues Passwort",
-        "confirmPassword": "Neues Passwort wiederholen"
+        "confirmPassword": "Neues Passwort wiederholen",
+        "authenticatorCode": "Authentifizierungscode",
+        "recoveryCode": "Wiederherstellungscode"
       },
       "validation": {
         "emailRequired": "Geben Sie Ihre E-Mail-Adresse ein.",
@@ -51,7 +53,8 @@
         "passwordPolicy": "12 bis 128 Zeichen, mit einem Kleinbuchstaben, einem Großbuchstaben und einer Ziffer.",
         "workspaceNameRequired": "Geben Sie einen Namen für den Arbeitsbereich ein.",
         "workspaceNameTooLong": "Verwenden Sie höchstens 200 Zeichen.",
-        "passwordsDiffer": "Die Passwörter stimmen nicht überein."
+        "passwordsDiffer": "Die Passwörter stimmen nicht überein.",
+        "codeRequired": "Geben Sie den Code ein."
       },
       "login": {
         "title": "Anmeldung",
@@ -101,6 +104,14 @@
         "done": "Ihr Passwort wurde geändert. Melden Sie sich mit dem neuen an.",
         "invalid": "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen.",
         "requestNew": "Neuen Link anfordern"
+      },
+      "twoFactor": {
+        "title": "Zwei-Faktor-Authentifizierung",
+        "authenticatorIntro": "Geben Sie den Code ein, den Ihre Authenticator-App anzeigt.",
+        "recoveryIntro": "Geben Sie einen Ihrer Wiederherstellungscodes ein: Jeder kann nur einmal verwendet werden.",
+        "submit": "Bestätigen",
+        "useRecoveryCode": "Wiederherstellungscode verwenden",
+        "useAuthenticator": "Authenticator-App verwenden"
       }
     }
   },
