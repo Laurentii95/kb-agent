@@ -118,6 +118,11 @@
       "title": "Profilo",
       "preferences": {
         "title": "Preferenze"
+      },
+      "recoveryCodes": {
+        "title": "Codici di recupero",
+        "intro": "Conserva questi codici in un posto sicuro: ognuno ti permette di accedere una volta senza l'app di autenticazione. Vengono mostrati solo ora.",
+        "saved": "Ho salvato i codici"
       }
     }
   },

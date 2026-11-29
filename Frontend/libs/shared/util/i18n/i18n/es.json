@@ -118,6 +118,11 @@
       "title": "Perfil",
       "preferences": {
         "title": "Preferencias"
+      },
+      "recoveryCodes": {
+        "title": "Códigos de recuperación",
+        "intro": "Guarda estos códigos en un lugar seguro: cada uno te permite iniciar sesión una vez sin la aplicación de autenticación. Solo se muestran ahora.",
+        "saved": "He guardado los códigos"
       }
     }
   },
