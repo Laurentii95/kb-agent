@@ -27,7 +27,8 @@ Infra/
 | `postgres` | `postgres` | PostgreSQL 18 with the pgvector extension: application data, full-text and vector search, job queue | `localhost:5432` | [PostgreSQL](https://www.postgresql.org/docs/18/), [pgvector](https://github.com/pgvector/pgvector) |
 | `valkey` | `valkey` | Valkey (Redis-compatible): backplane for real-time updates across API instances | `localhost:6379` | [Valkey](https://valkey.io/docs/) |
 | `mailpit` | `mailpit` | Fake SMTP server: catches every email the application sends, and shows it in a web UI | SMTP `localhost:1025`, UI <http://localhost:8025> | [Mailpit](https://mailpit.axllent.org/docs/) |
-| `seaweedfs` | `seaweedfs` | S3-compatible object storage for uploaded documents | S3 API `localhost:8333` | [SeaweedFS S3 API](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API) |
+| `seaweedfs` | `seaweedfs` | S3-compatible object storage for uploaded documents; the credentials are in `seaweedfs/s3.json` | S3 API `localhost:8333` | [SeaweedFS S3 API](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API) |
+| `seaweedfs-init` | `seaweedfs-init` | One-shot: creates the `kb-agent-local-documents` bucket if it does not exist, then exits; `api` and `worker` start only after it succeeds | | [SeaweedFS S3 buckets](https://github.com/seaweedfs/seaweedfs/wiki/S3-Bucket-Quota) |
 | `migrations` | `migrations` | One-shot: applies the EF Core migrations as the `migrations` role, then exits; `api` and `worker` start only after it succeeds | | [EF Core migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) |
 | `api` | `api` | The backend API, run with `dotnet watch` (hot reload) | <http://localhost:5000>, Swagger UI <http://localhost:5000/swagger> | [dotnet watch](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) |
 | `worker` | `worker` | The background worker, run with `dotnet watch`: runs the queued jobs and sends emails to Mailpit | health <http://localhost:5001/health/ready> | [dotnet watch](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) |
@@ -171,11 +172,12 @@ kubectl apply -f Infra/.k8s/base/namespace.yaml                  # the secrets b
 
 The first `apply` of the platform may report that the `Gateway` kind is unknown: k3s installs the Gateway API definitions a few seconds after the cluster starts. Running the command again fixes it.
 
-The packaging never creates secrets: it reads them from Secrets created beforehand, by hand locally. The database has two roles, whose passwords CloudNativePG reads from two `basic-auth` Secrets; the application reads its connection strings, the [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest) certificate and the MediatR license key from `kb-agent-secrets`. Values are generated or read from the terminal, never echoed:
+The packaging never creates secrets: it reads them from Secrets created beforehand, by hand locally. The database has two roles, whose passwords CloudNativePG reads from two `basic-auth` Secrets; the application reads its connection strings, the [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest) certificate, the MediatR license key and the object storage credentials from `kb-agent-secrets`. SeaweedFS reads the same credentials from `kb-agent-seaweedfs`. Values are generated or read from the terminal, never echoed:
 
 ```bash
 read -rs -p "MediatR license key: " key && echo
 migrations=$(openssl rand -hex 24) application=$(openssl rand -hex 24) dir=$(mktemp -d)
+s3access=$(openssl rand -hex 12) s3secret=$(openssl rand -hex 24)
 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=kb-agent data protection" \
   -keyout "$dir/key.pem" -out "$dir/cert.pem"
 
@@ -188,9 +190,14 @@ kubectl -n kb-agent create secret generic kb-agent-secrets \
   --from-literal=ConnectionStrings__Default="Host=kbagent-db-rw;Database=kbagent;Username=application;Password=$application" \
   --from-literal=ConnectionStrings__Migrations="Host=kbagent-db-rw;Database=kbagent;Username=migrations;Password=$migrations" \
   --from-file=DataProtection__CertificatePem="$dir/cert.pem" \
-  --from-file=DataProtection__PrivateKeyPem="$dir/key.pem"
+  --from-file=DataProtection__PrivateKeyPem="$dir/key.pem" \
+  --from-literal=ObjectStorage__AccessKey="$s3access" \
+  --from-literal=ObjectStorage__SecretKey="$s3secret"
+kubectl -n kb-agent create secret generic kb-agent-seaweedfs --from-literal=s3.json="$(printf \
+  '{"identities":[{"name":"kb-agent","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' \
+  "$s3access" "$s3secret")"
 
-rm -r "$dir"; unset key migrations application dir
+rm -r "$dir"; unset key migrations application dir s3access s3secret
 kubectl apply -k Infra/.k8s/overlays/local
 ```
 
@@ -201,6 +208,8 @@ kubectl -n kb-agent delete job migrations
 kubectl apply -k Infra/.k8s/overlays/local
 kubectl -n kb-agent wait --for=condition=complete job/migrations --timeout=5m
 ```
+
+A cluster created before object storage existed lacks the object storage keys in `kb-agent-secrets` and the `kb-agent-seaweedfs` Secret: create the two keys and the Secret as above (`kubectl -n kb-agent delete secret kb-agent-secrets`, then create it again with every key), then apply the overlay again.
 
 A database created before the two roles existed must be recreated once (this deletes its data): `kubectl -n kb-agent delete cluster kbagent-db`, then delete its volume (`kubectl -n kb-agent delete pvc -l cnpg.io/cluster=kbagent-db`) and apply the overlay again.
 
