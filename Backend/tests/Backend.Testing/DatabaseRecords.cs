@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Backend.Domain.Audit;
+using Backend.Domain.Collections;
 using Backend.Domain.Tenants;
 using Npgsql;
 using Xunit;
@@ -33,6 +34,24 @@ public sealed class DatabaseRecords
             "SELECT action, actor_type, actor_id FROM audit_events WHERE tenant_id = @id ORDER BY occurred_at, id",
             tenantId,
             reader => ((AuditAction)reader.GetInt16(0), (AuditActorType)reader.GetInt16(1), reader.IsDBNull(2) ? (Guid?)null : reader.GetGuid(2)));
+
+    /// <summary>Reads the grants on a collection.</summary>
+    /// <param name="collectionId">The collection.</param>
+    /// <returns>The principal and the level of every grant.</returns>
+    public Task<List<(PrincipalType PrincipalType, Guid PrincipalId, GrantLevel Level)>> GrantsOnAsync(Guid collectionId) =>
+        ReadAsync(
+            "SELECT principal_type, principal_id, level FROM collection_grants WHERE collection_id = @id ORDER BY created_at, id",
+            collectionId,
+            reader => ((PrincipalType)reader.GetInt16(0), reader.GetGuid(1), (GrantLevel)reader.GetInt16(2)));
+
+    /// <summary>Reads the name and the description of a collection, whoever can see it.</summary>
+    /// <param name="collectionId">The collection.</param>
+    /// <returns>The name and the description, or nothing when the collection does not exist.</returns>
+    public Task<List<(string Name, string? Description)>> CollectionAsync(Guid collectionId) =>
+        ReadAsync(
+            "SELECT name, description FROM collections WHERE id = @id",
+            collectionId,
+            reader => (reader.GetString(0), reader.IsDBNull(1) ? (string?)null : reader.GetString(1)));
 
     /// <summary>Reads the emails queued for a recipient.</summary>
     /// <param name="recipient">The address of the recipient.</param>
