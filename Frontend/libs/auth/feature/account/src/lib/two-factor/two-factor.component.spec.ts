@@ -15,7 +15,7 @@ function type(label: string, value: string): void {
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
 }
 
-async function renderPage(verify: () => Promise<void>) {
+async function renderPage(verify: () => Promise<void>, url = '/') {
   const sessionFacade = {
     loginWithAuthenticatorCode: vi.fn(verify),
     loginWithRecoveryCode: vi.fn(verify),
@@ -27,6 +27,7 @@ async function renderPage(verify: () => Promise<void>) {
       { provide: SessionFacade, useValue: sessionFacade },
     ],
   });
+  await TestBed.inject(Router).navigateByUrl(url);
   const navigateByUrl = vi
     .spyOn(TestBed.inject(Router), 'navigateByUrl')
     .mockResolvedValue(true);
@@ -34,6 +35,20 @@ async function renderPage(verify: () => Promise<void>) {
 }
 
 describe('TwoFactorComponent', () => {
+  it('returns to the requested page after the second factor', async () => {
+    const { navigateByUrl } = await renderPage(
+      () => Promise.resolve(),
+      '/?returnUrl=%2Fcollections',
+    );
+
+    type(AUTHENTICATOR_CODE, '123456');
+    fireEvent.click(screen.getByRole('button', SUBMIT));
+
+    await vi.waitFor(() =>
+      expect(navigateByUrl).toHaveBeenCalledWith('/collections'),
+    );
+  });
+
   it('signs in with the trimmed code of the authenticator app and goes to the home page', async () => {
     const { sessionFacade, navigateByUrl } = await renderPage(() =>
       Promise.resolve(),

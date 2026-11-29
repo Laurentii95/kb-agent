@@ -39,12 +39,16 @@ function setUp(loadedSession: Session | null): { load: () => Promise<void> } {
   return sessionFacade;
 }
 
-function run(guard: typeof authGuard): Promise<boolean | UrlTree> {
+function run(
+  guard: typeof authGuard,
+  url?: string,
+): Promise<boolean | UrlTree> {
   return TestBed.runInInjectionContext(
     () =>
-      guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot) as Promise<
-        boolean | UrlTree
-      >,
+      guard(
+        {} as ActivatedRouteSnapshot,
+        { url } as RouterStateSnapshot,
+      ) as Promise<boolean | UrlTree>,
   );
 }
 
@@ -68,6 +72,14 @@ describe('authGuard', () => {
     setUp(null);
 
     expect(urlOf(await run(authGuard))).toBe('/login');
+  });
+
+  it('asks the login page to return to the requested page', async () => {
+    setUp(null);
+
+    expect(urlOf(await run(authGuard, '/collections'))).toBe(
+      '/login?returnUrl=%2Fcollections',
+    );
   });
 });
 
