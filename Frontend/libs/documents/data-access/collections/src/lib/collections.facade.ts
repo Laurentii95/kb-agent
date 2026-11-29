@@ -83,6 +83,16 @@ export class CollectionsFacade {
   }
 
   /**
+   * Reads a collection the signed-in user has a grant on, without changing the current search.
+   *
+   * @param id The identifier of the collection.
+   * @returns The collection; rejects with an `ApiProblemError` when it does not exist or the user has no grant on it.
+   */
+  public read(id: string): Promise<Collection> {
+    return this._collectionsApiService.getCollection(id);
+  }
+
+  /**
    * Creates a collection, managed by the signed-in user, and reloads the current page.
    *
    * @param changes The name and the description.

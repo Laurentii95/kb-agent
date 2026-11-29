@@ -20,6 +20,7 @@ const COLLECTION: CollectionResponse = {
 type CollectionsApi = Pick<
   CollectionsApiService,
   | 'searchCollections'
+  | 'getCollection'
   | 'createCollection'
   | 'updateCollection'
   | 'deleteCollection'
@@ -37,6 +38,7 @@ function fakeApi(pages: SearchCollectionsResponse[]) {
     searchCollections: vi.fn<CollectionsApi['searchCollections']>(() =>
       Promise.resolve(pages.shift() ?? page([])),
     ),
+    getCollection: vi.fn(() => Promise.resolve(COLLECTION)),
     createCollection: vi.fn(() => Promise.resolve(COLLECTION)),
     updateCollection: vi.fn(() =>
       Promise.resolve({ ...COLLECTION, version: 813 }),
@@ -57,6 +59,17 @@ describe('CollectionsFacade', () => {
     const facade = createFacade(fakeApi([]));
 
     expect(facade.collections()).toEqual([]);
+    expect(facade.query()).toEqual(DEFAULT_COLLECTIONS_QUERY);
+  });
+
+  it('reads a single collection without changing the current search', async () => {
+    const api = fakeApi([]);
+    const facade = createFacade(api);
+
+    await expect(facade.read(COLLECTION.id)).resolves.toEqual(COLLECTION);
+
+    expect(api.getCollection).toHaveBeenCalledWith(COLLECTION.id);
+    expect(api.searchCollections).not.toHaveBeenCalled();
     expect(facade.query()).toEqual(DEFAULT_COLLECTIONS_QUERY);
   });
 
