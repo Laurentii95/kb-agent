@@ -7,7 +7,7 @@ namespace Backend.Infrastructure.Identity;
 
 /// <summary>
 /// The current user read from the claims of the authenticated principal of the HTTP request, unless an account use
-/// case acts as a user before sign-in.
+/// case acts as a user before sign-in or a background job acts in a tenant.
 /// </summary>
 public sealed class ClaimsCurrentUser : ICurrentUser
 {
@@ -33,6 +33,10 @@ public sealed class ClaimsCurrentUser : ICurrentUser
     internal void ActAs(Guid userId, Guid? tenantId, TenantRole? tenantRole) =>
         _actingUser = new ActingUser(userId, tenantId, tenantRole);
 
+    /// <summary>Acts in a tenant without a user for the rest of the request, instead of the authenticated principal.</summary>
+    /// <param name="tenantId">The tenant to act in.</param>
+    internal void ActInTenant(Guid tenantId) => _actingUser = new ActingUser(UserId: null, tenantId, TenantRole: null);
+
     private TenantRole? ReadRole() =>
         Enum.TryParse<TenantRole>(ReadClaim(CurrentUserClaimTypes.TenantRole), ignoreCase: false, out var role)
         && Enum.IsDefined(role)
@@ -47,5 +51,5 @@ public sealed class ClaimsCurrentUser : ICurrentUser
         return principal?.Identity?.IsAuthenticated == true ? principal.FindFirstValue(claimType) : null;
     }
 
-    private sealed record ActingUser(Guid UserId, Guid? TenantId, TenantRole? TenantRole);
+    private sealed record ActingUser(Guid? UserId, Guid? TenantId, TenantRole? TenantRole);
 }
