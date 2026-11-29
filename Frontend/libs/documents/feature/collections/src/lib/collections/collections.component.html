@@ -44,7 +44,11 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             {{ 'documents.collections.fields.name' | translate }}
           </th>
-          <td mat-cell *matCellDef="let collection">{{ collection.name }}</td>
+          <td mat-cell *matCellDef="let collection">
+            <a [routerLink]="documentsPath(collection)">{{
+              collection.name
+            }}</a>
+          </td>
         </ng-container>
         <ng-container matColumnDef="description">
           <th mat-header-cell *matHeaderCellDef>
