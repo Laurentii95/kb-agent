@@ -90,4 +90,16 @@
   <data name="accounts.two_factor_not_enabled" xml:space="preserve">
     <value>L'autenticazione a due fattori non è attiva.</value>
   </data>
+  <data name="common.offset_invalid" xml:space="preserve">
+    <value>L'offset deve essere zero o maggiore.</value>
+  </data>
+  <data name="common.limit_invalid" xml:space="preserve">
+    <value>Il limite deve essere compreso tra 1 e 200.</value>
+  </data>
+  <data name="common.sort_invalid" xml:space="preserve">
+    <value>L'ordinamento non è supportato.</value>
+  </data>
+  <data name="common.concurrency_conflict" xml:space="preserve">
+    <value>Qualcuno ha modificato questo elemento nel frattempo. Ricaricalo e riprova.</value>
+  </data>
 </root>
