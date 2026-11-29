@@ -38,6 +38,17 @@ class ProbesApiService extends BackendHttpService {
   public replaceProbe(probe: Probe): Promise<void> {
     return this.put('/42', probe, NO_CONTENT);
   }
+
+  public searchProbes(text: string): Promise<Probe> {
+    return this.post('/search', { text }, PROBE_RESPONSE, {
+      offset: 20,
+      sort: 'IdDesc',
+    });
+  }
+
+  public deleteProbe(): Promise<void> {
+    return this.delete('/42', NO_CONTENT);
+  }
 }
 
 describe('BackendHttpService', () => {
@@ -134,5 +145,26 @@ describe('BackendHttpService', () => {
 
     await expect(replaced).resolves.toBeUndefined();
     expect(request.request.body).toEqual({ id: 42 });
+  });
+
+  it('sends the query string parameters of a command', async () => {
+    const found = probesApiService.searchProbes('x');
+    const request = http.expectOne(
+      (candidate) => candidate.url === '/api/internal/probes/search',
+    );
+    request.flush({ id: 1 });
+
+    expect(request.request.params.toString()).toBe('offset=20&sort=IdDesc');
+    expect(request.request.body).toEqual({ text: 'x' });
+    expect(await found).toEqual({ id: 1 });
+  });
+
+  it('deletes a resource and resolves with nothing when it answers with no content', async () => {
+    const deleted = probesApiService.deleteProbe();
+    http
+      .expectOne({ method: 'DELETE', url: '/api/internal/probes/42' })
+      .flush(null, NO_CONTENT_STATUS);
+
+    await expect(deleted).resolves.toBeUndefined();
   });
 });
