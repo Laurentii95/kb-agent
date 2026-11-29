@@ -1,4 +1,5 @@
 using Backend.Domain.Collections;
+using Backend.Domain.Documents;
 using Backend.Domain.Tenants;
 using Backend.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -117,6 +118,37 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return collection;
+    }
+
+    /// <summary>Creates a document of a collection, without storing its file.</summary>
+    /// <param name="owner">The owner of the tenant of the collection, acting in it.</param>
+    /// <param name="collection">The collection of the document.</param>
+    /// <param name="name">The name of the document; a unique PDF name when not given.</param>
+    /// <param name="createdAt">When the document was uploaded; the Unix epoch when not given.</param>
+    /// <returns>The new document, in <see cref="DocumentStatus.Pending"/> status.</returns>
+    public async Task<Document> CreateDocumentAsync(
+        TestUser owner, Collection collection, string? name = null, DateTimeOffset? createdAt = null)
+    {
+        var document = Document.Create(
+            owner.ActiveTenantId, collection.Id, name ?? $"Document {Guid.CreateVersion7()}.pdf", DocumentFormat.Pdf, 1, owner.Id,
+            createdAt ?? DateTimeOffset.UnixEpoch);
+        await using var context = CreateContext(ApplicationConnectionString, owner);
+        context.Documents.Add(document);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return document;
+    }
+
+    /// <summary>Changes the status of a document, as its ingestion does.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="status">The new status.</param>
+    public async Task SetDocumentStatusAsync(Document document, DocumentStatus status)
+    {
+        await using var connection = new NpgsqlConnection(MigrationsConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand("UPDATE documents SET status = @status WHERE id = @id", connection);
+        command.Parameters.AddWithValue("status", (short)status);
+        command.Parameters.AddWithValue("id", document.Id);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private static AppDbContext CreateContext(string connectionString, TestUser user) =>

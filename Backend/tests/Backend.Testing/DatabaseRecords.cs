@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Backend.Domain.Audit;
 using Backend.Domain.Collections;
+using Backend.Domain.Documents;
 using Backend.Domain.Tenants;
 using Npgsql;
 using Xunit;
@@ -52,6 +53,15 @@ public sealed class DatabaseRecords
             "SELECT name, description FROM collections WHERE id = @id",
             collectionId,
             reader => (reader.GetString(0), reader.IsDBNull(1) ? (string?)null : reader.GetString(1)));
+
+    /// <summary>Reads a document, whoever can see it.</summary>
+    /// <param name="documentId">The document.</param>
+    /// <returns>The name, the status and the key of the file, or nothing when the document does not exist.</returns>
+    public Task<List<(string Name, DocumentStatus Status, string StorageKey)>> DocumentAsync(Guid documentId) =>
+        ReadAsync(
+            "SELECT name, status, storage_key FROM documents WHERE id = @id",
+            documentId,
+            reader => (reader.GetString(0), (DocumentStatus)reader.GetInt16(1), reader.GetString(2)));
 
     /// <summary>Reads the emails queued for a recipient.</summary>
     /// <param name="recipient">The address of the recipient.</param>
