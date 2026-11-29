@@ -1,9 +1,12 @@
 using Backend.Application;
+using Backend.Application.Documents.FailDocumentIngestion;
+using Backend.Application.Documents.IngestDocument;
 using Backend.Application.Emails.SendEmail;
 using Backend.Infrastructure.Email;
 using Backend.Infrastructure.Embeddings;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Identity;
+using Backend.Infrastructure.Ingestion;
 using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
@@ -21,8 +24,10 @@ builder.Services.AddPersistence();
 builder.Services.AddObjectStorage();
 builder.Services.AddEmail();
 builder.Services.AddEmbeddings();
+builder.Services.AddIngestion();
 builder.Services.AddJobConsumer();
 builder.Services.AddJob<SendEmailCommand>();
+builder.Services.AddJob<IngestDocumentCommand, FailDocumentIngestionCommand>();
 builder.Services.AddHostedService<JobProcessor>();
 builder.Services.AddProbes();
 

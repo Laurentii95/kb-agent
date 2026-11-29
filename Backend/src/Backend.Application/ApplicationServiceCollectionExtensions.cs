@@ -3,6 +3,7 @@ using Backend.Application.Common;
 using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
 using Backend.Application.Documents;
+using Backend.Application.Documents.Ingestion;
 using Backend.Application.Profile;
 using FluentValidation;
 using MediatR;
@@ -53,6 +54,17 @@ public static class ApplicationServiceCollectionExtensions
                 .BindConfiguration(DocumentUploadOptions.SectionName)
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
+        }
+        else
+        {
+            services.AddOptions<ChunkingOptions>()
+                .BindConfiguration(ChunkingOptions.SectionName)
+                .ValidateDataAnnotations()
+                .Validate(
+                    options => options.Overlap * 2 < options.MaxLength,
+                    $"{ChunkingOptions.SectionName}:{nameof(ChunkingOptions.Overlap)} is less than half of {nameof(ChunkingOptions.MaxLength)}.")
+                .ValidateOnStart();
+            services.AddSingleton<TextChunker>();
         }
 
         return services;
