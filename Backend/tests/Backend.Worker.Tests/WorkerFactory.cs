@@ -1,12 +1,15 @@
 using System.Globalization;
+using Backend.Application.Common.Abstractions;
 using Backend.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Backend.Worker.Tests;
 
-/// <summary>The worker host of the tests, running jobs from its own empty database, sending emails to Mailpit and storing files in the shared test bucket.</summary>
+/// <summary>The worker host of the tests, running jobs from its own empty database, sending emails to Mailpit, storing files in the shared test bucket and computing fake embeddings.</summary>
 public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>The number of attempts after which a failing job is marked failed.</summary>
@@ -24,6 +27,9 @@ public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifeti
         _mailpit = mailpit;
         _seaweedFs = seaweedFs;
     }
+
+    /// <summary>The embeddings the worker computes, which tests can make unavailable.</summary>
+    public FakeEmbeddingProvider Embeddings { get; } = new();
 
     /// <summary>The connection string of the application role to the database of this worker.</summary>
     public string ConnectionString { get; private set; } = string.Empty;
@@ -45,5 +51,6 @@ public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseSetting("Queue:MaxAttempts", MaxAttempts.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Queue:RetryDelay", "00:00:01");
         builder.UseSetting("Queue:PollingInterval", "00:00:00.100");
+        builder.ConfigureTestServices(services => services.AddSingleton<IEmbeddingProvider>(Embeddings));
     }
 }
