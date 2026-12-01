@@ -6,7 +6,7 @@ namespace Backend.Api.Tests;
 
 /// <summary>
 /// The API host of the tests, called over HTTPS like behind the gateway, connected to the shared test database with its
-/// own Data Protection certificate and to the shared test bucket.
+/// own Data Protection certificate, to the shared test bucket and to the shared Valkey server.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
@@ -14,12 +14,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     private readonly SeaweedFsFixture _seaweedFs;
 
+    private readonly ValkeyFixture _valkey;
+
     private readonly TestCertificate _certificate = TestCertificate.Create();
 
-    public ApiFactory(PostgresFixture postgres, SeaweedFsFixture seaweedFs)
+    public ApiFactory(PostgresFixture postgres, SeaweedFsFixture seaweedFs, ValkeyFixture valkey)
     {
         _postgres = postgres;
         _seaweedFs = seaweedFs;
+        _valkey = valkey;
         ClientOptions.BaseAddress = new Uri("https://localhost");
     }
 
@@ -29,5 +32,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("DataProtection:CertificatePem", _certificate.CertificatePem);
         builder.UseSetting("DataProtection:PrivateKeyPem", _certificate.PrivateKeyPem);
         _seaweedFs.ConfigureHost(builder);
+        _valkey.ConfigureHost(builder);
     }
 }
