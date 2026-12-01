@@ -1,16 +1,12 @@
 <mat-card
   appearance="outlined"
-  class="profile-card"
   [class.shake]="shaking()"
   (animationend)="stopShaking()"
 >
-  <header class="profile-card-header primary-container flex items-center gap-3">
-    <mat-icon>security</mat-icon>
+  <mat-card-content class="p-2 flex flex-col gap-4">
     <h2 class="text-title-medium m-0">
       {{ 'auth.profile.twoFactor.title' | translate }}
     </h2>
-  </header>
-  <mat-card-content class="profile-card-content flex flex-col gap-4">
     @if (recoveryCodes(); as codes) {
       <kb-recovery-codes [codes]="codes" (saved)="hideRecoveryCodes()" />
     } @else if (setup(); as setup) {

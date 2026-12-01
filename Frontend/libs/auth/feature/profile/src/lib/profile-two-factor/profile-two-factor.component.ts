@@ -28,7 +28,6 @@ import { TwoFactorSetupComponent } from '../two-factor-setup/two-factor-setup.co
     TwoFactorSetupComponent,
   ],
   templateUrl: './profile-two-factor.component.html',
-  styleUrl: './profile-two-factor.component.scss',
 })
 export class ProfileTwoFactorComponent implements OnInit {
   protected readonly profile = this._profileFacade.profile;

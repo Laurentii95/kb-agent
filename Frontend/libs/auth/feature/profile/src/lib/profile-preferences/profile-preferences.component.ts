@@ -35,7 +35,6 @@ import {
     TranslatePipe,
   ],
   templateUrl: './profile-preferences.component.html',
-  styleUrl: './profile-preferences.component.scss',
 })
 export class ProfilePreferencesComponent {
   protected readonly languages = SUPPORTED_LANGUAGES;

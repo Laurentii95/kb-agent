@@ -1,11 +1,8 @@
-<mat-card appearance="outlined" class="profile-card">
-  <header class="profile-card-header primary-container flex items-center gap-3">
-    <mat-icon>tune</mat-icon>
+<mat-card appearance="outlined">
+  <mat-card-content class="p-2 flex flex-col gap-2">
     <h2 class="text-title-medium m-0">
       {{ 'auth.profile.preferences.title' | translate }}
     </h2>
-  </header>
-  <mat-card-content class="profile-card-content flex flex-col gap-2">
     <mat-form-field>
       <mat-icon matPrefix>translate</mat-icon>
       <mat-label>{{ 'shared.shell.language.label' | translate }}</mat-label>
