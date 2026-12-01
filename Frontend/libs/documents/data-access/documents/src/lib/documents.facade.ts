@@ -1,6 +1,8 @@
 import { Injectable, Signal, signal } from '@angular/core';
 import { DocumentsApiService } from './documents-api.service';
+import { DocumentsHubService } from './documents-hub.service';
 import { DocumentResponse } from './schemas/document.schema';
+import { DocumentStatusChangedMessage } from './schemas/document-status-changed.schema';
 import { DocumentSort } from './schemas/search-documents.schema';
 
 /**
@@ -29,7 +31,8 @@ export const DEFAULT_DOCUMENTS_QUERY: DocumentsQuery = {
 };
 
 /**
- * The documents of one collection: the page of the current search, and their upload, renaming and deletion.
+ * The documents of one collection: the page of the current search, kept up to date with the progress of their
+ * ingestion, and their upload, renaming and deletion.
  */
 @Injectable({ providedIn: 'root' })
 export class DocumentsFacade {
@@ -65,7 +68,10 @@ export class DocumentsFacade {
   private readonly _loading = signal(false);
   private readonly _uploading = signal(false);
 
-  constructor(private readonly _documentsApiService: DocumentsApiService) {
+  constructor(
+    private readonly _documentsApiService: DocumentsApiService,
+    private readonly _documentsHubService: DocumentsHubService,
+  ) {
     this.documents = this._documents.asReadonly();
     this.totalCount = this._totalCount.asReadonly();
     this.query = this._query.asReadonly();
@@ -74,17 +80,32 @@ export class DocumentsFacade {
   }
 
   /**
-   * Shows the documents of a collection, with the default search.
+   * Shows the documents of a collection, with the default search, and follows the progress of their ingestion.
    *
    * @param collectionId The collection.
-   * @returns Resolves when the first page is loaded.
+   * @returns Resolves when the first page is loaded; rejects, after loading it, when the progress cannot be followed.
    */
   public async open(collectionId: string): Promise<void> {
     this._collectionId.set(collectionId);
     this._documents.set([]);
     this._totalCount.set(0);
     this._query.set(DEFAULT_DOCUMENTS_QUERY);
-    await this._load();
+    try {
+      await this._documentsHubService.watch(collectionId, (change) =>
+        this._applyStatus(change),
+      );
+    } finally {
+      await this._load();
+    }
+  }
+
+  /**
+   * Stops following the progress of the documents of the open collection.
+   *
+   * @returns Resolves when the progress is no longer followed.
+   */
+  public async close(): Promise<void> {
+    await this._documentsHubService.unwatch();
   }
 
   /**
@@ -178,6 +199,21 @@ export class DocumentsFacade {
     );
     this._documents.set(result.items);
     this._totalCount.set(result.totalCount);
+  }
+
+  private _applyStatus(change: DocumentStatusChangedMessage): void {
+    this._documents.update((documents) =>
+      documents.map((document) =>
+        document.id === change.documentId
+          ? {
+              ...document,
+              status: change.status,
+              failureReason: change.failureReason,
+              version: change.version,
+            }
+          : document,
+      ),
+    );
   }
 
   private _openCollectionId(): string {
