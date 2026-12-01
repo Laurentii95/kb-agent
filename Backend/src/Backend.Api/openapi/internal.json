@@ -902,6 +902,15 @@
           }
         }
       },
+      "DocumentFailureReason": {
+        "enum": [
+          "FileMissing",
+          "Unreadable",
+          "NoText",
+          "ProcessingFailed",
+          null
+        ]
+      },
       "DocumentFormat": {
         "enum": [
           "Pdf",
@@ -1005,6 +1014,7 @@
           "format",
           "sizeBytes",
           "status",
+          "failureReason",
           "access",
           "createdAt",
           "updatedAt",
@@ -1036,6 +1046,16 @@
           },
           "status": {
             "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "failureReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              }
+            ]
           },
           "access": {
             "$ref": "#/components/schemas/GrantLevel"
@@ -1389,6 +1409,7 @@
           "format",
           "sizeBytes",
           "status",
+          "failureReason",
           "access",
           "createdAt",
           "updatedAt",
@@ -1420,6 +1441,16 @@
           },
           "status": {
             "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "failureReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              }
+            ]
           },
           "access": {
             "$ref": "#/components/schemas/GrantLevel"
@@ -1665,6 +1696,7 @@
           "format",
           "sizeBytes",
           "status",
+          "failureReason",
           "access",
           "createdAt",
           "updatedAt",
@@ -1696,6 +1728,16 @@
           },
           "status": {
             "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "failureReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              }
+            ]
           },
           "access": {
             "$ref": "#/components/schemas/GrantLevel"
@@ -1741,6 +1783,7 @@
           "format",
           "sizeBytes",
           "status",
+          "failureReason",
           "access",
           "createdAt",
           "updatedAt",
@@ -1772,6 +1815,16 @@
           },
           "status": {
             "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "failureReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              }
+            ]
           },
           "access": {
             "$ref": "#/components/schemas/GrantLevel"

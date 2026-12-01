@@ -144,12 +144,16 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>Changes the status of a document, as its ingestion does.</summary>
     /// <param name="document">The document.</param>
     /// <param name="status">The new status.</param>
-    public async Task SetDocumentStatusAsync(Document document, DocumentStatus status)
+    /// <param name="failureReason">Why the ingestion failed; none when not given.</param>
+    public async Task SetDocumentStatusAsync(
+        Document document, DocumentStatus status, DocumentFailureReason? failureReason = null)
     {
         await using var connection = new NpgsqlConnection(MigrationsConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new NpgsqlCommand("UPDATE documents SET status = @status WHERE id = @id", connection);
+        await using var command = new NpgsqlCommand(
+            "UPDATE documents SET status = @status, failure_reason = @failureReason WHERE id = @id", connection);
         command.Parameters.AddWithValue("status", (short)status);
+        command.Parameters.Add(new NpgsqlParameter<short?>("failureReason", (short?)failureReason));
         command.Parameters.AddWithValue("id", document.Id);
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
