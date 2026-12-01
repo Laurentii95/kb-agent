@@ -84,7 +84,6 @@ const ACCEPTED_FILES = '.pdf,.docx,.txt,.md';
     TranslatePipe,
   ],
   templateUrl: './collection-documents.component.html',
-  styleUrl: './collection-documents.component.scss',
 })
 export class CollectionDocumentsComponent implements OnInit {
   protected readonly documents = this._documentsFacade.documents;

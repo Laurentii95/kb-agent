@@ -75,6 +75,18 @@ $_surfaces: (
   .break-words {
     overflow-wrap: anywhere;
   }
+  .w-full {
+    width: 100%;
+  }
+  .text-end {
+    text-align: end;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
 
   @each $step, $size in $_spacing {
     .gap-#{$step} {

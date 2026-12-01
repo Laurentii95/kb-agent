@@ -78,7 +78,6 @@ const DESCENDING = 'desc';
     TranslatePipe,
   ],
   templateUrl: './collections.component.html',
-  styleUrl: './collections.component.scss',
 })
 export class CollectionsComponent implements OnInit {
   protected readonly collections = this._collectionsFacade.collections;

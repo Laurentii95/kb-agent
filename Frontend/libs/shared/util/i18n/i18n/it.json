@@ -150,7 +150,6 @@
   "documents": {
     "collections": {
       "title": "Collezioni",
-      "listTitle": "Elenco delle collezioni",
       "create": "Crea collezione",
       "search": "Cerca per nome",
       "empty": "Non ci sono ancora collezioni. Creane una per organizzare i tuoi documenti.",
@@ -187,7 +186,6 @@
     },
     "documents": {
       "title": "Documenti",
-      "listTitle": "Elenco dei documenti",
       "upload": "Carica documento",
       "uploading": "Caricamento del documento",
       "search": "Cerca per nome",

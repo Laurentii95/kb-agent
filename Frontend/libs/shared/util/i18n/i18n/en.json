@@ -150,7 +150,6 @@
   "documents": {
     "collections": {
       "title": "Collections",
-      "listTitle": "Collection list",
       "create": "Create collection",
       "search": "Search by name",
       "empty": "No collections yet. Create one to organize your documents.",
@@ -187,7 +186,6 @@
     },
     "documents": {
       "title": "Documents",
-      "listTitle": "Document list",
       "upload": "Upload document",
       "uploading": "Uploading the document",
       "search": "Search by name",
