@@ -11,6 +11,7 @@ using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
+using Backend.Infrastructure.RealTime;
 
 const string ServiceName = "api";
 const string OpenApiDocumentGenerator = "GetDocument.Insider";
@@ -27,6 +28,7 @@ builder.Services.AddCurrentUser();
 builder.Services.AddIdentityAccounts();
 builder.Services.AddPersistence();
 builder.Services.AddObjectStorage();
+builder.Services.AddRealTime();
 if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 {
     builder.AddDataProtectionKeys();
@@ -54,5 +56,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapProbes();
 app.MapInternalApi();
+app.MapHub<DocumentsHub>(DocumentsHub.Path).RequireAuthorization();
 
 app.Run();

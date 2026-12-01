@@ -119,6 +119,7 @@ services:
       <<: *backend-env
       ASPNETCORE_URLS: http://+:5000
       ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
+      ConnectionStrings__Valkey: valkey:6379
       ObjectStorage__Endpoint: http://seaweedfs:8333
     ports: ["127.0.0.1:5000:5000"]
     volumes:
