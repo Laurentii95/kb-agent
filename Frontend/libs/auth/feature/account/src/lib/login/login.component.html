@@ -13,11 +13,12 @@
         autocomplete="username"
         [formField]="loginForm.email"
       />
-      @if (loginForm.email().errors()[0]; as error) {
+      @let emailError = loginForm.email().errors()[0];
+      @if (emailError) {
         <mat-error>{{
-          error.kind === serverError
-            ? error.message
-            : (error.message ?? '' | translate)
+          emailError.kind === serverError
+            ? emailError.message
+            : (emailError.message ?? '' | translate)
         }}</mat-error>
       }
     </mat-form-field>
@@ -30,11 +31,12 @@
         autocomplete="current-password"
         [formField]="loginForm.password"
       />
-      @if (loginForm.password().errors()[0]; as error) {
+      @let passwordError = loginForm.password().errors()[0];
+      @if (passwordError) {
         <mat-error>{{
-          error.kind === serverError
-            ? error.message
-            : (error.message ?? '' | translate)
+          passwordError.kind === serverError
+            ? passwordError.message
+            : (passwordError.message ?? '' | translate)
         }}</mat-error>
       }
     </mat-form-field>

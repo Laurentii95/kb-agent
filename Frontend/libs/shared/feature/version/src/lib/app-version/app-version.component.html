@@ -1,5 +1,6 @@
-@if (version(); as version) {
+@let appVersion = version();
+@if (appVersion) {
   <span class="text-label-small text-on-surface-variant">
-    {{ 'shared.version.label' | translate: { version } }}
+    {{ 'shared.version.label' | translate: { version: appVersion } }}
   </span>
 }

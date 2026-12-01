@@ -11,8 +11,9 @@
       autocomplete="current-password"
       [formField]="passwordForm.password"
     />
-    @if (passwordForm.password().errors()[0]; as error) {
-      <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+    @let passwordError = passwordForm.password().errors()[0];
+    @if (passwordError) {
+      <mat-error>{{ passwordError.message ?? '' | translate }}</mat-error>
     }
   </mat-form-field>
   <div class="flex flex-wrap justify-end gap-2">

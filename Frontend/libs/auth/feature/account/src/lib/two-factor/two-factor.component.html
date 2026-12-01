@@ -19,11 +19,12 @@
           'auth.account.fields.recoveryCode' | translate
         }}</mat-label>
         <input matInput autocomplete="off" [formField]="codeForm.code" />
-        @if (codeForm.code().errors()[0]; as error) {
+        @let codeError = codeForm.code().errors()[0];
+        @if (codeError) {
           <mat-error>{{
-            error.kind === serverError
-              ? error.message
-              : (error.message ?? '' | translate)
+            codeError.kind === serverError
+              ? codeError.message
+              : (codeError.message ?? '' | translate)
           }}</mat-error>
         }
       </mat-form-field>
@@ -39,11 +40,12 @@
           autocomplete="one-time-code"
           [formField]="codeForm.code"
         />
-        @if (codeForm.code().errors()[0]; as error) {
+        @let codeError = codeForm.code().errors()[0];
+        @if (codeError) {
           <mat-error>{{
-            error.kind === serverError
-              ? error.message
-              : (error.message ?? '' | translate)
+            codeError.kind === serverError
+              ? codeError.message
+              : (codeError.message ?? '' | translate)
           }}</mat-error>
         }
       </mat-form-field>

@@ -1,12 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  provideRouter,
-  Router,
-  RouterStateSnapshot,
-  UrlTree,
-} from '@angular/router';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { Session, SessionFacade } from '#kb-agent/auth/data-access/account';
 import { authGuard } from './auth.guard';
 import { guestGuard } from './guest.guard';
@@ -21,6 +16,12 @@ const SESSION: Session = {
   tenantRole: 'Owner',
 };
 
+const ROUTES: Routes = [
+  { path: '', canActivate: [authGuard], children: [] },
+  { path: 'collections', canActivate: [authGuard], children: [] },
+  { path: 'login', canActivate: [guestGuard], children: [] },
+];
+
 function setUp(loadedSession: Session | null): { load: () => Promise<void> } {
   const session = signal<Session | null>(null);
   const sessionFacade = {
@@ -32,52 +33,39 @@ function setUp(loadedSession: Session | null): { load: () => Promise<void> } {
   };
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter(ROUTES),
       { provide: SessionFacade, useValue: sessionFacade },
     ],
   });
   return sessionFacade;
 }
 
-function run(
-  guard: typeof authGuard,
-  url?: string,
-): Promise<boolean | UrlTree> {
-  return TestBed.runInInjectionContext(
-    () =>
-      guard(
-        {} as ActivatedRouteSnapshot,
-        { url } as RouterStateSnapshot,
-      ) as Promise<boolean | UrlTree>,
-  );
-}
-
-function urlOf(result: boolean | UrlTree): string {
-  return result instanceof UrlTree
-    ? TestBed.inject(Router).serializeUrl(result)
-    : String(result);
+async function navigate(url: string): Promise<string> {
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl(url);
+  return TestBed.inject(Router).url;
 }
 
 describe('authGuard', () => {
   it('lets a signed-in user in after reading the session', async () => {
     const sessionFacade = setUp(SESSION);
 
-    const result = await run(authGuard);
+    const url = await navigate('/collections');
 
     expect(sessionFacade.load).toHaveBeenCalledOnce();
-    expect(result).toBe(true);
+    expect(url).toBe('/collections');
   });
 
   it('sends an anonymous caller to the login page', async () => {
     setUp(null);
 
-    expect(urlOf(await run(authGuard))).toBe('/login');
+    expect(await navigate('/')).toBe('/login');
   });
 
   it('asks the login page to return to the requested page', async () => {
     setUp(null);
 
-    expect(urlOf(await run(authGuard, '/collections'))).toBe(
+    expect(await navigate('/collections')).toBe(
       '/login?returnUrl=%2Fcollections',
     );
   });
@@ -87,15 +75,15 @@ describe('guestGuard', () => {
   it('lets an anonymous caller in after reading the session', async () => {
     const sessionFacade = setUp(null);
 
-    const result = await run(guestGuard);
+    const url = await navigate('/login');
 
     expect(sessionFacade.load).toHaveBeenCalledOnce();
-    expect(result).toBe(true);
+    expect(url).toBe('/login');
   });
 
   it('sends a signed-in user to the home page', async () => {
     setUp(SESSION);
 
-    expect(urlOf(await run(guestGuard))).toBe('/');
+    expect(await navigate('/login')).toBe('/');
   });
 });

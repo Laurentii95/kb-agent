@@ -7,24 +7,27 @@
     <h2 class="text-title-medium m-0">
       {{ 'auth.profile.twoFactor.title' | translate }}
     </h2>
-    @if (recoveryCodes(); as codes) {
+    @let codes = recoveryCodes();
+    @let pendingSetup = setup();
+    @let currentProfile = profile();
+    @if (codes) {
       <kb-recovery-codes [codes]="codes" (saved)="hideRecoveryCodes()" />
-    } @else if (setup(); as setup) {
+    } @else if (pendingSetup) {
       <kb-two-factor-setup
-        [setup]="setup"
+        [setup]="pendingSetup"
         (enabled)="showRecoveryCodes($event)"
         (cancelled)="cancelSetup()"
         (failed)="shake()"
       />
-    } @else if (profile(); as profile) {
-      @if (profile.twoFactorEnabled) {
+    } @else if (currentProfile) {
+      @if (currentProfile.twoFactorEnabled) {
         <p class="m-0 text-body-medium">
           {{ 'auth.profile.twoFactor.enabled' | translate }}
         </p>
         <p class="m-0 text-body-medium">
           {{
             'auth.profile.twoFactor.recoveryCodesLeft'
-              | translate: { count: profile.recoveryCodesLeft }
+              | translate: { count: currentProfile.recoveryCodesLeft }
           }}
         </p>
         <kb-two-factor-manage
