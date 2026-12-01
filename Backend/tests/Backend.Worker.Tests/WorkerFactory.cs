@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Backend.Worker.Tests;
 
-/// <summary>The worker host of the tests, running jobs from its own empty database, sending emails to Mailpit, storing files in the shared test bucket and computing fake embeddings.</summary>
+/// <summary>The worker host of the tests, running jobs from its own empty database, sending emails to Mailpit, storing files in the shared test bucket, notifying through the shared Valkey server and computing fake embeddings.</summary>
 public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>The number of attempts after which a failing job is marked failed.</summary>
@@ -21,11 +21,14 @@ public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifeti
 
     private readonly SeaweedFsFixture _seaweedFs;
 
-    public WorkerFactory(PostgresFixture postgres, MailpitFixture mailpit, SeaweedFsFixture seaweedFs)
+    private readonly ValkeyFixture _valkey;
+
+    public WorkerFactory(PostgresFixture postgres, MailpitFixture mailpit, SeaweedFsFixture seaweedFs, ValkeyFixture valkey)
     {
         _postgres = postgres;
         _mailpit = mailpit;
         _seaweedFs = seaweedFs;
+        _valkey = valkey;
     }
 
     /// <summary>The embeddings the worker computes, which tests can make unavailable.</summary>
@@ -48,6 +51,7 @@ public sealed class WorkerFactory : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseSetting("Email:FromAddress", "noreply@kb-agent.test");
         builder.UseSetting("Email:FromName", "kb-agent tests");
         _seaweedFs.ConfigureHost(builder);
+        _valkey.ConfigureHost(builder);
         builder.UseSetting("Queue:MaxAttempts", MaxAttempts.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Queue:RetryDelay", "00:00:01");
         builder.UseSetting("Queue:PollingInterval", "00:00:00.100");

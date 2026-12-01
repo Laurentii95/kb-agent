@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Backend.Application.Common.Abstractions;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -13,7 +14,8 @@ public static class RealTimeExtensions
 
     /// <summary>
     /// Registers SignalR with enums as strings and the Valkey backplane, so a message sent by any process reaches the
-    /// clients connected to any API replica; options are validated at startup.
+    /// clients connected to any API replica, and the notifier of the document status changes; options are validated
+    /// at startup.
     /// </summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -34,6 +36,7 @@ public static class RealTimeExtensions
                 redis.Configuration = ConfigurationOptions.Parse(backplane.Value.Valkey);
                 redis.Configuration.ChannelPrefix = RedisChannel.Literal(ChannelPrefix);
             });
+        services.AddSingleton<IDocumentStatusNotifier, SignalRDocumentStatusNotifier>();
         return services;
     }
 }

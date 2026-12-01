@@ -5,16 +5,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Application.Documents.FailDocumentIngestion;
 
-/// <summary>Marks a document whose ingestion kept failing as failed, unless it was deleted or ingested in the meantime.</summary>
+/// <summary>
+/// Marks a document whose ingestion kept failing as failed, unless it was deleted or ingested in the meantime, and
+/// notifies it to the users watching the collection.
+/// </summary>
 public sealed class FailDocumentIngestionHandler : IRequestHandler<FailDocumentIngestionCommand>
 {
     private readonly IAppDbContext _dbContext;
 
+    private readonly IDocumentStatusNotifier _statusNotifier;
+
     private readonly TimeProvider _timeProvider;
 
-    public FailDocumentIngestionHandler(IAppDbContext dbContext, TimeProvider timeProvider)
+    public FailDocumentIngestionHandler(IAppDbContext dbContext, IDocumentStatusNotifier statusNotifier, TimeProvider timeProvider)
     {
         _dbContext = dbContext;
+        _statusNotifier = statusNotifier;
         _timeProvider = timeProvider;
     }
 
@@ -28,5 +34,6 @@ public sealed class FailDocumentIngestionHandler : IRequestHandler<FailDocumentI
 
         document.FailIngestion(DocumentFailureReason.ProcessingFailed, _timeProvider.GetUtcNow());
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await _statusNotifier.NotifyAsync(document, cancellationToken);
     }
 }

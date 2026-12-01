@@ -25,6 +25,7 @@ public sealed class FailDocumentIngestionHandlerTests(PostgresFixture postgres) 
 
         (await _records.IngestionOfAsync(document.Id)).Should().Equal(
             (DocumentStatus.Failed, (DocumentLanguage?)null, DocumentFailureReason.ProcessingFailed));
+        _jobs.StatusNotifier.Of(document.Id).Should().Equal((DocumentStatus.Failed, DocumentFailureReason.ProcessingFailed));
     }
 
     [Fact]
@@ -35,6 +36,7 @@ public sealed class FailDocumentIngestionHandlerTests(PostgresFixture postgres) 
         await _jobs.RunJobAsync(new FailDocumentIngestionCommand(owner.ActiveTenantId, document.Id));
 
         (await _records.IngestionOfAsync(document.Id)).Single().Status.Should().Be(DocumentStatus.Ready);
+        _jobs.StatusNotifier.Of(document.Id).Should().BeEmpty();
     }
 
     private async Task<(TestUser Owner, Document Document)> CreateDocumentAsync(DocumentStatus status)

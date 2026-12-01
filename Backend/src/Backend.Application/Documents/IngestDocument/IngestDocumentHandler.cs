@@ -13,7 +13,8 @@ namespace Backend.Application.Documents.IngestDocument;
 /// <summary>
 /// Extracts the text of a document, detects its language, splits it into chunks and stores them with their embeddings,
 /// then marks the document ready; a document that cannot be ingested is marked failed with the reason. Failures outside
-/// the document, such as an unavailable service, are thrown, so the job is retried.
+/// the document, such as an unavailable service, are thrown, so the job is retried. Every saved status is notified to
+/// the users watching the collection.
 /// </summary>
 public sealed partial class IngestDocumentHandler : IRequestHandler<IngestDocumentCommand>
 {
@@ -44,6 +45,8 @@ public sealed partial class IngestDocumentHandler : IRequestHandler<IngestDocume
 
     private readonly IDocumentChunkStore _chunkStore;
 
+    private readonly IDocumentStatusNotifier _statusNotifier;
+
     private readonly TimeProvider _timeProvider;
 
     private readonly ILogger<IngestDocumentHandler> _logger;
@@ -56,6 +59,7 @@ public sealed partial class IngestDocumentHandler : IRequestHandler<IngestDocume
         TextChunker textChunker,
         IEmbeddingProvider embeddingProvider,
         IDocumentChunkStore chunkStore,
+        IDocumentStatusNotifier statusNotifier,
         TimeProvider timeProvider,
         ILogger<IngestDocumentHandler> logger)
     {
@@ -66,6 +70,7 @@ public sealed partial class IngestDocumentHandler : IRequestHandler<IngestDocume
         _textChunker = textChunker;
         _embeddingProvider = embeddingProvider;
         _chunkStore = chunkStore;
+        _statusNotifier = statusNotifier;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -82,6 +87,7 @@ public sealed partial class IngestDocumentHandler : IRequestHandler<IngestDocume
         Activity.Current?.SetTag(DocumentIdTag, document.Id);
         document.StartIngestion(_timeProvider.GetUtcNow());
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await _statusNotifier.NotifyAsync(document, cancellationToken);
 
         var failure = await IngestAsync(document, cancellationToken);
         if (failure is { } reason)
@@ -91,6 +97,7 @@ public sealed partial class IngestDocumentHandler : IRequestHandler<IngestDocume
         }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await _statusNotifier.NotifyAsync(document, cancellationToken);
         Duration.Record(
             _timeProvider.GetElapsedTime(startedAt).TotalSeconds,
             new KeyValuePair<string, object?>(OutcomeTag, failure?.ToString() ?? ReadyOutcome));
