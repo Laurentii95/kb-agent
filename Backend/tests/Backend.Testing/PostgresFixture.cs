@@ -3,6 +3,7 @@ using Backend.Domain.Documents;
 using Backend.Domain.Tenants;
 using Backend.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -49,8 +50,10 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     /// <summary>Creates a context connected as the application role, acting as the given user.</summary>
     /// <param name="user">The caller; its tenant drives the query filters and Row-Level Security.</param>
+    /// <param name="loggerFactory">The loggers the context writes its logs to; none when not given.</param>
     /// <returns>A new context, owned by the caller.</returns>
-    public AppDbContext CreateDbContext(TestUser user) => CreateContext(ApplicationConnectionString, user);
+    public AppDbContext CreateDbContext(TestUser user, ILoggerFactory? loggerFactory = null) =>
+        CreateContext(ApplicationConnectionString, user, loggerFactory);
 
     /// <summary>Creates a context connected as the schema owner, which Row-Level Security does not apply to.</summary>
     /// <param name="user">The caller; its tenant drives the query filters only.</param>
@@ -158,10 +161,17 @@ public sealed class PostgresFixture : IAsyncLifetime
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
-    private static AppDbContext CreateContext(string connectionString, TestUser user) =>
-        new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(connectionString, npgsql => npgsql.ConfigureDataSource(dataSource => dataSource.UseVector()))
-            .Options, user);
+    private static AppDbContext CreateContext(string connectionString, TestUser user, ILoggerFactory? loggerFactory = null)
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(connectionString, npgsql => npgsql.ConfigureDataSource(dataSource => dataSource.UseVector()));
+        if (loggerFactory is not null)
+        {
+            options.UseLoggerFactory(loggerFactory);
+        }
+
+        return new AppDbContext(options.Options, user);
+    }
 
     private async Task MigrateAsync(string connectionString)
     {

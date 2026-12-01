@@ -654,6 +654,7 @@
       "backend.testing": {
         "type": "Project",
         "dependencies": {
+          "AwesomeAssertions": "[9.6.0, )",
           "Backend.Infrastructure": "[0.0.0, )",
           "Testcontainers.PostgreSql": "[4.16.0, )",
           "xunit.v3.extensibility.core": "[4.0.3, )"
