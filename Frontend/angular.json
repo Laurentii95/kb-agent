@@ -678,6 +678,32 @@
           }
         }
       }
+    },
+    "documents-ui-documents": {
+      "projectType": "library",
+      "root": "libs/documents/ui/documents",
+      "sourceRoot": "libs/documents/ui/documents/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/documents/ui/documents/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/documents/ui/documents/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/documents/ui/documents/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }

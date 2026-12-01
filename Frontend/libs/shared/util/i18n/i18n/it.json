@@ -211,6 +211,12 @@
         "Ready": "Pronto",
         "Failed": "Non riuscito"
       },
+      "failureReasons": {
+        "FileMissing": "Il file non è più disponibile.",
+        "Unreadable": "Il file è danneggiato, protetto o non leggibile.",
+        "NoText": "Il file non contiene testo da cercare.",
+        "ProcessingFailed": "L'elaborazione non è riuscita; ricarica il file più tardi."
+      },
       "size": {
         "kilobytes": "{{value}} KB",
         "megabytes": "{{value}} MB"
