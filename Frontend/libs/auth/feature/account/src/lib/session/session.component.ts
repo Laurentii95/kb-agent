@@ -11,7 +11,6 @@ import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
   selector: 'kb-session',
   imports: [MatCard, MatCardContent, PageHeaderComponent, TranslatePipe],
   templateUrl: './session.component.html',
-  styleUrl: './session.component.scss',
 })
 export class SessionComponent {
   protected readonly session = this._sessionFacade.session;
