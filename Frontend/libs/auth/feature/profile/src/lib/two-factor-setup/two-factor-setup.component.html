@@ -26,8 +26,9 @@
       autocomplete="one-time-code"
       [formField]="codeForm.code"
     />
-    @if (codeForm.code().errors()[0]; as error) {
-      <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+    @let codeError = codeForm.code().errors()[0];
+    @if (codeError) {
+      <mat-error>{{ codeError.message ?? '' | translate }}</mat-error>
     }
   </mat-form-field>
   <div class="flex justify-end gap-2">

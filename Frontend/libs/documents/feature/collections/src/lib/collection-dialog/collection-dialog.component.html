@@ -19,8 +19,9 @@
         'documents.collections.fields.name' | translate
       }}</mat-label>
       <input matInput cdkFocusInitial [formField]="collectionForm.name" />
-      @if (collectionForm.name().errors()[0]; as error) {
-        <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+      @let nameError = collectionForm.name().errors()[0];
+      @if (nameError) {
+        <mat-error>{{ nameError.message ?? '' | translate }}</mat-error>
       }
     </mat-form-field>
     <mat-form-field>
@@ -33,8 +34,9 @@
         rows="3"
         [formField]="collectionForm.description"
       ></textarea>
-      @if (collectionForm.description().errors()[0]; as error) {
-        <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+      @let descriptionError = collectionForm.description().errors()[0];
+      @if (descriptionError) {
+        <mat-error>{{ descriptionError.message ?? '' | translate }}</mat-error>
       }
     </mat-form-field>
   </mat-dialog-content>

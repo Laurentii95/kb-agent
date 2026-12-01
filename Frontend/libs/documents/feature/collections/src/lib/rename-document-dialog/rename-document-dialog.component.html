@@ -12,8 +12,9 @@
       <mat-icon matPrefix>description</mat-icon>
       <mat-label>{{ 'documents.documents.fields.name' | translate }}</mat-label>
       <input matInput cdkFocusInitial [formField]="documentForm.name" />
-      @if (documentForm.name().errors()[0]; as error) {
-        <mat-error>{{ error.message ?? '' | translate }}</mat-error>
+      @let nameError = documentForm.name().errors()[0];
+      @if (nameError) {
+        <mat-error>{{ nameError.message ?? '' | translate }}</mat-error>
       }
     </mat-form-field>
   </mat-dialog-content>

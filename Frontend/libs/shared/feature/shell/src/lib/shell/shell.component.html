@@ -9,7 +9,8 @@
     <mat-icon>menu</mat-icon>
   </button>
   <span class="text-title-large">kb-agent</span>
-  @if (appTitle(); as title) {
+  @let title = appTitle();
+  @if (title) {
     @if (!handset()) {
       <span class="text-title-medium">{{ title | translate }}</span>
     }
