@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { DocumentsApiService } from './documents-api.service';
+import { DocumentsHubService } from './documents-hub.service';
 import { DEFAULT_DOCUMENTS_QUERY, DocumentsFacade } from './documents.facade';
 import { DocumentResponse } from './schemas/document.schema';
+import { DocumentStatusChangedMessage } from './schemas/document-status-changed.schema';
 import { SearchDocumentsResponse } from './schemas/search-documents.schema';
 
 const COLLECTION_ID = '0193a5b2-7c1d-7e4f-8a9b-0c1d2e3f4a5c';
@@ -47,9 +49,31 @@ function fakeApi(pages: SearchDocumentsResponse[]) {
   } satisfies DocumentsApi;
 }
 
-function createFacade(api: DocumentsApi): DocumentsFacade {
+type DocumentsHub = Pick<DocumentsHubService, 'watch' | 'unwatch'>;
+
+function fakeHub() {
+  let listener: ((change: DocumentStatusChangedMessage) => void) | null = null;
+  return {
+    watch: vi.fn<DocumentsHub['watch']>((_collectionId, received) => {
+      listener = received;
+      return Promise.resolve();
+    }),
+    unwatch: vi.fn<DocumentsHub['unwatch']>(() => Promise.resolve()),
+    emit: (change: DocumentStatusChangedMessage) => listener?.(change),
+  } satisfies DocumentsHub & {
+    emit: (change: DocumentStatusChangedMessage) => void;
+  };
+}
+
+function createFacade(
+  api: DocumentsApi,
+  hub: DocumentsHub = fakeHub(),
+): DocumentsFacade {
   TestBed.configureTestingModule({
-    providers: [{ provide: DocumentsApiService, useValue: api }],
+    providers: [
+      { provide: DocumentsApiService, useValue: api },
+      { provide: DocumentsHubService, useValue: hub },
+    ],
   });
   return TestBed.inject(DocumentsFacade);
 }
@@ -68,6 +92,44 @@ describe('DocumentsFacade', () => {
     expect(facade.documents()).toEqual([DOCUMENT]);
     expect(facade.totalCount()).toBe(41);
     expect(facade.query()).toEqual(DEFAULT_DOCUMENTS_QUERY);
+  });
+
+  it('applies the status changes of the open collection to its documents', async () => {
+    const hub = fakeHub();
+    const facade = createFacade(fakeApi([page([DOCUMENT])]), hub);
+    await facade.open(COLLECTION_ID);
+
+    hub.emit({
+      documentId: DOCUMENT.id,
+      collectionId: COLLECTION_ID,
+      status: 'Failed',
+      failureReason: 'NoText',
+      version: 815,
+    });
+
+    expect(hub.watch.mock.lastCall?.[0]).toBe(COLLECTION_ID);
+    expect(facade.documents()).toEqual([
+      { ...DOCUMENT, status: 'Failed', failureReason: 'NoText', version: 815 },
+    ]);
+  });
+
+  it('loads the documents even when their progress cannot be followed', async () => {
+    const hub = fakeHub();
+    hub.watch.mockRejectedValueOnce(new Error('unreachable'));
+    const facade = createFacade(fakeApi([page([DOCUMENT])]), hub);
+
+    await expect(facade.open(COLLECTION_ID)).rejects.toThrow('unreachable');
+    expect(facade.documents()).toEqual([DOCUMENT]);
+  });
+
+  it('stops following the progress when closed', async () => {
+    const hub = fakeHub();
+    const facade = createFacade(fakeApi([]), hub);
+    await facade.open(COLLECTION_ID);
+
+    await facade.close();
+
+    expect(hub.unwatch).toHaveBeenCalled();
   });
 
   it('sends the trimmed text of the search', async () => {
