@@ -172,12 +172,12 @@ kubectl apply -f Infra/.k8s/base/namespace.yaml                  # the secrets b
 
 The first `apply` of the platform may report that the `Gateway` kind is unknown: k3s installs the Gateway API definitions a few seconds after the cluster starts. Running the command again fixes it.
 
-The packaging never creates secrets: it reads them from Secrets created beforehand, by hand locally. The database has two roles, whose passwords CloudNativePG reads from two `basic-auth` Secrets; the application reads its connection strings, the [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest) certificate, the MediatR license key and the object storage credentials from `kb-agent-secrets`. SeaweedFS reads the same credentials from `kb-agent-seaweedfs`. Values are generated or read from the terminal, never echoed:
+The packaging never creates secrets: it reads them from Secrets created beforehand, by hand locally. The database has two roles, whose passwords CloudNativePG reads from two `basic-auth` Secrets; the application reads its connection strings, the [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest) certificate, the MediatR license key, the object storage credentials and the Valkey connection string from `kb-agent-secrets`. SeaweedFS reads the same credentials from `kb-agent-seaweedfs`, Valkey its password from `kb-agent-valkey`. Values are generated or read from the terminal, never echoed:
 
 ```bash
 read -rs -p "MediatR license key: " key && echo
 migrations=$(openssl rand -hex 24) application=$(openssl rand -hex 24) dir=$(mktemp -d)
-s3access=$(openssl rand -hex 12) s3secret=$(openssl rand -hex 24)
+s3access=$(openssl rand -hex 12) s3secret=$(openssl rand -hex 24) valkey=$(openssl rand -hex 24)
 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=kb-agent data protection" \
   -keyout "$dir/key.pem" -out "$dir/cert.pem"
 
@@ -192,12 +192,14 @@ kubectl -n kb-agent create secret generic kb-agent-secrets \
   --from-file=DataProtection__CertificatePem="$dir/cert.pem" \
   --from-file=DataProtection__PrivateKeyPem="$dir/key.pem" \
   --from-literal=ObjectStorage__AccessKey="$s3access" \
-  --from-literal=ObjectStorage__SecretKey="$s3secret"
+  --from-literal=ObjectStorage__SecretKey="$s3secret" \
+  --from-literal=ConnectionStrings__Valkey="valkey:6379,password=$valkey"
 kubectl -n kb-agent create secret generic kb-agent-seaweedfs --from-literal=s3.json="$(printf \
   '{"identities":[{"name":"kb-agent","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' \
   "$s3access" "$s3secret")"
+kubectl -n kb-agent create secret generic kb-agent-valkey --from-literal=password="$valkey"
 
-rm -r "$dir"; unset key migrations application dir s3access s3secret
+rm -r "$dir"; unset key migrations application dir s3access s3secret valkey
 kubectl apply -k Infra/.k8s/overlays/local
 ```
 
@@ -210,6 +212,8 @@ kubectl -n kb-agent wait --for=condition=complete job/migrations --timeout=5m
 ```
 
 A cluster created before object storage existed lacks the object storage keys in `kb-agent-secrets` and the `kb-agent-seaweedfs` Secret: create the two keys and the Secret as above (`kubectl -n kb-agent delete secret kb-agent-secrets`, then create it again with every key), then apply the overlay again.
+
+A cluster created before Valkey existed lacks the `ConnectionStrings__Valkey` key in `kb-agent-secrets` and the `kb-agent-valkey` Secret: create them as above, then apply the overlay again.
 
 A database created before the two roles existed must be recreated once (this deletes its data): `kubectl -n kb-agent delete cluster kbagent-db`, then delete its volume (`kubectl -n kb-agent delete pvc -l cnpg.io/cluster=kbagent-db`) and apply the overlay again.
 
