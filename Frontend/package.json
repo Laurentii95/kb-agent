@@ -68,5 +68,8 @@
     "esbuild": false,
     "lmdb": false,
     "msgpackr-extract": false
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2"
   }
 }
