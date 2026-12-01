@@ -35,7 +35,7 @@ public sealed class DocumentChunkStore : IDocumentChunkStore
                 $"Every chunk needs one embedding of {EmbeddingDimensions} dimensions.", nameof(embeddings));
         }
 
-        var searchConfiguration = SearchConfigurationOf(language);
+        var searchConfiguration = TextSearchConfigurations.Of(language);
         await _dbContext.Database.CreateExecutionStrategy().ExecuteAsync(
             async token =>
             {
@@ -61,14 +61,4 @@ public sealed class DocumentChunkStore : IDocumentChunkStore
                     to_tsvector({searchConfiguration}::regconfig, {chunk.Content}), {new NpgsqlParameter<Vector> { TypedValue = embedding }}, {embeddingModel})
             """,
             cancellationToken);
-
-    private static string SearchConfigurationOf(DocumentLanguage language) => language switch
-    {
-        DocumentLanguage.Italian => "italian",
-        DocumentLanguage.German => "german",
-        DocumentLanguage.Spanish => "spanish",
-        DocumentLanguage.English => "english",
-        DocumentLanguage.Other => "simple",
-        _ => throw new ArgumentOutOfRangeException(nameof(language), language, "Unknown document language."),
-    };
 }
