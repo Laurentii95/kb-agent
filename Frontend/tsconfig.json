@@ -145,6 +145,12 @@
     },
     {
       "path": "./libs/documents/data-access/documents/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/documents/ui/documents/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/documents/ui/documents/tsconfig.spec.json"
     }
   ]
 }

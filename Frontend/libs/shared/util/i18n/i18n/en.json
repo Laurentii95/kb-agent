@@ -211,6 +211,12 @@
         "Ready": "Ready",
         "Failed": "Failed"
       },
+      "failureReasons": {
+        "FileMissing": "The file is no longer available.",
+        "Unreadable": "The file is damaged, protected or not readable.",
+        "NoText": "The file contains no text to search.",
+        "ProcessingFailed": "The processing failed; upload the file again later."
+      },
       "size": {
         "kilobytes": "{{value}} KB",
         "megabytes": "{{value}} MB"

@@ -1,0 +1,23 @@
+<div class="flex flex-col" role="status">
+  <span class="flex items-center gap-1">
+    @switch (stage()) {
+      @case ('running') {
+        <mat-progress-spinner
+          mode="indeterminate"
+          aria-hidden="true"
+          [diameter]="spinnerDiameter"
+        />
+      }
+      @case ('completed') {
+        <mat-icon class="text-on-surface-variant">check_circle</mat-icon>
+      }
+      @case ('failed') {
+        <mat-icon class="text-error">error</mat-icon>
+      }
+    }
+    <span>{{ label() }}</span>
+  </span>
+  @if (reason() !== null) {
+    <span class="text-on-surface-variant text-body-small">{{ reason() }}</span>
+  }
+</div>

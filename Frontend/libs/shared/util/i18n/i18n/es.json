@@ -211,6 +211,12 @@
         "Ready": "Listo",
         "Failed": "Fallido"
       },
+      "failureReasons": {
+        "FileMissing": "El archivo ya no está disponible.",
+        "Unreadable": "El archivo está dañado, protegido o no se puede leer.",
+        "NoText": "El archivo no contiene texto para buscar.",
+        "ProcessingFailed": "El procesamiento ha fallado; vuelve a subir el archivo más tarde."
+      },
       "size": {
         "kilobytes": "{{value}} KB",
         "megabytes": "{{value}} MB"

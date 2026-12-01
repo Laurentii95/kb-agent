@@ -50,6 +50,7 @@ function fakeDocumentsFacade(documents: CollectionDocument[]) {
     loading: signal(false).asReadonly(),
     uploading: signal(false).asReadonly(),
     open: vi.fn(() => Promise.resolve()),
+    close: vi.fn(() => Promise.resolve()),
     search: vi.fn((next: DocumentsQuery) => {
       query.set(next);
       return Promise.resolve();
@@ -65,7 +66,7 @@ async function renderPage(
 ) {
   const documentsFacade = fakeDocumentsFacade(documents);
   const collectionsFacade = { read: vi.fn(() => Promise.resolve(collection)) };
-  await render(CollectionDocumentsComponent, {
+  const { fixture } = await render(CollectionDocumentsComponent, {
     providers: [
       provideTranslateService(),
       {
@@ -80,7 +81,7 @@ async function renderPage(
       { provide: DocumentsFacade, useValue: documentsFacade },
     ],
   });
-  return { documentsFacade, collectionsFacade };
+  return { documentsFacade, collectionsFacade, fixture };
 }
 
 function rowOf(name: string): HTMLElement {
@@ -109,6 +110,26 @@ describe('CollectionDocumentsComponent', () => {
     expect(row.getByText('documents.documents.formats.Pdf')).toBeTruthy();
     expect(row.getByText('documents.documents.size.megabytes')).toBeTruthy();
     expect(row.getByText('documents.documents.statuses.Pending')).toBeTruthy();
+  });
+
+  it('shows why the ingestion of a failed document failed', async () => {
+    await renderPage([
+      { ...DOCUMENT, status: 'Failed', failureReason: 'Unreadable' },
+    ]);
+
+    const row = within(rowOf('Contract.pdf'));
+    expect(row.getByText('documents.documents.statuses.Failed')).toBeTruthy();
+    expect(
+      row.getByText('documents.documents.failureReasons.Unreadable'),
+    ).toBeTruthy();
+  });
+
+  it('stops following the progress when the page is left', async () => {
+    const { documentsFacade, fixture } = await renderPage([]);
+
+    fixture.destroy();
+
+    expect(documentsFacade.close).toHaveBeenCalled();
   });
 
   it('uploads the file the user chooses', async () => {

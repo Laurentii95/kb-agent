@@ -1,4 +1,11 @@
-import { Component, computed, OnInit, Signal, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  OnDestroy,
+  OnInit,
+  Signal,
+  signal,
+} from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -38,10 +45,12 @@ import {
   DocumentsQuery,
 } from '#kb-agent/documents/data-access/documents';
 import { COLLECTION_ID_PARAM } from '#kb-agent/documents/feature/collections/routing';
+import { DocumentStatusComponent } from '#kb-agent/documents/ui/documents';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
 import { DeleteDocumentDialogComponent } from '../delete-document-dialog/delete-document-dialog.component';
 import { RenameDocumentDialogComponent } from '../rename-document-dialog/rename-document-dialog.component';
 import { DocumentSize, documentSize } from './document-size';
+import { DocumentStatusView, documentStatusView } from './document-status-view';
 
 const PAGE_SIZES = [10, 20, 50] as const;
 const NAME_COLUMN = 'name';
@@ -50,8 +59,8 @@ const DESCENDING = 'desc';
 const ACCEPTED_FILES = '.pdf,.docx,.txt,.md';
 
 /**
- * The page of a collection: its documents, searched by name, sorted and paged, with their upload, renaming and
- * deletion for the contributors and the managers of the collection.
+ * The page of a collection: its documents, searched by name, sorted and paged, with the progress of their ingestion,
+ * and their upload, renaming and deletion for the contributors and the managers of the collection.
  */
 @Component({
   selector: 'kb-collection-documents',
@@ -80,12 +89,13 @@ const ACCEPTED_FILES = '.pdf,.docx,.txt,.md';
     MatSortHeader,
     MatTable,
     MatTooltip,
+    DocumentStatusComponent,
     PageHeaderComponent,
     TranslatePipe,
   ],
   templateUrl: './collection-documents.component.html',
 })
-export class CollectionDocumentsComponent implements OnInit {
+export class CollectionDocumentsComponent implements OnInit, OnDestroy {
   protected readonly documents = this._documentsFacade.documents;
   protected readonly totalCount = this._documentsFacade.totalCount;
   protected readonly query = this._documentsFacade.query;
@@ -140,6 +150,10 @@ export class CollectionDocumentsComponent implements OnInit {
     void this._documentsFacade.open(collectionId).catch(() => undefined);
   }
 
+  public ngOnDestroy(): void {
+    void this._documentsFacade.close().catch(() => undefined);
+  }
+
   protected search(event: Event, text: string): void {
     event.preventDefault();
     void this._load({ search: text, offset: 0 });
@@ -166,6 +180,10 @@ export class CollectionDocumentsComponent implements OnInit {
 
   protected sizeOf(document: CollectionDocument): DocumentSize {
     return documentSize(document.sizeBytes);
+  }
+
+  protected statusOf(document: CollectionDocument): DocumentStatusView {
+    return documentStatusView(document);
   }
 
   protected rename(document: CollectionDocument): void {
