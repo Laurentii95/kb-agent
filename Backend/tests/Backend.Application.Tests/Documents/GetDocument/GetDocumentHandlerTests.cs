@@ -28,6 +28,19 @@ public sealed class GetDocumentHandlerTests(PostgresFixture postgres) : IAsyncDi
     }
 
     [Fact]
+    public async Task Returns_the_failure_reason_when_the_ingestion_failed()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var collection = await postgres.CreateCollectionAsync(owner, [(owner, GrantLevel.Manager)]);
+        var document = await postgres.CreateDocumentAsync(owner, collection);
+        await postgres.SetDocumentStatusAsync(document, DocumentStatus.Failed, DocumentFailureReason.NoText);
+
+        var result = await Caller.SendAsAsync(owner, new GetDocumentQuery(document.Id));
+
+        result.Value.Should().BeEquivalentTo(new { Status = DocumentStatus.Failed, FailureReason = DocumentFailureReason.NoText });
+    }
+
+    [Fact]
     public async Task Fails_as_not_found_when_the_caller_has_no_grant_on_the_collection()
     {
         var owner = await postgres.CreateTenantAsync();

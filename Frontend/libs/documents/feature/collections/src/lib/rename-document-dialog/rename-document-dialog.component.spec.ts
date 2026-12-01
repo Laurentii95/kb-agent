@@ -17,6 +17,7 @@ const DOCUMENT: CollectionDocument = {
   format: 'Pdf',
   sizeBytes: 2048,
   status: 'Ready',
+  failureReason: null,
   access: 'Manager',
   createdAt: '2026-11-29T10:00:00+00:00',
   updatedAt: '2026-11-29T10:00:00+00:00',

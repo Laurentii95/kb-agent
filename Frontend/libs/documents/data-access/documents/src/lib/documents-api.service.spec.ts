@@ -16,6 +16,7 @@ const DOCUMENT = {
   format: 'Pdf',
   sizeBytes: 2048,
   status: 'Pending',
+  failureReason: null,
   access: 'Manager',
   createdAt: '2026-11-29T10:00:00+00:00',
   updatedAt: '2026-11-29T10:00:00+00:00',

@@ -32,6 +32,7 @@ public static class SearchDocuments
     /// <param name="Format">The format of the file.</param>
     /// <param name="SizeBytes">The size of the file.</param>
     /// <param name="Status">The stage of its ingestion.</param>
+    /// <param name="FailureReason">Why the ingestion failed; null unless the document is failed.</param>
     /// <param name="Access">The level of access of the caller, through the collection.</param>
     /// <param name="CreatedAt">When the document was uploaded.</param>
     /// <param name="UpdatedAt">When the document was last changed.</param>
@@ -43,6 +44,7 @@ public static class SearchDocuments
         DocumentFormat Format,
         long SizeBytes,
         DocumentStatus Status,
+        DocumentFailureReason? FailureReason,
         GrantLevel Access,
         DateTimeOffset CreatedAt,
         DateTimeOffset UpdatedAt,
@@ -80,5 +82,5 @@ public static class SearchDocuments
 
     private static Item ToItem(DocumentDto document) =>
         new(document.Id, document.CollectionId, document.Name, document.Format, document.SizeBytes, document.Status,
-            document.Access, document.CreatedAt, document.UpdatedAt, document.Version);
+            document.FailureReason, document.Access, document.CreatedAt, document.UpdatedAt, document.Version);
 }

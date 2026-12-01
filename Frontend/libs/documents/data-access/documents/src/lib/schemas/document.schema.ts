@@ -9,6 +9,14 @@ export const DOCUMENT_STATUSES = [
 ] as const;
 export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 
+export const DOCUMENT_FAILURE_REASONS = [
+  'FileMissing',
+  'Unreadable',
+  'NoText',
+  'ProcessingFailed',
+] as const;
+export type DocumentFailureReason = (typeof DOCUMENT_FAILURE_REASONS)[number];
+
 export const DOCUMENT_FORMATS = ['Pdf', 'Docx', 'Text', 'Markdown'] as const;
 export type DocumentFormat = (typeof DOCUMENT_FORMATS)[number];
 
@@ -19,6 +27,7 @@ export const DOCUMENT_RESPONSE = z.object({
   format: z.enum(DOCUMENT_FORMATS),
   sizeBytes: z.int().nonnegative(),
   status: z.enum(DOCUMENT_STATUSES),
+  failureReason: z.enum(DOCUMENT_FAILURE_REASONS).nullable(),
   access: z.enum(GRANT_LEVELS),
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),

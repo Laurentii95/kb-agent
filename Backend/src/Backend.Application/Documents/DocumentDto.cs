@@ -10,6 +10,7 @@ namespace Backend.Application.Documents;
 /// <param name="Format">The format of the file.</param>
 /// <param name="SizeBytes">The size of the file.</param>
 /// <param name="Status">The stage of its ingestion.</param>
+/// <param name="FailureReason">Why the ingestion failed; null unless the document is failed.</param>
 /// <param name="Access">The level of access of the current user, through the collection.</param>
 /// <param name="CreatedAt">When the document was uploaded.</param>
 /// <param name="UpdatedAt">When the document was last changed.</param>
@@ -21,6 +22,7 @@ public sealed record DocumentDto(
     DocumentFormat Format,
     long SizeBytes,
     DocumentStatus Status,
+    DocumentFailureReason? FailureReason,
     GrantLevel Access,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
@@ -32,5 +34,5 @@ public sealed record DocumentDto(
     /// <returns>The description of the document.</returns>
     public static DocumentDto From(Document document, GrantLevel access) =>
         new(document.Id, document.CollectionId, document.Name, document.Format, document.SizeBytes, document.Status,
-            access, document.CreatedAt, document.UpdatedAt, document.Version);
+            document.FailureReason, access, document.CreatedAt, document.UpdatedAt, document.Version);
 }
