@@ -140,6 +140,7 @@ services:
       <<: *backend-env
       ASPNETCORE_URLS: http://+:5001
       ConnectionStrings__Default: Host=postgres;Database=kbagent;Username=application;Password=application
+      ConnectionStrings__Valkey: valkey:6379
       Email__Host: mailpit
       Embeddings__Endpoint: http://embeddings:8080
       ObjectStorage__Endpoint: http://seaweedfs:8333

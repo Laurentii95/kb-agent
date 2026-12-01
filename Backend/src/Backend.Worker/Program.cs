@@ -11,6 +11,7 @@ using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.Queue;
+using Backend.Infrastructure.RealTime;
 using Backend.Worker.Jobs;
 
 const string ServiceName = "worker";
@@ -25,6 +26,7 @@ builder.Services.AddObjectStorage();
 builder.Services.AddEmail();
 builder.Services.AddEmbeddings();
 builder.Services.AddIngestion();
+builder.Services.AddRealTime();
 builder.Services.AddJobConsumer();
 builder.Services.AddJob<SendEmailCommand>();
 builder.Services.AddJob<IngestDocumentCommand, FailDocumentIngestionCommand>();

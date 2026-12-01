@@ -37,6 +37,28 @@ public sealed class IngestDocumentHandlerTests(PostgresFixture postgres, Seaweed
     }
 
     [Fact]
+    public async Task Notifies_the_processing_and_ready_statuses()
+    {
+        var (owner, document) = await UploadAsync(DocumentFiles.Text("contract.md", EnglishText));
+
+        await Jobs.RunJobAsync(new IngestDocumentCommand(owner.ActiveTenantId, document));
+
+        Jobs.StatusNotifier.Of(document).Should().Equal(
+            (DocumentStatus.Processing, (DocumentFailureReason?)null), (DocumentStatus.Ready, (DocumentFailureReason?)null));
+    }
+
+    [Fact]
+    public async Task Notifies_the_failure_reason_of_a_document_that_cannot_be_ingested()
+    {
+        var (owner, document) = await UploadAsync(DocumentFiles.Text("empty.txt", " \n\n \n"));
+
+        await Jobs.RunJobAsync(new IngestDocumentCommand(owner.ActiveTenantId, document));
+
+        Jobs.StatusNotifier.Of(document).Should().Equal(
+            (DocumentStatus.Processing, (DocumentFailureReason?)null), (DocumentStatus.Failed, DocumentFailureReason.NoText));
+    }
+
+    [Fact]
     public async Task Marks_a_damaged_document_failed_as_unreadable()
     {
         var (owner, document) = await UploadAsync(DocumentFiles.Create("damaged.pdf", DocumentFiles.PdfContent));

@@ -21,7 +21,7 @@ namespace Backend.Testing;
 
 /// <summary>
 /// The use cases of the API, or the background jobs of the worker, with their real dependencies, run against the shared
-/// test database and, when given, the shared test bucket.
+/// test database and, when given, the shared test bucket; document status changes are recorded instead of sent.
 /// </summary>
 public sealed class ApplicationHost : IAsyncDisposable
 {
@@ -35,6 +35,9 @@ public sealed class ApplicationHost : IAsyncDisposable
     public const string TwoFactorIssuer = "kb-agent.test";
 
     private readonly ServiceProvider _provider;
+
+    /// <summary>The document status changes notified by the use cases and jobs.</summary>
+    public RecordingDocumentStatusNotifier StatusNotifier { get; } = new();
 
     /// <summary>Creates the host of the use cases or of the background jobs.</summary>
     /// <param name="postgres">The shared test database.</param>
@@ -66,6 +69,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddPersistence();
         services.AddIdentityAccounts();
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        services.AddSingleton<IDocumentStatusNotifier>(StatusNotifier);
         if (seaweedFs is not null)
         {
             services.AddObjectStorage();
