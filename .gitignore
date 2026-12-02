@@ -1,3 +1,4 @@
 .claude/contexts/
 .claude/scratchpad/
 Backend/artifacts/
+.claude/settings.local.json
