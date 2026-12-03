@@ -109,6 +109,17 @@
               [attr.aria-label]="'documents.collections.actions' | translate"
             ></th>
             <td mat-cell *matCellDef="let collection" class="text-end nowrap">
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="
+                  'documents.collections.details.show' | translate
+                "
+                [matTooltip]="'documents.collections.details.show' | translate"
+                (click)="showDetails(collection)"
+              >
+                <mat-icon>right_panel_open</mat-icon>
+              </button>
               @if (collection.access === 'Manager') {
                 <button
                   matIconButton
@@ -136,7 +147,12 @@
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
-          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columns"
+            class="clickable"
+            (click)="showDetailsOfRow($event, row)"
+          ></tr>
         </table>
       </div>
       <mat-paginator

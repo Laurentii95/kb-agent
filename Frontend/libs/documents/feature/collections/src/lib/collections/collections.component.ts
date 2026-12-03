@@ -36,15 +36,17 @@ import { BadgeComponent } from '#kb-agent/shared/ui/badge';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
 import { ACCESS_BADGES, AccessBadge } from '../access-badge';
 import { CollectionActionsService } from '../collection-actions.service';
+import { CollectionDetailsSheetService } from '../collection-details/collection-details-sheet.service';
 
 const PAGE_SIZES = [10, 20, 50] as const;
 const NAME_COLUMN = 'name';
 const DESCENDING = 'desc';
+const ROW_CONTROLS = 'a, button';
 
 /**
  * The collections page: the collections the user has a grant on, searched by name, sorted and paged, with the access
  * of the user and the date of their last change, their creation, edit and deletion, and a link to the documents of
- * each one.
+ * each one. Clicking a row shows the details of its collection in a side sheet, kept in the URL.
  */
 @Component({
   selector: 'kb-collections',
@@ -79,6 +81,7 @@ const DESCENDING = 'desc';
     TranslatePipe,
   ],
   templateUrl: './collections.component.html',
+  providers: [CollectionDetailsSheetService],
 })
 export class CollectionsComponent implements OnInit {
   protected readonly collections = this._collectionsFacade.collections;
@@ -100,6 +103,7 @@ export class CollectionsComponent implements OnInit {
     private readonly _collectionsFacade: CollectionsFacade,
     private readonly _collectionActionsService: CollectionActionsService,
     private readonly _preferencesFacade: PreferencesFacade,
+    private readonly _collectionDetailsSheetService: CollectionDetailsSheetService,
   ) {}
 
   public ngOnInit(): void {
@@ -114,6 +118,17 @@ export class CollectionsComponent implements OnInit {
     return ACCESS_BADGES[collection.access];
   }
 
+  protected showDetails(collection: Collection): void {
+    this._collectionDetailsSheetService.show(collection.id);
+  }
+
+  protected showDetailsOfRow(event: MouseEvent, collection: Collection): void {
+    const target = event.target;
+    if (target instanceof Element && target.closest(ROW_CONTROLS) !== null) {
+      return;
+    }
+    this._collectionDetailsSheetService.show(collection.id);
+  }
 
   protected search(event: Event, text: string): void {
     event.preventDefault();
