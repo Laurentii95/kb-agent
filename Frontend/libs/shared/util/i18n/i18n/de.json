@@ -192,6 +192,12 @@
         "nameRequired": "Geben Sie einen Namen für die Sammlung ein.",
         "nameTooLong": "Verwenden Sie höchstens 200 Zeichen.",
         "descriptionTooLong": "Verwenden Sie höchstens 2000 Zeichen."
+      },
+      "details": {
+        "show": "Details",
+        "open": "Sammlung öffnen",
+        "created": "Erstellt am {{date}}",
+        "updated": "Geändert am {{date}}"
       }
     },
     "documents": {
