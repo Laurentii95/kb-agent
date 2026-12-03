@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { fireEvent, render, screen, within } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
 import {
   Collection,
   CollectionsFacade,
@@ -39,7 +39,6 @@ const DOCUMENT: CollectionDocument = {
 };
 
 const UPLOAD = { name: 'documents.documents.upload' };
-const DELETE = { name: 'documents.documents.delete.action' };
 
 function fakeDocumentsFacade(documents: CollectionDocument[]) {
   const query = signal<DocumentsQuery>(DEFAULT_DOCUMENTS_QUERY);
@@ -66,7 +65,7 @@ async function renderPage(
 ) {
   const documentsFacade = fakeDocumentsFacade(documents);
   const collectionsFacade = { read: vi.fn(() => Promise.resolve(collection)) };
-  const { fixture } = await render(CollectionDocumentsComponent, {
+  await render(CollectionDocumentsComponent, {
     providers: [
       provideTranslateService(),
       {
@@ -81,15 +80,7 @@ async function renderPage(
       { provide: DocumentsFacade, useValue: documentsFacade },
     ],
   });
-  return { documentsFacade, collectionsFacade, fixture };
-}
-
-function rowOf(name: string): HTMLElement {
-  const row = screen.getByRole('cell', { name }).closest('tr');
-  if (row === null) {
-    throw new Error(`No row for ${name}`);
-  }
-  return row;
+  return { documentsFacade, collectionsFacade };
 }
 
 describe('CollectionDocumentsComponent', () => {
@@ -103,94 +94,22 @@ describe('CollectionDocumentsComponent', () => {
     ).toBeTruthy();
   });
 
-  it('shows the documents with their format, size and status', async () => {
-    await renderPage([DOCUMENT]);
+  it('shows the description of the collection', async () => {
+    await renderPage([], { ...COLLECTION, description: 'Signed contracts' });
 
-    const row = within(rowOf('Contract.pdf'));
-    expect(row.getByText('documents.documents.formats.Pdf')).toBeTruthy();
-    expect(row.getByText('documents.documents.size.megabytes')).toBeTruthy();
-    expect(row.getByText('documents.documents.statuses.Pending')).toBeTruthy();
+    expect(await screen.findByText('Signed contracts')).toBeTruthy();
   });
 
-  it('shows why the ingestion of a failed document failed', async () => {
-    await renderPage([
-      { ...DOCUMENT, status: 'Failed', failureReason: 'Unreadable' },
-    ]);
+  it('offers the upload to a contributor', async () => {
+    await renderPage([]);
 
-    const row = within(rowOf('Contract.pdf'));
-    expect(row.getByText('documents.documents.statuses.Failed')).toBeTruthy();
-    expect(
-      row.getByText('documents.documents.failureReasons.Unreadable'),
-    ).toBeTruthy();
+    expect(await screen.findByRole('button', UPLOAD)).toBeTruthy();
   });
 
-  it('stops following the progress when the page is left', async () => {
-    const { documentsFacade, fixture } = await renderPage([]);
-
-    fixture.destroy();
-
-    expect(documentsFacade.close).toHaveBeenCalled();
-  });
-
-  it('uploads the file the user chooses', async () => {
-    const { documentsFacade } = await renderPage([]);
-    const file = new File(['%PDF-1.7'], 'Contract.pdf');
-    await screen.findByRole('button', UPLOAD);
-    const input = document.querySelector<HTMLInputElement>('input[type=file]');
-    if (input === null) {
-      throw new Error('No file input');
-    }
-
-    fireEvent.change(input, { target: { files: [file] } });
-
-    await vi.waitFor(() =>
-      expect(documentsFacade.upload).toHaveBeenCalledWith(file),
-    );
-  });
-
-  it('offers no upload, rename or delete to a viewer', async () => {
-    await renderPage([{ ...DOCUMENT, access: 'Viewer' }], {
-      ...COLLECTION,
-      access: 'Viewer',
-    });
+  it('offers no upload to a viewer', async () => {
+    await renderPage([DOCUMENT], { ...COLLECTION, access: 'Viewer' });
 
     await screen.findByRole('heading', { name: 'Contracts' });
     expect(screen.queryByRole('button', UPLOAD)).toBeNull();
-    expect(within(rowOf('Contract.pdf')).queryAllByRole('button')).toEqual([]);
-  });
-
-  it('sorts by name when the user sorts the name column', async () => {
-    const { documentsFacade } = await renderPage([DOCUMENT]);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'documents.documents.fields.name' }),
-    );
-
-    expect(documentsFacade.search).toHaveBeenLastCalledWith({
-      ...DEFAULT_DOCUMENTS_QUERY,
-      sort: 'NameAsc',
-      offset: 0,
-    });
-  });
-
-  it('deletes a document once the user confirms', async () => {
-    const { documentsFacade } = await renderPage([DOCUMENT]);
-
-    fireEvent.click(within(rowOf('Contract.pdf')).getByRole('button', DELETE));
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: 'documents.documents.delete.confirm',
-      }),
-    );
-
-    await vi.waitFor(() =>
-      expect(documentsFacade.delete).toHaveBeenCalledWith(DOCUMENT),
-    );
-  });
-
-  it('shows the empty state when the collection holds no document', async () => {
-    await renderPage([]);
-
-    expect(screen.getByText('documents.documents.empty')).toBeTruthy();
   });
 });

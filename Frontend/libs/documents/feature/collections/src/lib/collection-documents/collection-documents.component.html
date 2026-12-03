@@ -1,139 +1,15 @@
+@let current = collection();
 <kb-page-header
-  [heading]="collection()?.name ?? ('documents.documents.title' | translate)"
->
-  @if (canEdit()) {
-    <input
-      #fileInput
-      type="file"
-      hidden
-      [accept]="acceptedFiles"
-      (change)="upload(fileInput)"
-    />
-    <button
-      matButton="filled"
-      type="button"
-      [disabled]="uploading()"
-      (click)="fileInput.click()"
-    >
-      <mat-icon>upload_file</mat-icon>
-      {{ 'documents.documents.upload' | translate }}
-    </button>
-  }
-</kb-page-header>
-<mat-card appearance="outlined" class="overflow-hidden">
-  @if (uploading()) {
-    <mat-progress-bar
-      mode="indeterminate"
-      [attr.aria-label]="'documents.documents.uploading' | translate"
-    />
-  }
-  <mat-card-content class="p-2 flex flex-col gap-2">
-    <form role="search" (submit)="search($event, searchText.value)">
-      <mat-form-field class="w-full">
-        <mat-icon matPrefix>search</mat-icon>
-        <mat-label>{{ 'documents.documents.search' | translate }}</mat-label>
-        <input #searchText matInput type="search" [value]="query().search" />
-      </mat-form-field>
-    </form>
-    @if (totalCount() === 0 && !loading()) {
-      <p class="text-body-medium m-0">
-        {{
-          (query().search === ''
-            ? 'documents.documents.empty'
-            : 'documents.documents.noResults'
-          ) | translate
-        }}
-      </p>
-    } @else {
-      <table
-        mat-table
-        matSort
-        [dataSource]="documents()"
-        [matSortActive]="sortActive()"
-        [matSortDirection]="sortDirection()"
-        (matSortChange)="changeSort($event)"
-      >
-        <ng-container [matColumnDef]="nameColumn">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            {{ 'documents.documents.fields.name' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let document">{{ document.name }}</td>
-        </ng-container>
-        <ng-container matColumnDef="format">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'documents.documents.fields.format' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let document">
-            {{ 'documents.documents.formats.' + document.format | translate }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="size">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'documents.documents.fields.size' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let document">
-            @let size = sizeOf(document);
-            {{ size.key | translate: { value: size.value } }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'documents.documents.fields.status' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let document">
-            @let status = statusOf(document);
-            <kb-document-status
-              [stage]="status.stage"
-              [label]="status.labelKey | translate"
-              [reason]="
-                status.reasonKey === null
-                  ? null
-                  : (status.reasonKey | translate)
-              "
-            />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="actions">
-          <th
-            mat-header-cell
-            *matHeaderCellDef
-            [attr.aria-label]="'documents.documents.actions' | translate"
-          ></th>
-          <td mat-cell *matCellDef="let document" class="text-end nowrap">
-            @if (document.access !== 'Viewer') {
-              <button
-                matIconButton
-                type="button"
-                [attr.aria-label]="'documents.documents.rename' | translate"
-                [matTooltip]="'documents.documents.rename' | translate"
-                (click)="rename(document)"
-              >
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button
-                matIconButton
-                type="button"
-                [attr.aria-label]="
-                  'documents.documents.delete.action' | translate
-                "
-                [matTooltip]="'documents.documents.delete.action' | translate"
-                (click)="delete(document)"
-              >
-                <mat-icon>delete</mat-icon>
-              </button>
-            }
-          </td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
-      </table>
-      <mat-paginator
-        [length]="totalCount()"
-        [pageIndex]="query().offset / query().limit"
-        [pageSize]="query().limit"
-        [pageSizeOptions]="pageSizes"
-        (page)="changePage($event)"
-      />
-    }
+  [heading]="current?.name ?? ('documents.documents.title' | translate)"
+/>
+@let description = current?.description ?? null;
+@if (description !== null) {
+  <p class="text-body-medium text-on-surface-variant px-1 mt-0 mb-4">
+    {{ description }}
+  </p>
+}
+<mat-card appearance="outlined">
+  <mat-card-content class="p-2">
+    <kb-document-list [collectionId]="collectionId" [canEdit]="canEdit()" />
   </mat-card-content>
 </mat-card>
