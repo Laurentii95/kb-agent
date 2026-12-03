@@ -6,22 +6,34 @@
   height: 100dvh;
 }
 
+$_rail-width: 80px;
+$_sidebar-width: 240px;
+
 .shell-toolbar {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
   @include mat.toolbar-overrides(
     (
-      container-background-color: var(--mat-sys-primary),
-      container-text-color: var(--mat-sys-on-primary),
+      container-background-color: var(--mat-sys-surface),
+      container-text-color: var(--mat-sys-on-surface),
     )
   );
   @include mat.icon-button-overrides(
     (
-      icon-color: var(--mat-sys-on-primary),
+      icon-color: var(--mat-sys-on-surface-variant),
     )
   );
 }
 
 .shell-progress {
-  height: 4px;
+  position: relative;
+  z-index: 1;
+  height: 0;
+
+  mat-progress-bar {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+  }
 }
 
 .shell-container {
@@ -29,37 +41,40 @@
 }
 
 mat-sidenav {
-  width: 240px;
-  border-radius: 0 0 16px 0;
+  width: $_sidebar-width;
   @include mat.sidenav-overrides(
     (
-      container-background-color: var(--mat-sys-primary-container),
-      container-text-color: var(--mat-sys-on-primary-container),
+      container-background-color: var(--mat-sys-surface-container),
+      container-text-color: var(--mat-sys-on-surface-variant),
+      container-divider-color: var(--mat-sys-outline-variant),
+      container-shape: 0,
     )
   );
   @include mat.list-overrides(
     (
-      list-item-label-text-color: var(--mat-sys-on-primary-container),
-      list-item-leading-icon-color: var(--mat-sys-on-primary-container),
-      active-indicator-color: var(--mat-sys-tertiary),
+      list-item-label-text-color: var(--mat-sys-on-surface-variant),
+      list-item-leading-icon-color: var(--mat-sys-on-surface-variant),
+      active-indicator-color: var(--mat-sys-secondary-container),
     )
   );
 
   .mdc-list-item--activated {
     @include mat.list-overrides(
       (
-        list-item-label-text-color: var(--mat-sys-on-tertiary),
-        list-item-leading-icon-color: var(--mat-sys-on-tertiary),
-        list-item-hover-label-text-color: var(--mat-sys-on-tertiary),
-        list-item-hover-leading-icon-color: var(--mat-sys-on-tertiary),
-        list-item-focus-label-text-color: var(--mat-sys-on-tertiary),
+        list-item-label-text-color: var(--mat-sys-on-secondary-container),
+        list-item-leading-icon-color: var(--mat-sys-on-secondary-container),
+        list-item-hover-label-text-color: var(--mat-sys-on-secondary-container),
+        list-item-hover-leading-icon-color: var(
+            --mat-sys-on-secondary-container
+          ),
+        list-item-focus-label-text-color: var(--mat-sys-on-secondary-container),
       )
     );
   }
 }
 
 mat-sidenav.rail {
-  width: 80px;
+  width: $_rail-width;
 }
 
 mat-sidenav.rail [matListItemTitle],

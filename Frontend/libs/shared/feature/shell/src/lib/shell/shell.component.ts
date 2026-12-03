@@ -32,6 +32,7 @@ import { filter, map } from 'rxjs';
 import { HttpActivityFacade } from '#kb-agent/shared/data-access/http';
 import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { AppVersionComponent } from '#kb-agent/shared/feature/version';
+import { BadgeComponent } from '#kb-agent/shared/ui/badge';
 import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { MenuItem } from '../menu-item';
@@ -49,6 +50,7 @@ const COMMAND_PALETTE_TOP = '15vh';
 @Component({
   imports: [
     AppVersionComponent,
+    BadgeComponent,
     LanguageSelectorComponent,
     MatIcon,
     MatIconButton,
