@@ -49,11 +49,15 @@ export class DocumentsHubService {
    * @returns Resolves when the hub no longer delivers its changes.
    */
   public async unwatch(): Promise<void> {
-    if (this._connection?.state === HubConnectionState.Connected) {
-      await this._leave(this._connection);
-    }
+    const collectionId = this._collectionId;
     this._collectionId = null;
     this._listener = null;
+    if (
+      collectionId !== null &&
+      this._connection?.state === HubConnectionState.Connected
+    ) {
+      await this._connection.invoke(UNWATCH_COLLECTION, collectionId);
+    }
   }
 
   private async _connect(): Promise<HubConnection> {
