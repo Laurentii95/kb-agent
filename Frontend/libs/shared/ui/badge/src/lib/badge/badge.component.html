@@ -1,0 +1,10 @@
+<span
+  class="inline-flex items-center gap-1 py-1 pl-2 pr-3 rounded-full text-label-medium nowrap"
+  [class]="surface()"
+>
+  @let iconName = icon();
+  @if (iconName !== null) {
+    <mat-icon class="icon-sm">{{ iconName }}</mat-icon>
+  }
+  <ng-content />
+</span>

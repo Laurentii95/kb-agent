@@ -27,6 +27,8 @@ $_font-family: (
   ),
 );
 
+$_pill-field-shape: 28px;
+
 /// Applies the Material 3 theme of an app, in light and dark, to the whole document.
 ///
 /// @param $primary-palette The app's primary palette (`_{app}-colors.scss`).
@@ -53,6 +55,14 @@ $_font-family: (
         container-color: var(--mat-sys-error-container),
         supporting-text-color: var(--mat-sys-on-error-container),
         button-color: var(--mat-sys-on-error-container),
+      )
+    );
+  }
+
+  .pill-field {
+    @include mat.form-field-overrides(
+      (
+        outlined-container-shape: $_pill-field-shape,
       )
     );
   }

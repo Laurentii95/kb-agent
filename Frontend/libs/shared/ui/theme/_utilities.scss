@@ -18,15 +18,39 @@ $_surfaces: (
     surface,
     on-surface,
   ),
+  surface-container-low: (
+    surface-container-low,
+    on-surface,
+  ),
   surface-container: (
     surface-container,
     on-surface,
+  ),
+  surface-container-highest: (
+    surface-container-highest,
+    on-surface-variant,
   ),
   primary-container: (
     primary-container,
     on-primary-container,
   ),
+  secondary-container: (
+    secondary-container,
+    on-secondary-container,
+  ),
+  tertiary-container: (
+    tertiary-container,
+    on-tertiary-container,
+  ),
+  error-container: (
+    error-container,
+    on-error-container,
+  ),
 );
+
+$_icon-small-size: 18px;
+$_icon-tile-size: 40px;
+$_hover-state-layer-opacity: 8%;
 
 // Nested in :root so that the utilities outrank the Material component styles of equal specificity, which load after this stylesheet.
 :root {
@@ -87,6 +111,46 @@ $_surfaces: (
   .overflow-hidden {
     overflow: hidden;
   }
+  .overflow-auto {
+    overflow: auto;
+  }
+  .min-w-0 {
+    min-width: 0;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .rounded-lg {
+    border-radius: var(--mat-sys-corner-large);
+  }
+  .rounded-full {
+    border-radius: var(--mat-sys-corner-full);
+  }
+  .icon-sm {
+    width: $_icon-small-size;
+    height: $_icon-small-size;
+    font-size: $_icon-small-size;
+  }
+  .icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: $_icon-tile-size;
+    height: $_icon-tile-size;
+    border-radius: var(--mat-sys-corner-medium);
+  }
+  .clickable {
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(
+        in srgb,
+        var(--mat-sys-on-surface) $_hover-state-layer-opacity,
+        transparent
+      );
+    }
+  }
 
   @each $step, $size in $_spacing {
     .gap-#{$step} {
@@ -97,6 +161,12 @@ $_surfaces: (
     }
     .px-#{$step} {
       padding-inline: $size;
+    }
+    .pl-#{$step} {
+      padding-inline-start: $size;
+    }
+    .pr-#{$step} {
+      padding-inline-end: $size;
     }
     .py-#{$step} {
       padding-block: $size;

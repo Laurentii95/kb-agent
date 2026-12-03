@@ -704,6 +704,32 @@
           }
         }
       }
+    },
+    "shared-ui-badge": {
+      "projectType": "library",
+      "root": "libs/shared/ui/badge",
+      "sourceRoot": "libs/shared/ui/badge/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/shared/ui/badge/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/shared/ui/badge/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/shared/ui/badge/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }

@@ -151,6 +151,12 @@
     },
     {
       "path": "./libs/documents/ui/documents/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/ui/badge/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/ui/badge/tsconfig.spec.json"
     }
   ]
 }
