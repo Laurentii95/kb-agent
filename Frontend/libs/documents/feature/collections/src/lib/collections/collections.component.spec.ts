@@ -84,6 +84,12 @@ describe('CollectionsComponent', () => {
     ).toBeTruthy();
   });
 
+  it('shows when every collection was last changed', async () => {
+    await renderPage([MANAGED]);
+
+    expect(within(rowOf('Contracts')).getByText('Nov 29, 2026')).toBeTruthy();
+  });
+
   it('links every collection to the page of its documents', async () => {
     await renderPage([MANAGED]);
 
