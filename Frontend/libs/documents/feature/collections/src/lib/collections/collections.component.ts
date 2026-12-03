@@ -1,7 +1,7 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatDialog } from '@angular/material/dialog';
 import {
   MatFormField,
   MatLabel,
@@ -26,30 +26,31 @@ import {
 import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
 import {
   Collection,
   CollectionsFacade,
 } from '#kb-agent/documents/data-access/collections';
 import { collectionDocumentsPath } from '#kb-agent/documents/feature/collections/routing';
+import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
+import { BadgeComponent } from '#kb-agent/shared/ui/badge';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
-import {
-  CollectionDialogComponent,
-  CollectionDialogData,
-} from '../collection-dialog/collection-dialog.component';
-import { DeleteCollectionDialogComponent } from '../delete-collection-dialog/delete-collection-dialog.component';
+import { ACCESS_BADGES, AccessBadge } from '../access-badge';
+import { CollectionActionsService } from '../collection-actions.service';
 
 const PAGE_SIZES = [10, 20, 50] as const;
 const NAME_COLUMN = 'name';
 const DESCENDING = 'desc';
 
 /**
- * The collections page: the collections the user has a grant on, searched by name, sorted and paged, with their
- * creation, edit and deletion, and a link to the documents of each one.
+ * The collections page: the collections the user has a grant on, searched by name, sorted and paged, with the access
+ * of the user and the date of their last change, their creation, edit and deletion, and a link to the documents of
+ * each one.
  */
 @Component({
   selector: 'kb-collections',
   imports: [
+    BadgeComponent,
+    DatePipe,
     MatButton,
     MatCard,
     MatCardContent,
@@ -84,10 +85,12 @@ export class CollectionsComponent implements OnInit {
   protected readonly totalCount = this._collectionsFacade.totalCount;
   protected readonly query = this._collectionsFacade.query;
   protected readonly loading = this._collectionsFacade.loading;
+  protected readonly language = this._preferencesFacade.language;
   protected readonly columns = [
     NAME_COLUMN,
     'description',
     'access',
+    'updated',
     'actions',
   ];
   protected readonly nameColumn = NAME_COLUMN;
@@ -95,7 +98,8 @@ export class CollectionsComponent implements OnInit {
 
   constructor(
     private readonly _collectionsFacade: CollectionsFacade,
-    private readonly _dialog: MatDialog,
+    private readonly _collectionActionsService: CollectionActionsService,
+    private readonly _preferencesFacade: PreferencesFacade,
   ) {}
 
   public ngOnInit(): void {
@@ -105,6 +109,11 @@ export class CollectionsComponent implements OnInit {
   protected documentsPath(collection: Collection): string {
     return collectionDocumentsPath(collection.id);
   }
+
+  protected accessBadge(collection: Collection): AccessBadge {
+    return ACCESS_BADGES[collection.access];
+  }
+
 
   protected search(event: Event, text: string): void {
     event.preventDefault();
@@ -126,26 +135,15 @@ export class CollectionsComponent implements OnInit {
   }
 
   protected create(): void {
-    this._openEditor(null);
+    this._collectionActionsService.create();
   }
 
   protected edit(collection: Collection): void {
-    this._openEditor(collection);
+    this._collectionActionsService.edit(collection);
   }
 
   protected async delete(collection: Collection): Promise<void> {
-    const confirmed: unknown = await firstValueFrom(
-      this._dialog
-        .open(DeleteCollectionDialogComponent, { data: collection })
-        .afterClosed(),
-    );
-    if (confirmed === true) {
-      await this._collectionsFacade.delete(collection).catch(() => undefined);
-    }
-  }
-
-  private _openEditor(collection: CollectionDialogData): void {
-    this._dialog.open(CollectionDialogComponent, { data: collection });
+    await this._collectionActionsService.delete(collection);
   }
 
   private _load(

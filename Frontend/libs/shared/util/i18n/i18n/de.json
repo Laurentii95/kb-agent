@@ -168,7 +168,8 @@
       "fields": {
         "name": "Name",
         "description": "Beschreibung",
-        "access": "Zugriff"
+        "access": "Zugriff",
+        "updated": "Geändert"
       },
       "access": {
         "Viewer": "Leser",
