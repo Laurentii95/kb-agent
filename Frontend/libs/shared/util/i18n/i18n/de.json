@@ -33,6 +33,15 @@
     },
     "pageHeader": {
       "breadcrumbs": "Brotkrümelnavigation"
+    },
+    "paginator": {
+      "itemsPerPage": "Einträge pro Seite",
+      "nextPage": "Nächste Seite",
+      "previousPage": "Vorherige Seite",
+      "firstPage": "Erste Seite",
+      "lastPage": "Letzte Seite",
+      "range": "{{start}} – {{end}} von {{length}}",
+      "emptyRange": "0 von {{length}}"
     }
   },
   "auth": {

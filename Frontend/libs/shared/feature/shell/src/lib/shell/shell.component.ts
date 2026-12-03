@@ -36,6 +36,7 @@ import { BadgeComponent } from '#kb-agent/shared/ui/badge';
 import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { MenuItem } from '../menu-item';
+import { PaginatorTextsService } from '../paginator-texts.service';
 import { ThemeSelectorComponent } from '../theme-selector/theme-selector.component';
 
 const COMMAND_PALETTE_LABEL_KEY = 'shared.shell.commandPalette.title';
@@ -45,7 +46,8 @@ const COMMAND_PALETTE_TOP = '15vh';
 /**
  * The layout of the signed-in pages: a top bar, a sidebar built from the menu, which collapses to its icons on
  * desktop, and the content area. Content marked with the `kbShellUserMenu` attribute is shown at the end of the top
- * bar; the command palette opens with `Ctrl+K` or `Cmd+K`.
+ * bar; the command palette opens with `Ctrl+K` or `Cmd+K`. The paginators of its pages show their texts in the current
+ * language.
  */
 @Component({
   imports: [
@@ -104,7 +106,9 @@ export class ShellComponent {
     private readonly _router: Router,
     private readonly _dialog: MatDialog,
     private readonly _translateService: TranslateService,
+    private readonly _paginatorTextsService: PaginatorTextsService,
   ) {
+    this._paginatorTextsService.translate();
     this._handset = toSignal(
       this._breakpointObserver
         .observe(Breakpoints.Handset)
