@@ -192,6 +192,12 @@
         "nameRequired": "Enter a name for the collection.",
         "nameTooLong": "Use at most 200 characters.",
         "descriptionTooLong": "Use at most 2000 characters."
+      },
+      "details": {
+        "show": "Details",
+        "open": "Open collection",
+        "created": "Created on {{date}}",
+        "updated": "Updated on {{date}}"
       }
     },
     "documents": {

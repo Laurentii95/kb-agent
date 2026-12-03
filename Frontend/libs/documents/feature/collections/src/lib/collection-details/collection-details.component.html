@@ -1,0 +1,76 @@
+@let current = collection();
+@let currentBadge = badge();
+<div class="flex flex-col gap-4 p-4">
+  <header class="flex items-start gap-3">
+    <span class="icon-tile primary-container">
+      <mat-icon>folder</mat-icon>
+    </span>
+    <div class="grow min-w-0 flex flex-col items-start gap-1">
+      <h2 class="text-headline-small m-0 break-words">{{ current.name }}</h2>
+      <kb-badge [tone]="currentBadge.tone" [icon]="currentBadge.icon">{{
+        'documents.collections.access.' + current.access | translate
+      }}</kb-badge>
+    </div>
+    <button
+      matIconButton
+      type="button"
+      mat-dialog-close
+      [aria-label]="'shared.shell.close' | translate"
+      [matTooltip]="'shared.shell.close' | translate"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+  <div class="flex flex-wrap items-center gap-2">
+    <button matButton="filled" type="button" (click)="openPage()">
+      <mat-icon>arrow_forward</mat-icon>
+      {{ 'documents.collections.details.open' | translate }}
+    </button>
+    @if (canManage()) {
+      <button matButton="tonal" type="button" (click)="edit()">
+        <mat-icon>edit</mat-icon>
+        {{ 'documents.collections.edit' | translate }}
+      </button>
+      <button
+        matIconButton
+        type="button"
+        [attr.aria-label]="'documents.collections.delete.action' | translate"
+        [matTooltip]="'documents.collections.delete.action' | translate"
+        (click)="delete()"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
+  </div>
+  @if (current.description !== null) {
+    <p class="text-body-medium m-0 break-words">{{ current.description }}</p>
+  }
+  <p class="text-body-small text-on-surface-variant m-0">
+    {{
+      'documents.collections.details.created'
+        | translate
+          : {
+              date:
+                current.createdAt | date: 'mediumDate' : undefined : language(),
+            }
+    }}
+    ·
+    {{
+      'documents.collections.details.updated'
+        | translate
+          : {
+              date:
+                current.updatedAt | date: 'mediumDate' : undefined : language(),
+            }
+    }}
+  </p>
+  <section class="flex flex-col gap-2">
+    <h3 class="text-title-medium m-0">
+      {{ 'documents.documents.title' | translate }}
+    </h3>
+    <kb-document-list
+      [collectionId]="current.id"
+      [canEdit]="canEditDocuments()"
+    />
+  </section>
+</div>

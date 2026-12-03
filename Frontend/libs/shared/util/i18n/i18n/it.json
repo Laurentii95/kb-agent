@@ -192,6 +192,12 @@
         "nameRequired": "Inserisci un nome per la collezione.",
         "nameTooLong": "Usa al massimo 200 caratteri.",
         "descriptionTooLong": "Usa al massimo 2000 caratteri."
+      },
+      "details": {
+        "show": "Dettagli",
+        "open": "Apri collezione",
+        "created": "Creata il {{date}}",
+        "updated": "Aggiornata il {{date}}"
       }
     },
     "documents": {
