@@ -8,11 +8,14 @@
   >
     <mat-icon>menu</mat-icon>
   </button>
+  <span class="icon-tile primary-container" aria-hidden="true">
+    <mat-icon>auto_stories</mat-icon>
+  </span>
   <span class="text-title-large">kb-agent</span>
   @let title = appTitle();
   @if (title) {
     @if (!handset()) {
-      <span class="text-title-medium">{{ title | translate }}</span>
+      <kb-badge tone="tertiary">{{ title | translate }}</kb-badge>
     }
   }
   <span class="grow"></span>
@@ -45,7 +48,10 @@
     (closedStart)="sidenavOpened.set(false)"
   >
     <div class="sidenav-body">
-      <nav [attr.aria-label]="'shared.shell.navigation' | translate">
+      <nav
+        class="px-3"
+        [attr.aria-label]="'shared.shell.navigation' | translate"
+      >
         <mat-nav-list>
           @for (item of menu(); track item.path) {
             <a
