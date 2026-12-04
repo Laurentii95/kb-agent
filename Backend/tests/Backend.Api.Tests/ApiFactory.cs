@@ -9,8 +9,8 @@ namespace Backend.Api.Tests;
 
 /// <summary>
 /// The API host of the tests, called over HTTPS like behind the gateway, connected to the shared test database with its
-/// own Data Protection certificate, to the shared test bucket and to the shared Valkey server; LLM providers are never
-/// called.
+/// own Data Protection certificate, to the shared test bucket and to the shared Valkey server; LLM providers and the
+/// embedding server are never called.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
@@ -22,7 +22,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     private readonly TestCertificate _certificate = TestCertificate.Create();
 
-    /// <summary>The LLM client of the host, which verifies keys without calling any provider.</summary>
+    /// <summary>The LLM client of the host, which verifies keys and answers with scripted replies, without calling any provider.</summary>
     public FakeLlmClient LlmClient { get; } = new();
 
     public ApiFactory(PostgresFixture postgres, SeaweedFsFixture seaweedFs, ValkeyFixture valkey)
@@ -40,6 +40,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("DataProtection:PrivateKeyPem", _certificate.PrivateKeyPem);
         _seaweedFs.ConfigureHost(builder);
         _valkey.ConfigureHost(builder);
-        builder.ConfigureTestServices(services => services.AddSingleton<ILlmClient>(LlmClient));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ILlmClient>(LlmClient);
+            services.AddSingleton<IEmbeddingProvider>(new FakeEmbeddingProvider());
+        });
     }
 }

@@ -4,6 +4,7 @@ WORKDIR /src
 COPY Backend/global.json Backend/Directory.Build.props Backend/Directory.Packages.props Backend/
 COPY Backend/src/Backend.Domain/*.csproj Backend/src/Backend.Domain/packages.lock.json Backend/src/Backend.Domain/
 COPY Backend/src/Backend.Application/*.csproj Backend/src/Backend.Application/packages.lock.json Backend/src/Backend.Application/
+COPY Backend/src/Backend.Agent/*.csproj Backend/src/Backend.Agent/packages.lock.json Backend/src/Backend.Agent/
 COPY Backend/src/Backend.Infrastructure/*.csproj Backend/src/Backend.Infrastructure/packages.lock.json Backend/src/Backend.Infrastructure/
 COPY Backend/src/Backend.Api/*.csproj Backend/src/Backend.Api/packages.lock.json Backend/src/Backend.Api/
 COPY Backend/src/Backend.Worker/*.csproj Backend/src/Backend.Worker/packages.lock.json Backend/src/Backend.Worker/
