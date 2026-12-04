@@ -4,7 +4,9 @@ using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
 using Backend.Application.Documents;
 using Backend.Application.Documents.Ingestion;
+using Backend.Application.Llm;
 using Backend.Application.Profile;
+using System.ComponentModel.DataAnnotations;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -88,6 +90,27 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<AccountLinks>();
         return services;
     }
+
+    /// <summary>Registers the catalog of the models tenants can use, validated at startup.</summary>
+    /// <param name="services">The application services.</param>
+    /// <returns>The same services, for chaining.</returns>
+    public static IServiceCollection AddLlmModelCatalog(this IServiceCollection services)
+    {
+        services.AddOptions<LlmModelCatalogOptions>()
+            .BindConfiguration(LlmModelCatalogOptions.SectionName)
+            .Validate(options => options.Models.Count > 0, $"{LlmModelCatalogOptions.SectionName} has at least one model.")
+            .Validate(
+                options => options.Models.All(IsValidModel),
+                $"{LlmModelCatalogOptions.SectionName}: every model has an id, a provider, a model id, a name, a category and prices.")
+            .Validate(
+                options => options.Models.DistinctBy(model => model.Id).Count() == options.Models.Count,
+                $"{LlmModelCatalogOptions.SectionName}: the ids of the models are unique.")
+            .ValidateOnStart();
+        return services;
+    }
+
+    private static bool IsValidModel(LlmModelOptions model) =>
+        Validator.TryValidateObject(model, new ValidationContext(model), validationResults: null, validateAllProperties: true);
 
     private static bool IsJobHandler(Type type) =>
         type.GetInterfaces().Any(contract => contract.IsGenericType

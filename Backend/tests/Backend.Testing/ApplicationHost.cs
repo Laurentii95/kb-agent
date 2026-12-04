@@ -4,6 +4,7 @@ using Backend.Application.Common.Abstractions;
 using Backend.Application.Common.Jobs;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Ingestion;
+using Backend.Infrastructure.Llm;
 using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Persistence;
 using MediatR;
@@ -39,6 +40,9 @@ public sealed class ApplicationHost : IAsyncDisposable
     /// <summary>The document status changes notified by the use cases and jobs.</summary>
     public RecordingDocumentStatusNotifier StatusNotifier { get; } = new();
 
+    /// <summary>The LLM client of the use cases, which verifies keys without calling any provider.</summary>
+    public FakeLlmClient LlmClient { get; } = new();
+
     /// <summary>Creates the host of the use cases or of the background jobs.</summary>
     /// <param name="postgres">The shared test database.</param>
     /// <param name="seaweedFs">The shared test bucket, for the use cases that store files.</param>
@@ -57,6 +61,8 @@ public sealed class ApplicationHost : IAsyncDisposable
             seaweedFs.AddSettings(settings);
         }
 
+        TestLlmModels.AddSettings(settings);
+
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
 
         var services = new ServiceCollection();
@@ -70,6 +76,9 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddIdentityAccounts();
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
         services.AddSingleton<IDocumentStatusNotifier>(StatusNotifier);
+        services.AddLlmModelCatalog();
+        services.AddSingleton<ILlmKeyProtector, LlmKeyProtector>();
+        services.AddSingleton<ILlmClient>(LlmClient);
         if (seaweedFs is not null)
         {
             services.AddObjectStorage();
