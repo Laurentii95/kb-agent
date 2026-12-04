@@ -1,5 +1,6 @@
 using Backend.Domain.Agent;
 using Backend.Domain.Collections;
+using Backend.Domain.Conversations;
 using Backend.Domain.Documents;
 using Backend.Domain.Llm;
 using Backend.Domain.Tenants;
@@ -30,6 +31,12 @@ public interface IAppDbContext
 
     /// <summary>The requests to the agent in the active tenant, with their steps and the documents they used.</summary>
     public DbSet<AgentRequest> AgentRequests { get; }
+
+    /// <summary>The conversations of the active tenant, whatever their owner.</summary>
+    public DbSet<Conversation> Conversations { get; }
+
+    /// <summary>The messages of the conversations of the active tenant, whatever their owner.</summary>
+    public DbSet<ConversationMessage> ConversationMessages { get; }
 
     /// <summary>Saves the pending changes in a single transaction.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>

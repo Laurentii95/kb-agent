@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204210202_AddAgentRequests";
+    public override string LastMigrationId => "20261204215605_AddConversations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -294,6 +294,90 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_collection_grants_tenant_id_principal_type_principal_id");
 
                 b.ToTable("collection_grants");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Conversations.Conversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("owner_id");
+
+                b.Property<short>("OwnerType")
+                    .HasColumnType("smallint")
+                    .HasColumnName("owner_type");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("title");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.HasKey("Id")
+                    .HasName("pk_conversations");
+
+                b.HasIndex("TenantId", "OwnerType", "OwnerId", "UpdatedAt")
+                    .HasDatabaseName("ix_conversations_tenant_id_owner_type_owner_id_updated_at");
+
+                b.ToTable("conversations");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Conversations.ConversationMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("AgentRequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("agent_request_id");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("content");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("conversation_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<short>("Role")
+                    .HasColumnType("smallint")
+                    .HasColumnName("role");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_conversation_messages");
+
+                b.HasIndex("AgentRequestId")
+                    .HasDatabaseName("ix_conversation_messages_agent_request_id");
+
+                b.HasIndex("ConversationId", "CreatedAt")
+                    .HasDatabaseName("ix_conversation_messages_conversation_id_created_at");
+
+                b.ToTable("conversation_messages");
             });
 
         modelBuilder.Entity("Backend.Domain.Documents.Document", b =>
@@ -765,6 +849,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_collection_grants_collections_collection_id");
             });
 
+        modelBuilder.Entity("Backend.Domain.Conversations.Conversation", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_conversations_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Conversations.ConversationMessage", b =>
+            {
+                b.HasOne("Backend.Domain.Agent.AgentRequest", null)
+                    .WithMany()
+                    .HasForeignKey("AgentRequestId")
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("fk_conversation_messages_agent_requests_agent_request_id");
+
+                b.HasOne("Backend.Domain.Conversations.Conversation", null)
+                    .WithMany("Messages")
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_conversation_messages_conversations_conversation_id");
+            });
+
         modelBuilder.Entity("Backend.Domain.Documents.Document", b =>
             {
                 b.HasOne("Backend.Domain.Collections.Collection", null)
@@ -837,6 +947,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Documents");
 
                 b.Navigation("Steps");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Conversations.Conversation", b =>
+            {
+                b.Navigation("Messages");
             });
 #pragma warning restore 612, 618
     }

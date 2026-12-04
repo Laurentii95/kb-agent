@@ -2,6 +2,7 @@ using Backend.Application.Common.Abstractions;
 using Backend.Domain.Agent;
 using Backend.Domain.Audit;
 using Backend.Domain.Collections;
+using Backend.Domain.Conversations;
 using Backend.Domain.Documents;
 using Backend.Domain.Llm;
 using Backend.Domain.Tenants;
@@ -42,6 +43,10 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
 
     public DbSet<AgentRequest> AgentRequests => Set<AgentRequest>();
 
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -78,6 +83,8 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
         modelBuilder.Entity<AgentRequest>().HasQueryFilter(request => request.TenantId == ActiveTenantId);
         modelBuilder.Entity<AgentRequestStep>().HasQueryFilter(step => step.TenantId == ActiveTenantId);
         modelBuilder.Entity<AgentRequestDocument>().HasQueryFilter(document => document.TenantId == ActiveTenantId);
+        modelBuilder.Entity<Conversation>().HasQueryFilter(conversation => conversation.TenantId == ActiveTenantId);
+        modelBuilder.Entity<ConversationMessage>().HasQueryFilter(message => message.TenantId == ActiveTenantId);
     }
 
     private async Task<TResult> RunInTransactionAsync<TResult>(
