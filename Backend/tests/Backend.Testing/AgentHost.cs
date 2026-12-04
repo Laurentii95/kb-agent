@@ -59,11 +59,13 @@ public sealed class AgentHost : IAsyncDisposable
 
     /// <summary>Asks the agent a question in a new scope, as one request of the user.</summary>
     /// <param name="question">The question.</param>
+    /// <param name="history">The earlier turns of the conversation; none when not given.</param>
     /// <returns>The answer, or why the agent could not answer.</returns>
-    public async Task<Result<AgentAnswer>> AskAsync(string question)
+    public async Task<Result<AgentAnswer>> AskAsync(string question, IReadOnlyList<ConversationTurn>? history = null)
     {
         await using var scope = _provider.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<IAgent>().AskAsync(question, TestContext.Current.CancellationToken);
+        return await scope.ServiceProvider.GetRequiredService<IAgent>()
+            .AskAsync(history ?? [], question, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Reads the name the model calls a tool of the agent by.</summary>

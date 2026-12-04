@@ -93,6 +93,35 @@ public sealed class AgentLoopTests(PostgresFixture postgres) : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Sends_the_earlier_turns_of_the_conversation_before_the_question()
+    {
+        var (owner, _) = await CreateTenantWithDocumentAsync();
+        var host = CreateHost(owner);
+        host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("Ninety days."));
+
+        await host.AskAsync(Question, [new ConversationTurn("Who signed it?", "Anna."), new ConversationTurn("When?", "In May.")]);
+
+        host.LlmClient.Requests[0].Messages.Select(message => (message.Role, message.Text)).Skip(1).Should().Equal(
+            (ChatRole.User, "Who signed it?"),
+            (ChatRole.Assistant, "Anna."),
+            (ChatRole.User, "When?"),
+            (ChatRole.Assistant, "In May."),
+            (ChatRole.User, Question));
+    }
+
+    [Fact]
+    public async Task Sends_only_the_most_recent_turns_of_the_conversation()
+    {
+        var (owner, _) = await CreateTenantWithDocumentAsync();
+        var host = CreateHost(owner, new Dictionary<string, string?> { ["Agent:MaxHistoryTurns"] = "1" });
+        host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("Ninety days."));
+
+        await host.AskAsync(Question, [new ConversationTurn("Who signed it?", "Anna."), new ConversationTurn("When?", "In May.")]);
+
+        host.LlmClient.Requests[0].Messages.Select(message => message.Text).Skip(1).Should().Equal("When?", "In May.", Question);
+    }
+
+    [Fact]
     public async Task Forbids_tools_at_the_last_step_so_the_model_answers()
     {
         var (owner, _) = await CreateTenantWithDocumentAsync();
