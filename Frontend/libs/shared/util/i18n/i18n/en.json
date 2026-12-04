@@ -154,6 +154,46 @@
   "admin": {
     "app": {
       "title": "Administration"
+    },
+    "llmSettings": {
+      "title": "Language models",
+      "cancel": "Cancel",
+      "providers": {
+        "Anthropic": "Anthropic"
+      },
+      "categories": {
+        "Fast": "Fast",
+        "Balanced": "Balanced",
+        "Advanced": "Advanced"
+      },
+      "keys": {
+        "title": "Provider API keys",
+        "intro": "The provider verifies the key when you save it; it is stored encrypted and never shown again.",
+        "ownerOnly": "Only the owners of the workspace can change the provider keys.",
+        "apiKey": "New API key",
+        "save": "Verify and save",
+        "configured": "Configured (…{{suffix}})",
+        "missing": "Not configured",
+        "updatedAt": "Updated on {{date}}",
+        "remove": {
+          "action": "Remove the key",
+          "title": "API key removal",
+          "message": "Remove the {{provider}} key? If the default model belongs to this provider, the workspace will have no default model.",
+          "confirm": "Remove"
+        }
+      },
+      "defaultModel": {
+        "title": "Default model",
+        "intro": "The model the agent uses when no other one is chosen.",
+        "noModels": "Add the API key of a provider to choose the default model.",
+        "model": "Model",
+        "none": "None",
+        "save": "Save"
+      },
+      "validation": {
+        "apiKeyRequired": "Enter the API key.",
+        "apiKeyTooLong": "Use at most 500 characters."
+      }
     }
   },
   "documents": {

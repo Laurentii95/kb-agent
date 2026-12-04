@@ -1,0 +1,15 @@
+<kb-page-header [heading]="'admin.llmSettings.title' | translate" />
+@let current = settings();
+@if (current) {
+  <mat-card
+    appearance="outlined"
+    [class.shake]="shaking()"
+    (animationend)="stopShaking()"
+  >
+    <mat-card-content class="p-2 flex flex-col gap-4">
+      <kb-llm-provider-keys [settings]="current" (failed)="shake()" />
+      <mat-divider />
+      <kb-llm-default-model [settings]="current" (failed)="shake()" />
+    </mat-card-content>
+  </mat-card>
+}

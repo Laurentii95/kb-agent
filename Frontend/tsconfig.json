@@ -163,6 +163,18 @@
     },
     {
       "path": "./libs/shared/ui/side-sheet/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/data-access/llm-settings/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/data-access/llm-settings/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/feature/llm-settings/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/feature/llm-settings/tsconfig.spec.json"
     }
   ]
 }

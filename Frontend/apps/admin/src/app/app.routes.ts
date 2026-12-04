@@ -4,6 +4,7 @@ import {
   authGuard,
   guestGuard,
 } from '#kb-agent/auth/feature/account/routing';
+import { LLM_SETTINGS_SEGMENTS } from '#kb-agent/admin/feature/llm-settings/routing';
 import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
 
 const ANY_OTHER_PATH = '**';
@@ -34,6 +35,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/auth/feature/profile').then(
             (module) => module.ProfileComponent,
+          ),
+      },
+      {
+        path: LLM_SETTINGS_SEGMENTS.llmSettings,
+        title: 'admin.llmSettings.title',
+        data: { breadcrumb: 'admin.llmSettings.title' },
+        loadComponent: () =>
+          import('#kb-agent/admin/feature/llm-settings').then(
+            (module) => module.LlmSettingsComponent,
           ),
       },
     ],
