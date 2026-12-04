@@ -1,5 +1,5 @@
 import { FieldTree, ValidationError } from '@angular/forms/signals';
-import { ApiProblemError } from '#kb-agent/shared/data-access/http';
+import { ApiProblemError } from './api-problem.error';
 
 /**
  * The kind of the field errors found by the backend, whose messages are already translated.

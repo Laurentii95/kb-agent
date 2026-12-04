@@ -28,7 +28,7 @@ import {
   fieldErrors,
   hasErrorCode,
   SERVER_ERROR_KIND,
-} from '../account-errors';
+} from '#kb-agent/shared/data-access/http';
 import {
   ACCOUNT_PATHS,
   returnUrlFrom,
