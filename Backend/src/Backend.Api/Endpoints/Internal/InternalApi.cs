@@ -3,7 +3,9 @@ using Backend.Api.Endpoints.Internal.Account;
 using Backend.Api.Endpoints.Internal.Collections;
 using Backend.Api.Endpoints.Internal.Documents;
 using Backend.Api.Endpoints.Internal.Info;
+using Backend.Api.Endpoints.Internal.LlmSettings;
 using Backend.Api.Endpoints.Internal.Profile;
+using Backend.Infrastructure.Identity;
 using Microsoft.AspNetCore.OpenApi;
 
 namespace Backend.Api.Endpoints.Internal;
@@ -36,7 +38,10 @@ public static class InternalApi
             options.Cookie.SameSite = SameSiteMode.Strict;
         });
 
-    /// <summary>Maps the route groups of the internal API, every one protected by the antiforgery filter.</summary>
+    /// <summary>
+    /// Maps the route groups of the internal API, every one protected by the antiforgery filter; the administration
+    /// groups are open only to the owners and the administrators of the active tenant.
+    /// </summary>
     /// <param name="app">The application route builder.</param>
     /// <returns>The internal API route group.</returns>
     public static RouteGroupBuilder MapInternalApi(this IEndpointRouteBuilder app)
@@ -48,6 +53,9 @@ public static class InternalApi
         api.MapCollections();
         api.MapDocuments();
         api.MapInfo();
+
+        var admin = api.MapGroup("/admin").RequireAuthorization(Policies.TenantAdmin);
+        admin.MapLlmSettings();
 
         return api;
     }
