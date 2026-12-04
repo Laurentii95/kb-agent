@@ -1,3 +1,4 @@
+using Backend.Domain.Agent;
 using Backend.Domain.Collections;
 using Backend.Domain.Documents;
 using Backend.Domain.Llm;
@@ -26,6 +27,9 @@ public interface IAppDbContext
 
     /// <summary>The provider keys of the active tenant, encrypted.</summary>
     public DbSet<TenantLlmKey> TenantLlmKeys { get; }
+
+    /// <summary>The requests to the agent in the active tenant, with their steps and the documents they used.</summary>
+    public DbSet<AgentRequest> AgentRequests { get; }
 
     /// <summary>Saves the pending changes in a single transaction.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>
