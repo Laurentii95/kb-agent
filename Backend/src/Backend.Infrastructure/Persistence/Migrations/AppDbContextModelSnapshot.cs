@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203223726_AddTenantLlmSettings";
+    public override string LastMigrationId => "20261204210202_AddAgentRequests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,130 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("ActorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("actor_id");
+
+                b.Property<short>("ActorType")
+                    .HasColumnType("smallint")
+                    .HasColumnName("actor_type");
+
+                b.Property<DateTimeOffset?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("completed_at");
+
+                b.Property<string>("ModelId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("model_id");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("started_at");
+
+                b.Property<short>("Status")
+                    .HasColumnType("smallint")
+                    .HasColumnName("status");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_agent_requests");
+
+                b.HasIndex("TenantId", "StartedAt")
+                    .HasDatabaseName("ix_agent_requests_tenant_id_started_at");
+
+                b.HasIndex("TenantId", "ActorType", "ActorId", "StartedAt")
+                    .HasDatabaseName("ix_agent_requests_tenant_id_actor_type_actor_id_started_at");
+
+                b.ToTable("agent_requests");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequestDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<short>("Access")
+                    .HasColumnType("smallint")
+                    .HasColumnName("access");
+
+                b.Property<Guid>("AgentRequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("agent_request_id");
+
+                b.Property<Guid>("DocumentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("document_id");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_agent_request_documents");
+
+                b.HasIndex("AgentRequestId", "DocumentId", "Access")
+                    .IsUnique()
+                    .HasDatabaseName("ix_agent_request_documents_agent_request_id_document_id_access");
+
+                b.ToTable("agent_request_documents");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequestStep", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AgentRequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("agent_request_id");
+
+                b.Property<long>("CacheReadTokens")
+                    .HasColumnType("bigint")
+                    .HasColumnName("cache_read_tokens");
+
+                b.Property<long>("CacheWriteTokens")
+                    .HasColumnType("bigint")
+                    .HasColumnName("cache_write_tokens");
+
+                b.Property<long>("InputTokens")
+                    .HasColumnType("bigint")
+                    .HasColumnName("input_tokens");
+
+                b.Property<int>("Ordinal")
+                    .HasColumnType("integer")
+                    .HasColumnName("ordinal");
+
+                b.Property<long>("OutputTokens")
+                    .HasColumnType("bigint")
+                    .HasColumnName("output_tokens");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_agent_request_steps");
+
+                b.HasIndex("AgentRequestId", "Ordinal")
+                    .IsUnique()
+                    .HasDatabaseName("ix_agent_request_steps_agent_request_id_ordinal");
+
+                b.ToTable("agent_request_steps");
+            });
 
         modelBuilder.Entity("Backend.Domain.Audit.AuditEvent", b =>
             {
@@ -591,6 +715,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("user_tokens");
             });
 
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequest", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_agent_requests_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequestDocument", b =>
+            {
+                b.HasOne("Backend.Domain.Agent.AgentRequest", null)
+                    .WithMany("Documents")
+                    .HasForeignKey("AgentRequestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_agent_request_documents_agent_requests_agent_request_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequestStep", b =>
+            {
+                b.HasOne("Backend.Domain.Agent.AgentRequest", null)
+                    .WithMany("Steps")
+                    .HasForeignKey("AgentRequestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_agent_request_steps_agent_requests_agent_request_id");
+            });
+
         modelBuilder.Entity("Backend.Domain.Collections.Collection", b =>
             {
                 b.HasOne("Backend.Domain.Tenants.Tenant", null)
@@ -676,6 +830,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_user_tokens_users_user_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequest", b =>
+            {
+                b.Navigation("Documents");
+
+                b.Navigation("Steps");
             });
 #pragma warning restore 612, 618
     }
