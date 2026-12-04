@@ -28,7 +28,7 @@ import {
   fieldErrors,
   hasErrorCode,
   SERVER_ERROR_KIND,
-} from '../account-errors';
+} from '#kb-agent/shared/data-access/http';
 import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
 import {
   RESET_PASSWORD_FORM,

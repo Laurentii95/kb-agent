@@ -23,7 +23,10 @@ import {
   returnUrlFrom,
 } from '#kb-agent/auth/feature/account/routing';
 import { AuthCardComponent } from '#kb-agent/auth/ui/card';
-import { fieldErrors, SERVER_ERROR_KIND } from '../account-errors';
+import {
+  fieldErrors,
+  SERVER_ERROR_KIND,
+} from '#kb-agent/shared/data-access/http';
 import { TWO_FACTOR_FORM, TwoFactorForm } from './two-factor-form.schema';
 
 /**

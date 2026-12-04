@@ -20,7 +20,10 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AccountFacade } from '#kb-agent/auth/data-access/account';
 import { AuthCardComponent } from '#kb-agent/auth/ui/card';
-import { fieldErrors, SERVER_ERROR_KIND } from '../account-errors';
+import {
+  fieldErrors,
+  SERVER_ERROR_KIND,
+} from '#kb-agent/shared/data-access/http';
 import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
 import { SIGN_UP_FORM, SignUpForm } from './sign-up-form.schema';
 

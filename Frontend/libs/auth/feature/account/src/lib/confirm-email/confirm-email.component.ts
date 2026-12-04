@@ -22,7 +22,10 @@ import {
   readAccountLink,
 } from '#kb-agent/auth/data-access/account';
 import { AuthCardComponent } from '#kb-agent/auth/ui/card';
-import { fieldErrors, SERVER_ERROR_KIND } from '../account-errors';
+import {
+  fieldErrors,
+  SERVER_ERROR_KIND,
+} from '#kb-agent/shared/data-access/http';
 import { ACCOUNT_PATHS } from '#kb-agent/auth/feature/account/routing';
 import { EMAIL_FORM, EmailForm } from '../email-form.schema';
 
