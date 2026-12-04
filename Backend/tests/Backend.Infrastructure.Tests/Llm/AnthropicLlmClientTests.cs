@@ -130,6 +130,26 @@ public sealed class AnthropicLlmClientTests(PostgresFixture postgres) : IAsyncDi
     }
 
     [Fact]
+    public async Task Reports_the_tokens_read_from_and_written_to_the_prompt_cache()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await StoreKeyAsync(owner);
+        _server.Given(Request.Create().WithPath(MessagesPath).UsingPost())
+            .RespondWith(Response.Create().WithHeader("Content-Type", "application/json").WithBody("""
+                {"id":"msg_1","type":"message","role":"assistant","model":"claude-test-fast",
+                 "content":[{"type":"text","text":"Hello"}],"stop_reason":"end_turn","stop_sequence":null,
+                 "usage":{"input_tokens":10,"output_tokens":2,"cache_creation_input_tokens":300,"cache_read_input_tokens":700}}
+                """));
+
+        var response = await CreateClient(owner).GetResponseAsync(
+            TestLlmModels.Fast, [new ChatMessage(ChatRole.User, "Hi")], new ChatOptions { MaxOutputTokens = 100 },
+            TestContext.Current.CancellationToken);
+
+        response.Usage.Should().BeEquivalentTo(new { InputTokenCount = 1010, OutputTokenCount = 2, CachedInputTokenCount = 700 });
+        response.Usage?.AdditionalCounts.Should().Contain(LlmUsageCounts.CacheWriteInputTokens, 300);
+    }
+
+    [Fact]
     public async Task Fails_when_the_tenant_has_no_key_of_the_provider_of_the_model()
     {
         var owner = await postgres.CreateTenantAsync();
