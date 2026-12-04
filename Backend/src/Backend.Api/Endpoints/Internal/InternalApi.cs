@@ -1,6 +1,7 @@
 using Backend.Api.Endpoints.Common;
 using Backend.Api.Endpoints.Internal.Account;
 using Backend.Api.Endpoints.Internal.Collections;
+using Backend.Api.Endpoints.Internal.Conversations;
 using Backend.Api.Endpoints.Internal.Documents;
 using Backend.Api.Endpoints.Internal.Info;
 using Backend.Api.Endpoints.Internal.LlmSettings;
@@ -52,6 +53,7 @@ public static class InternalApi
         api.MapProfile();
         api.MapCollections();
         api.MapDocuments();
+        api.MapConversations();
         api.MapInfo();
 
         var admin = api.MapGroup("/admin").RequireAuthorization(Policies.TenantAdmin);
