@@ -39,7 +39,7 @@ public static class IdentityExtensions
         services.ConfigureApplicationCookie(ConfigureCookie);
         services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, ConfigureTwoFactorCookie);
         services.Configure<SecurityStampValidatorOptions>(options => options.OnRefreshingPrincipal = KeepSessionClaims);
-        services.AddAuthorization();
+        services.AddAuthorizationBuilder().AddTenantPolicies();
         services.AddOptions<TwoFactorOptions>()
             .BindConfiguration(TwoFactorOptions.SectionName)
             .ValidateDataAnnotations()

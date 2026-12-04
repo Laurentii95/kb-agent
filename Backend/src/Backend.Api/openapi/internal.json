@@ -793,6 +793,101 @@
           }
         }
       }
+    },
+    "/api/internal/admin/llm-settings": {
+      "get": {
+        "tags": [
+          "LlmSettings"
+        ],
+        "operationId": "GetLlmSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetLlmSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "LlmSettings"
+        ],
+        "operationId": "UpdateLlmSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLlmSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/internal/admin/llm-settings/provider-keys/{provider}": {
+      "put": {
+        "tags": [
+          "LlmSettings"
+        ],
+        "operationId": "SetLlmProviderKey",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LlmProvider"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLlmProviderKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "LlmSettings"
+        ],
+        "operationId": "RemoveLlmProviderKey",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LlmProvider"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1089,6 +1184,87 @@
           }
         }
       },
+      "GetLlmSettingsModel": {
+        "required": [
+          "id",
+          "provider",
+          "displayName",
+          "category"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/LlmProvider"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LlmModelCategory"
+          }
+        }
+      },
+      "GetLlmSettingsProviderKey": {
+        "required": [
+          "provider",
+          "keySuffix",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/LlmProvider"
+          },
+          "keySuffix": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GetLlmSettingsResponse": {
+        "required": [
+          "providerKeys",
+          "defaultModelId",
+          "models",
+          "canManageKeys"
+        ],
+        "type": "object",
+        "properties": {
+          "providerKeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetLlmSettingsProviderKey"
+            }
+          },
+          "defaultModelId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetLlmSettingsModel"
+            }
+          },
+          "canManageKeys": {
+            "type": "boolean"
+          }
+        }
+      },
       "GetProfileResponse": {
         "required": [
           "email",
@@ -1175,6 +1351,18 @@
           "It",
           "De",
           "Es"
+        ]
+      },
+      "LlmModelCategory": {
+        "enum": [
+          "Fast",
+          "Balanced",
+          "Advanced"
+        ]
+      },
+      "LlmProvider": {
+        "enum": [
+          "Anthropic"
         ]
       },
       "LoginRequest": {
@@ -1543,6 +1731,17 @@
           }
         }
       },
+      "SetLlmProviderKeyRequest": {
+        "required": [
+          "apiKey"
+        ],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string"
+          }
+        }
+      },
       "SetUpTwoFactorResponse": {
         "required": [
           "key",
@@ -1760,6 +1959,20 @@
           }
         }
       },
+      "UpdateLlmSettingsRequest": {
+        "required": [
+          "defaultModelId"
+        ],
+        "type": "object",
+        "properties": {
+          "defaultModelId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "UpdateProfileRequest": {
         "required": [
           "language",
@@ -1861,6 +2074,9 @@
     },
     {
       "name": "Info"
+    },
+    {
+      "name": "LlmSettings"
     },
     {
       "name": "Profile"
