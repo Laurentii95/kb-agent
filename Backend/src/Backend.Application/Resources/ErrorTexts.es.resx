@@ -150,4 +150,28 @@
   <data name="accounts.app_invalid" xml:space="preserve">
     <value>La aplicación de la que procede la solicitud no está admitida.</value>
   </data>
+  <data name="llm.provider_invalid" xml:space="preserve">
+    <value>El proveedor no es compatible.</value>
+  </data>
+  <data name="llm.api_key_invalid" xml:space="preserve">
+    <value>Introduce una clave de 8 a 500 caracteres.</value>
+  </data>
+  <data name="llm.api_key_rejected" xml:space="preserve">
+    <value>El proveedor ha rechazado la clave: comprueba que sea correcta y siga activa.</value>
+  </data>
+  <data name="llm.model_unavailable" xml:space="preserve">
+    <value>El modelo no está disponible: elige un modelo de un proveedor con una clave.</value>
+  </data>
+  <data name="llm.settings_forbidden" xml:space="preserve">
+    <value>Solo los propietarios y los administradores del espacio de trabajo gestionan la configuración de los modelos de lenguaje.</value>
+  </data>
+  <data name="llm.keys_forbidden" xml:space="preserve">
+    <value>Solo los propietarios del espacio de trabajo gestionan las claves de los proveedores.</value>
+  </data>
+  <data name="llm.key_not_found" xml:space="preserve">
+    <value>El espacio de trabajo no tiene una clave de este proveedor.</value>
+  </data>
+  <data name="llm.provider_unavailable" xml:space="preserve">
+    <value>No se ha podido contactar con el proveedor para verificar la clave: inténtalo más tarde.</value>
+  </data>
 </root>
