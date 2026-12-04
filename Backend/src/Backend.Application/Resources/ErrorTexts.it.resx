@@ -174,4 +174,7 @@
   <data name="llm.provider_unavailable" xml:space="preserve">
     <value>Non è stato possibile contattare il provider per verificare la chiave: riprova più tardi.</value>
   </data>
+  <data name="agent.model_unavailable" xml:space="preserve">
+    <value>L'agente non può rispondere: il workspace non ha un modello predefinito di un provider con una chiave. Chiedi a un proprietario di impostarli nelle impostazioni dei modelli linguistici.</value>
+  </data>
 </root>

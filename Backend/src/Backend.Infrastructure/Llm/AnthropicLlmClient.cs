@@ -85,7 +85,9 @@ public sealed class AnthropicLlmClient : ILlmClient
         using var chatClient = client.AsIChatClient(model.ModelId);
         var requestOptions = options.Clone();
         requestOptions.RawRepresentationFactory = _ => EndUserParams(model.ModelId, maxOutputTokens, userId);
-        return await chatClient.GetResponseAsync(messages, requestOptions, cancellationToken);
+        var response = await chatClient.GetResponseAsync(messages, requestOptions, cancellationToken);
+        AddCacheWriteCount(response);
+        return response;
     }
 
     private AnthropicClient CreateClient(string apiKey) =>
@@ -97,6 +99,17 @@ public sealed class AnthropicLlmClient : ILlmClient
             MaxRetries = _options.MaxRetries,
             Timeout = _options.Timeout,
         });
+
+    private static void AddCacheWriteCount(ChatResponse response)
+    {
+        if (response is not { Usage: { } usage, RawRepresentation: Message message })
+        {
+            return;
+        }
+
+        usage.AdditionalCounts ??= [];
+        usage.AdditionalCounts[LlmUsageCounts.CacheWriteInputTokens] = message.Usage.CacheCreationInputTokens ?? 0;
+    }
 
     private static MessageCreateParams EndUserParams(string providerModelId, int maxOutputTokens, Guid userId) =>
         new()
