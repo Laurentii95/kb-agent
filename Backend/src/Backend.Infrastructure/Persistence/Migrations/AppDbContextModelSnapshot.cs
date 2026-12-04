@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201223836_AddChunkSearchIndexes";
+    public override string LastMigrationId => "20261203223726_AddTenantLlmSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -248,6 +248,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("documents");
             });
 
+        modelBuilder.Entity("Backend.Domain.Llm.TenantLlmKey", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("KeySuffix")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("character varying(4)")
+                    .HasColumnName("key_suffix");
+
+                b.Property<string>("ProtectedKey")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("protected_key");
+
+                b.Property<short>("Provider")
+                    .HasColumnType("smallint")
+                    .HasColumnName("provider");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.HasKey("Id")
+                    .HasName("pk_tenant_llm_keys");
+
+                b.HasIndex("TenantId", "Provider")
+                    .IsUnique()
+                    .HasDatabaseName("ix_tenant_llm_keys_tenant_id_provider");
+
+                b.ToTable("tenant_llm_keys");
+            });
+
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>
             {
                 b.Property<Guid>("Id")
@@ -289,6 +328,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("created_at");
+
+                b.Property<string>("DefaultLlmModelId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("default_llm_model_id");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -582,6 +626,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_documents_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Llm.TenantLlmKey", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_tenant_llm_keys_tenants_tenant_id");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>

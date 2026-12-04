@@ -1,5 +1,6 @@
 using Backend.Domain.Collections;
 using Backend.Domain.Documents;
+using Backend.Domain.Llm;
 using Backend.Domain.Tenants;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,9 @@ public interface IAppDbContext
 
     /// <summary>The documents of the active tenant, whatever the grants of the current user; never their content.</summary>
     public DbSet<Document> Documents { get; }
+
+    /// <summary>The provider keys of the active tenant, encrypted.</summary>
+    public DbSet<TenantLlmKey> TenantLlmKeys { get; }
 
     /// <summary>Saves the pending changes in a single transaction.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>
