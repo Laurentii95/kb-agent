@@ -659,6 +659,15 @@
           "xunit.v3.runner.common": "[4.0.3]"
         }
       },
+      "backend.agent": {
+        "type": "Project",
+        "dependencies": {
+          "Backend.Application": "[0.0.0, )",
+          "Microsoft.Extensions.AI.Abstractions": "[11.0.1, )",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[11.0.0, )",
+          "Microsoft.Extensions.Options.DataAnnotations": "[11.0.0, )"
+        }
+      },
       "backend.api": {
         "type": "Project",
         "dependencies": {

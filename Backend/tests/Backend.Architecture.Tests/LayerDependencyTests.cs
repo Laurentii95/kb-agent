@@ -24,11 +24,14 @@ public sealed partial class LayerDependencyTests
     private static readonly IObjectProvider<IType> Worker =
         Types().That().ResideInAssembly(BackendArchitecture.Worker).As("Worker");
 
+    private static readonly IObjectProvider<IType> Agent =
+        Types().That().ResideInAssembly(BackendArchitecture.Agent).As("Agent");
+
     [Fact]
     public void Domain_does_not_depend_on_other_layers() =>
         Types().That().Are(Domain).Should()
             .NotDependOnAny(Application).AndShould().NotDependOnAny(Infrastructure).AndShould().NotDependOnAny(Api)
-            .AndShould().NotDependOnAny(Worker)
+            .AndShould().NotDependOnAny(Worker).AndShould().NotDependOnAny(Agent)
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 
@@ -36,12 +39,21 @@ public sealed partial class LayerDependencyTests
     public void Application_does_not_depend_on_infrastructure_or_hosts() =>
         Types().That().Are(Application).Should()
             .NotDependOnAny(Infrastructure).AndShould().NotDependOnAny(Api).AndShould().NotDependOnAny(Worker)
+            .AndShould().NotDependOnAny(Agent)
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 
     [Fact]
-    public void Infrastructure_does_not_depend_on_hosts() =>
+    public void Infrastructure_does_not_depend_on_hosts_or_the_agent() =>
         Types().That().Are(Infrastructure).Should().NotDependOnAny(Api).AndShould().NotDependOnAny(Worker)
+            .AndShould().NotDependOnAny(Agent)
+            .WithoutRequiringPositiveResults()
+            .Check(BackendArchitecture.Instance);
+
+    [Fact]
+    public void Agent_does_not_depend_on_infrastructure_or_hosts() =>
+        Types().That().Are(Agent).Should()
+            .NotDependOnAny(Infrastructure).AndShould().NotDependOnAny(Api).AndShould().NotDependOnAny(Worker)
             .WithoutRequiringPositiveResults()
             .Check(BackendArchitecture.Instance);
 

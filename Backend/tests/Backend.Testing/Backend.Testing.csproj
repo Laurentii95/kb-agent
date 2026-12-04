@@ -7,6 +7,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Backend.Agent\Backend.Agent.csproj" />
     <ProjectReference Include="..\..\src\Backend.Infrastructure\Backend.Infrastructure.csproj" />
   </ItemGroup>
 
