@@ -66,7 +66,8 @@ public sealed class AgentLoop : IAgent
         _answerOptions.ToolMode = ChatToolMode.None;
     }
 
-    public async Task<Result<AgentAnswer>> AskAsync(string question, CancellationToken cancellationToken)
+    public async Task<Result<AgentAnswer>> AskAsync(
+        IReadOnlyList<ConversationTurn> history, string question, CancellationToken cancellationToken)
     {
         if (_currentUser is not { UserId: { } userId, TenantId: { } tenantId })
         {
@@ -84,7 +85,7 @@ public sealed class AgentLoop : IAgent
         using var activity = AgentTelemetry.StartRequest(request);
         try
         {
-            var answer = await RunAsync(request, question, cancellationToken);
+            var answer = await RunAsync(request, ConversationOf(history, question), cancellationToken);
             request.Complete(_timeProvider.GetUtcNow());
             await _dbContext.SaveChangesAsync(cancellationToken);
             LogCompleted(request);
@@ -116,9 +117,21 @@ public sealed class AgentLoop : IAgent
         return await _dbContext.TenantLlmKeys.AnyAsync(key => key.Provider == model.Provider, cancellationToken) ? model.Id : null;
     }
 
-    private async Task<AgentAnswer> RunAsync(AgentRequest request, string question, CancellationToken cancellationToken)
+    private List<ChatMessage> ConversationOf(IReadOnlyList<ConversationTurn> history, string question)
     {
-        List<ChatMessage> messages = [new(ChatRole.System, AgentPrompt.System), new(ChatRole.User, question)];
+        List<ChatMessage> messages = [new(ChatRole.System, AgentPrompt.System)];
+        foreach (var turn in history.TakeLast(_options.MaxHistoryTurns))
+        {
+            messages.Add(new ChatMessage(ChatRole.User, turn.Question));
+            messages.Add(new ChatMessage(ChatRole.Assistant, turn.Answer));
+        }
+
+        messages.Add(new ChatMessage(ChatRole.User, question));
+        return messages;
+    }
+
+    private async Task<AgentAnswer> RunAsync(AgentRequest request, List<ChatMessage> messages, CancellationToken cancellationToken)
+    {
         Dictionary<Guid, string> retrieved = [];
         while (true)
         {
