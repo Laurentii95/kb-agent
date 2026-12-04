@@ -792,6 +792,15 @@
           "xunit.v3.runner.common": "[4.0.3]"
         }
       },
+      "backend.agent": {
+        "type": "Project",
+        "dependencies": {
+          "Backend.Application": "[0.0.0, )",
+          "Microsoft.Extensions.AI.Abstractions": "[11.0.1, )",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[11.0.0, )",
+          "Microsoft.Extensions.Options.DataAnnotations": "[11.0.0, )"
+        }
+      },
       "backend.api": {
         "type": "Project",
         "dependencies": {
@@ -846,6 +855,7 @@
         "type": "Project",
         "dependencies": {
           "AwesomeAssertions": "[9.6.0, )",
+          "Backend.Agent": "[0.0.0, )",
           "Backend.Infrastructure": "[0.0.0, )",
           "Testcontainers.PostgreSql": "[4.16.0, )",
           "xunit.v3.extensibility.core": "[4.0.3, )"
