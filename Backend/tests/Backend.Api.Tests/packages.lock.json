@@ -804,6 +804,7 @@
       "backend.api": {
         "type": "Project",
         "dependencies": {
+          "Backend.Agent": "[0.0.0, )",
           "Backend.Application": "[0.0.0, )",
           "Backend.Infrastructure": "[0.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",

@@ -1,11 +1,13 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using Backend.Agent;
 using Backend.Api.Endpoints.Internal;
 using Backend.Api.Errors;
 using Backend.Api.Hosting;
 using Backend.Api.Localization;
 using Backend.Application;
 using Backend.Infrastructure.DataProtection;
+using Backend.Infrastructure.Embeddings;
 using Backend.Infrastructure.HealthChecks;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Llm;
@@ -13,6 +15,7 @@ using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.RealTime;
+using Backend.Infrastructure.Retrieval;
 
 const string ServiceName = "api";
 const string OpenApiDocumentGenerator = "GetDocument.Insider";
@@ -31,6 +34,9 @@ builder.Services.AddPersistence();
 builder.Services.AddObjectStorage();
 builder.Services.AddLlmModelCatalog();
 builder.Services.AddLlm();
+builder.Services.AddEmbeddings();
+builder.Services.AddRetrieval();
+builder.Services.AddAgent();
 builder.Services.AddRealTime();
 if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 {
