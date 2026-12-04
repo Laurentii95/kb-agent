@@ -101,6 +101,20 @@ public sealed class PostgresFixture : IAsyncLifetime
         return member;
     }
 
+    /// <summary>Changes the role of a user in every tenant they belong to, as if an owner had changed it.</summary>
+    /// <param name="userId">The user.</param>
+    /// <param name="role">The new role.</param>
+    /// <returns>A task completed once the role is changed.</returns>
+    public async Task ChangeRoleAsync(Guid userId, TenantRole role)
+    {
+        await using var connection = new NpgsqlConnection(MigrationsConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand("UPDATE memberships SET role = @role WHERE user_id = @userId", connection);
+        command.Parameters.AddWithValue("role", (short)role);
+        command.Parameters.AddWithValue("userId", userId);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Creates a collection in the tenant of an owner, with the given grants and no other.</summary>
     /// <param name="owner">The owner of the tenant, acting in it.</param>
     /// <param name="grants">The users who receive a grant on the collection, with its level.</param>

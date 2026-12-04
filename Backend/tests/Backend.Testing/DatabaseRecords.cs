@@ -2,6 +2,7 @@ using System.Text.Json;
 using Backend.Domain.Audit;
 using Backend.Domain.Collections;
 using Backend.Domain.Documents;
+using Backend.Domain.Llm;
 using Backend.Domain.Tenants;
 using Npgsql;
 using Xunit;
@@ -35,6 +36,24 @@ public sealed class DatabaseRecords
             "SELECT action, actor_type, actor_id FROM audit_events WHERE tenant_id = @id ORDER BY occurred_at, id",
             tenantId,
             reader => ((AuditAction)reader.GetInt16(0), (AuditActorType)reader.GetInt16(1), reader.IsDBNull(2) ? (Guid?)null : reader.GetGuid(2)));
+
+    /// <summary>Reads the provider keys of a tenant.</summary>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>The provider, the stored key and its suffix in clear, for every key.</returns>
+    public Task<List<(LlmProvider Provider, string ProtectedKey, string KeySuffix)>> LlmKeysOfAsync(Guid tenantId) =>
+        ReadAsync(
+            "SELECT provider, protected_key, key_suffix FROM tenant_llm_keys WHERE tenant_id = @id ORDER BY provider",
+            tenantId,
+            reader => ((LlmProvider)reader.GetInt16(0), reader.GetString(1), reader.GetString(2)));
+
+    /// <summary>Reads the default model of a tenant.</summary>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>The catalog id of the default model, null when none is set.</returns>
+    public Task<List<string?>> DefaultLlmModelOfAsync(Guid tenantId) =>
+        ReadAsync(
+            "SELECT default_llm_model_id FROM tenants WHERE id = @id",
+            tenantId,
+            reader => reader.IsDBNull(0) ? null : reader.GetString(0));
 
     /// <summary>Reads the grants on a collection.</summary>
     /// <param name="collectionId">The collection.</param>

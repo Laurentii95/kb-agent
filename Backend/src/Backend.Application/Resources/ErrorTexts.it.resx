@@ -150,4 +150,28 @@
   <data name="accounts.app_invalid" xml:space="preserve">
     <value>L'app da cui arriva la richiesta non è supportata.</value>
   </data>
+  <data name="llm.provider_invalid" xml:space="preserve">
+    <value>Il provider non è supportato.</value>
+  </data>
+  <data name="llm.api_key_invalid" xml:space="preserve">
+    <value>Inserisci una chiave da 8 a 500 caratteri.</value>
+  </data>
+  <data name="llm.api_key_rejected" xml:space="preserve">
+    <value>Il provider ha rifiutato la chiave: verifica che sia corretta e ancora attiva.</value>
+  </data>
+  <data name="llm.model_unavailable" xml:space="preserve">
+    <value>Il modello non è disponibile: scegli un modello di un provider con una chiave.</value>
+  </data>
+  <data name="llm.settings_forbidden" xml:space="preserve">
+    <value>Solo i proprietari e gli amministratori del workspace gestiscono le impostazioni dei modelli linguistici.</value>
+  </data>
+  <data name="llm.keys_forbidden" xml:space="preserve">
+    <value>Solo i proprietari del workspace gestiscono le chiavi dei provider.</value>
+  </data>
+  <data name="llm.key_not_found" xml:space="preserve">
+    <value>Il workspace non ha una chiave di questo provider.</value>
+  </data>
+  <data name="llm.provider_unavailable" xml:space="preserve">
+    <value>Non è stato possibile contattare il provider per verificare la chiave: riprova più tardi.</value>
+  </data>
 </root>

@@ -17,4 +17,7 @@ public enum AuditAction : short
     DocumentUploaded = 12,
     DocumentRenamed = 13,
     DocumentDeleted = 14,
+    LlmProviderKeySet = 15,
+    LlmProviderKeyRemoved = 16,
+    DefaultLlmModelChanged = 17,
 }

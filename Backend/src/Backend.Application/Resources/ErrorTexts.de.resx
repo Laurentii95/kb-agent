@@ -150,4 +150,28 @@
   <data name="accounts.app_invalid" xml:space="preserve">
     <value>Die App, von der die Anfrage stammt, wird nicht unterstützt.</value>
   </data>
+  <data name="llm.provider_invalid" xml:space="preserve">
+    <value>Der Anbieter wird nicht unterstützt.</value>
+  </data>
+  <data name="llm.api_key_invalid" xml:space="preserve">
+    <value>Gib einen Schlüssel mit 8 bis 500 Zeichen ein.</value>
+  </data>
+  <data name="llm.api_key_rejected" xml:space="preserve">
+    <value>Der Anbieter hat den Schlüssel abgelehnt: Prüfe, ob er korrekt und noch aktiv ist.</value>
+  </data>
+  <data name="llm.model_unavailable" xml:space="preserve">
+    <value>Das Modell ist nicht verfügbar: Wähle ein Modell eines Anbieters mit einem Schlüssel.</value>
+  </data>
+  <data name="llm.settings_forbidden" xml:space="preserve">
+    <value>Nur die Inhaber und die Administratoren des Arbeitsbereichs verwalten die Einstellungen der Sprachmodelle.</value>
+  </data>
+  <data name="llm.keys_forbidden" xml:space="preserve">
+    <value>Nur die Inhaber des Arbeitsbereichs verwalten die Schlüssel der Anbieter.</value>
+  </data>
+  <data name="llm.key_not_found" xml:space="preserve">
+    <value>Der Arbeitsbereich hat keinen Schlüssel dieses Anbieters.</value>
+  </data>
+  <data name="llm.provider_unavailable" xml:space="preserve">
+    <value>Der Anbieter war nicht erreichbar, um den Schlüssel zu prüfen: Versuche es später erneut.</value>
+  </data>
 </root>

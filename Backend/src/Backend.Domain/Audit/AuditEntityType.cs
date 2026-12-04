@@ -9,4 +9,5 @@ public enum AuditEntityType : short
     Collection = 4,
     CollectionGrant = 5,
     Document = 6,
+    LlmProviderKey = 7,
 }
