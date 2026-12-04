@@ -1,0 +1,20 @@
+<h2 mat-dialog-title>
+  {{ 'admin.llmSettings.keys.remove.title' | translate }}
+</h2>
+<mat-dialog-content>
+  <p class="m-0">
+    {{
+      'admin.llmSettings.keys.remove.message'
+        | translate
+          : { provider: 'admin.llmSettings.providers.' + provider | translate }
+    }}
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="false" cdkFocusInitial>
+    {{ 'admin.llmSettings.cancel' | translate }}
+  </button>
+  <button matButton="filled" type="button" [mat-dialog-close]="true">
+    {{ 'admin.llmSettings.keys.remove.confirm' | translate }}
+  </button>
+</mat-dialog-actions>

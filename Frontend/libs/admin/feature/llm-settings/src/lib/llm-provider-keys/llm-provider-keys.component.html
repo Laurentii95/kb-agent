@@ -1,0 +1,65 @@
+@let current = settings();
+<section class="flex flex-col gap-4">
+  <h2 class="text-title-medium m-0">
+    {{ 'admin.llmSettings.keys.title' | translate }}
+  </h2>
+  <p class="m-0 text-body-medium">
+    {{
+      (current.canManageKeys
+        ? 'admin.llmSettings.keys.intro'
+        : 'admin.llmSettings.keys.ownerOnly'
+      ) | translate
+    }}
+  </p>
+  @for (providerKey of current.providerKeys; track providerKey.provider) {
+    @if (!$first) {
+      <mat-divider />
+    }
+    <section class="flex flex-col gap-2">
+      <div class="flex items-center gap-3">
+        <kb-llm-provider-logo [provider]="providerKey.provider" />
+        <div class="grow min-w-0 flex flex-col items-start gap-1">
+          <h3 class="text-title-small m-0">
+            {{
+              'admin.llmSettings.providers.' + providerKey.provider | translate
+            }}
+          </h3>
+          @if (providerKey.keySuffix !== null) {
+            <kb-badge tone="tertiary" icon="check_circle">{{
+              'admin.llmSettings.keys.configured'
+                | translate: { suffix: providerKey.keySuffix }
+            }}</kb-badge>
+          } @else {
+            <kb-badge icon="key_off">{{
+              'admin.llmSettings.keys.missing' | translate
+            }}</kb-badge>
+          }
+        </div>
+        @if (providerKey.updatedAt !== null) {
+          <span
+            class="text-body-small text-on-surface-variant nowrap"
+            [matTooltip]="
+              providerKey.updatedAt | date: 'medium' : undefined : language()
+            "
+          >
+            {{
+              'admin.llmSettings.keys.updatedAt'
+                | translate
+                  : {
+                      date:
+                        providerKey.updatedAt
+                        | date: 'mediumDate' : undefined : language(),
+                    }
+            }}
+          </span>
+        }
+      </div>
+      @if (current.canManageKeys) {
+        <kb-llm-provider-key-form
+          [providerKey]="providerKey"
+          (failed)="failed.emit()"
+        />
+      }
+    </section>
+  }
+</section>

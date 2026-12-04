@@ -154,6 +154,46 @@
   "admin": {
     "app": {
       "title": "Amministrazione"
+    },
+    "llmSettings": {
+      "title": "Modelli linguistici",
+      "cancel": "Annulla",
+      "providers": {
+        "Anthropic": "Anthropic"
+      },
+      "categories": {
+        "Fast": "Veloce",
+        "Balanced": "Bilanciato",
+        "Advanced": "Avanzato"
+      },
+      "keys": {
+        "title": "Chiavi API dei provider",
+        "intro": "Il provider verifica la chiave quando la salvi; viene conservata cifrata e poi non viene più mostrata.",
+        "ownerOnly": "Solo i proprietari del workspace possono cambiare le chiavi dei provider.",
+        "apiKey": "Nuova chiave API",
+        "save": "Verifica e salva",
+        "configured": "Configurata (…{{suffix}})",
+        "missing": "Non configurata",
+        "updatedAt": "Aggiornata il {{date}}",
+        "remove": {
+          "action": "Rimuovi la chiave",
+          "title": "Rimozione della chiave API",
+          "message": "Rimuovere la chiave di {{provider}}? Se il modello predefinito è di questo provider, il workspace resterà senza modello predefinito.",
+          "confirm": "Rimuovi"
+        }
+      },
+      "defaultModel": {
+        "title": "Modello predefinito",
+        "intro": "Il modello che l'agente usa quando non ne viene scelto un altro.",
+        "noModels": "Aggiungi la chiave API di un provider per scegliere il modello predefinito.",
+        "model": "Modello",
+        "none": "Nessuno",
+        "save": "Salva"
+      },
+      "validation": {
+        "apiKeyRequired": "Inserisci la chiave API.",
+        "apiKeyTooLong": "Usa al massimo 500 caratteri."
+      }
     }
   },
   "documents": {

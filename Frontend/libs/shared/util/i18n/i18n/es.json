@@ -154,6 +154,46 @@
   "admin": {
     "app": {
       "title": "Administración"
+    },
+    "llmSettings": {
+      "title": "Modelos de lenguaje",
+      "cancel": "Cancelar",
+      "providers": {
+        "Anthropic": "Anthropic"
+      },
+      "categories": {
+        "Fast": "Rápido",
+        "Balanced": "Equilibrado",
+        "Advanced": "Avanzado"
+      },
+      "keys": {
+        "title": "Claves API de los proveedores",
+        "intro": "El proveedor verifica la clave al guardarla; se conserva cifrada y no se vuelve a mostrar.",
+        "ownerOnly": "Solo los propietarios del espacio de trabajo pueden cambiar las claves de los proveedores.",
+        "apiKey": "Nueva clave API",
+        "save": "Verificar y guardar",
+        "configured": "Configurada (…{{suffix}})",
+        "missing": "No configurada",
+        "updatedAt": "Actualizada el {{date}}",
+        "remove": {
+          "action": "Quitar la clave",
+          "title": "Eliminación de la clave API",
+          "message": "¿Quitar la clave de {{provider}}? Si el modelo predeterminado es de este proveedor, el espacio de trabajo se quedará sin modelo predeterminado.",
+          "confirm": "Quitar"
+        }
+      },
+      "defaultModel": {
+        "title": "Modelo predeterminado",
+        "intro": "El modelo que usa el agente cuando no se elige otro.",
+        "noModels": "Añade la clave API de un proveedor para elegir el modelo predeterminado.",
+        "model": "Modelo",
+        "none": "Ninguno",
+        "save": "Guardar"
+      },
+      "validation": {
+        "apiKeyRequired": "Introduce la clave API.",
+        "apiKeyTooLong": "Usa como máximo 500 caracteres."
+      }
     }
   },
   "documents": {

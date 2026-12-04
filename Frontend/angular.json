@@ -134,6 +134,11 @@
                 "glob": "*.json",
                 "input": "libs/shared/util/i18n/i18n",
                 "output": "i18n"
+              },
+              {
+                "glob": "claude-color.svg",
+                "input": "node_modules/@lobehub/icons-static-svg/icons",
+                "output": "provider-logos"
               }
             ],
             "styles": ["apps/admin/src/styles.scss"],
@@ -753,6 +758,59 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "libs/shared/ui/side-sheet/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "admin-data-access-llm-settings": {
+      "projectType": "library",
+      "root": "libs/admin/data-access/llm-settings",
+      "sourceRoot": "libs/admin/data-access/llm-settings/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/data-access/llm-settings/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/data-access/llm-settings/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/data-access/llm-settings/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "admin-feature-llm-settings": {
+      "projectType": "library",
+      "root": "libs/admin/feature/llm-settings",
+      "sourceRoot": "libs/admin/feature/llm-settings/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/feature/llm-settings/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/feature/llm-settings/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/feature/llm-settings/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
           }
         }
       }

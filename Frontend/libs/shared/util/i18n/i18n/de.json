@@ -154,6 +154,46 @@
   "admin": {
     "app": {
       "title": "Verwaltung"
+    },
+    "llmSettings": {
+      "title": "Sprachmodelle",
+      "cancel": "Abbrechen",
+      "providers": {
+        "Anthropic": "Anthropic"
+      },
+      "categories": {
+        "Fast": "Schnell",
+        "Balanced": "Ausgewogen",
+        "Advanced": "Fortgeschritten"
+      },
+      "keys": {
+        "title": "API-Schlüssel der Anbieter",
+        "intro": "Der Anbieter prüft den Schlüssel beim Speichern; er wird verschlüsselt gespeichert und danach nie mehr angezeigt.",
+        "ownerOnly": "Nur die Inhaber des Arbeitsbereichs können die Schlüssel der Anbieter ändern.",
+        "apiKey": "Neuer API-Schlüssel",
+        "save": "Prüfen und speichern",
+        "configured": "Eingerichtet (…{{suffix}})",
+        "missing": "Nicht eingerichtet",
+        "updatedAt": "Aktualisiert am {{date}}",
+        "remove": {
+          "action": "Schlüssel entfernen",
+          "title": "Entfernen des API-Schlüssels",
+          "message": "Den Schlüssel von {{provider}} entfernen? Gehört das Standardmodell zu diesem Anbieter, hat der Arbeitsbereich danach kein Standardmodell.",
+          "confirm": "Entfernen"
+        }
+      },
+      "defaultModel": {
+        "title": "Standardmodell",
+        "intro": "Das Modell, das der Agent verwendet, wenn kein anderes gewählt wird.",
+        "noModels": "Füge den API-Schlüssel eines Anbieters hinzu, um das Standardmodell zu wählen.",
+        "model": "Modell",
+        "none": "Keines",
+        "save": "Speichern"
+      },
+      "validation": {
+        "apiKeyRequired": "Gib den API-Schlüssel ein.",
+        "apiKeyTooLong": "Verwende höchstens 500 Zeichen."
+      }
     }
   },
   "documents": {

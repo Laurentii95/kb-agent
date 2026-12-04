@@ -1,0 +1,37 @@
+<form class="flex flex-col gap-2" novalidate (submit)="save($event)">
+  <mat-form-field>
+    <mat-icon matPrefix>key</mat-icon>
+    <mat-label>{{ 'admin.llmSettings.keys.apiKey' | translate }}</mat-label>
+    <input
+      matInput
+      type="password"
+      autocomplete="off"
+      [formField]="keyForm.apiKey"
+    />
+    @let apiKeyError = keyForm.apiKey().errors()[0];
+    @if (apiKeyError) {
+      <mat-error>{{ apiKeyError.message ?? '' | translate }}</mat-error>
+    }
+  </mat-form-field>
+  <div class="flex flex-wrap justify-end gap-2">
+    @if (providerKey().keySuffix !== null) {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="removing() || keyForm().submitting()"
+        (click)="remove()"
+      >
+        <mat-icon>key_off</mat-icon>
+        {{ 'admin.llmSettings.keys.remove.action' | translate }}
+      </button>
+    }
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="removing() || keyForm().submitting()"
+    >
+      <mat-icon>verified</mat-icon>
+      {{ 'admin.llmSettings.keys.save' | translate }}
+    </button>
+  </div>
+</form>
