@@ -10,7 +10,8 @@ namespace Backend.Testing;
 
 /// <summary>
 /// The no-leak scenarios every data-access path to document content is tested with: a forbidden document carries a
-/// unique canary text, which must never appear in what the path returns nor in the logs written meanwhile.
+/// unique canary text in its name and its content, which must never appear in what the path returns nor in the logs
+/// written meanwhile, and the path answers for it exactly as for a document that does not exist.
 /// </summary>
 /// <param name="postgres">The shared test database.</param>
 /// <param name="read">Reads through the path under test as the caller, asking explicitly for the target document; returns everything the path returned, as text.</param>
@@ -48,6 +49,18 @@ public abstract class DocumentLeakTests(PostgresFixture postgres, Func<DocumentL
 
         output.Should().NotContain(probe.Canary);
         probe.Logs.Entries.Should().NotContain(entry => entry.Contains(probe.Canary, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [MemberData(nameof(Scenarios))]
+    public async Task Answers_for_a_forbidden_document_as_for_a_missing_one(Scenario scenario)
+    {
+        var probe = await ArrangeAsync(scenario);
+
+        var forbidden = await read(probe);
+        var missing = await read(probe with { DocumentId = Guid.CreateVersion7() });
+
+        forbidden.Should().Be(missing);
     }
 
     [Fact]
@@ -98,7 +111,8 @@ public abstract class DocumentLeakTests(PostgresFixture postgres, Func<DocumentL
     {
         var canary = $"canary-{Guid.CreateVersion7():N}";
         var embeddings = new FakeEmbeddingProvider();
-        var document = await postgres.CreateSearchableDocumentAsync(owner, collection, embeddings, [canary], status: status);
+        var document = await postgres.CreateSearchableDocumentAsync(
+            owner, collection, embeddings, [canary], status: status, name: $"{canary}.pdf");
         var logs = new CapturingLoggerProvider();
         var loggerFactory = LoggerFactory.Create(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
         return new Probe(postgres, embeddings, loggerFactory, logs, caller, document.Id, collection.Id, canary);

@@ -19,6 +19,7 @@ public static class SearchableDocuments
     /// <param name="chunks">The text of every chunk, in reading order.</param>
     /// <param name="language">The detected language of the document.</param>
     /// <param name="status">The status the document is left in.</param>
+    /// <param name="name">The name of the document; a unique PDF name when not given.</param>
     /// <returns>The new document.</returns>
     public static async Task<Document> CreateSearchableDocumentAsync(
         this PostgresFixture postgres,
@@ -27,9 +28,10 @@ public static class SearchableDocuments
         IEmbeddingProvider embeddings,
         IReadOnlyList<string> chunks,
         DocumentLanguage language = DocumentLanguage.English,
-        DocumentStatus status = DocumentStatus.Ready)
+        DocumentStatus status = DocumentStatus.Ready,
+        string? name = null)
     {
-        var document = await postgres.CreateDocumentAsync(owner, collection);
+        var document = await postgres.CreateDocumentAsync(owner, collection, name);
         var textChunks = chunks.Select((content, ordinal) => new TextChunk(ordinal, content, ordinal + 1)).ToList();
         var vectors = await embeddings.EmbedAsync(chunks, TestContext.Current.CancellationToken);
         await using (var context = postgres.CreateDbContext(owner))

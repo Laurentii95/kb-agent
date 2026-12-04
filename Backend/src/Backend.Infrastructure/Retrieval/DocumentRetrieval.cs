@@ -1,5 +1,6 @@
 using Backend.Application.Collections;
 using Backend.Application.Common.Abstractions;
+using Backend.Application.Documents;
 using Backend.Application.Documents.Retrieval;
 using Backend.Domain.Documents;
 using Backend.Infrastructure.Persistence;
@@ -62,6 +63,21 @@ public sealed class DocumentRetrieval : IDocumentRetrieval
         LIMIT @limit
         """;
 
+    private const string ChunkCountSql =
+        """
+        SELECT count(*)::int AS "Value"
+        FROM document_chunks
+        WHERE tenant_id = @tenant_id AND document_id = @document_id
+        """;
+
+    private const string ReadSql =
+        """
+        SELECT ordinal, page, content
+        FROM document_chunks
+        WHERE tenant_id = @tenant_id AND document_id = @document_id AND ordinal >= @first AND ordinal < @end
+        ORDER BY ordinal
+        """;
+
     private static readonly DocumentLanguage[] Languages = Enum.GetValues<DocumentLanguage>();
 
     private static readonly string[] Configurations = Languages.Select(TextSearchConfigurations.Of).ToArray();
@@ -108,6 +124,42 @@ public sealed class DocumentRetrieval : IDocumentRetrieval
                 new NpgsqlParameter<int>("rank_fusion_constant", _options.RankFusionConstant),
                 new NpgsqlParameter<int>("limit", Math.Clamp(query.Limit ?? _options.DefaultLimit, 1, _options.MaxLimit)))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<DocumentRange?> ReadAsync(
+        ICurrentUser user, Guid documentId, ChunkRange range, CancellationToken cancellationToken)
+    {
+        if (user is not { UserId: { } userId, TenantId: { } tenantId })
+        {
+            return null;
+        }
+
+        var name = await _dbContext.ReadableDocumentsBy(userId)
+            .Where(readable => readable.Document.Id == documentId && readable.Document.Status == DocumentStatus.Ready)
+            .Select(readable => readable.Document.Name)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (name is null)
+        {
+            return null;
+        }
+
+        var first = Math.Max(range.First, 0);
+        var count = Math.Clamp(range.Count, 0, _options.MaxReadChunks);
+        var chunkCount = await _dbContext.Database
+            .SqlQueryRaw<int>(
+                ChunkCountSql,
+                new NpgsqlParameter<Guid>("tenant_id", tenantId),
+                new NpgsqlParameter<Guid>("document_id", documentId))
+            .SingleAsync(cancellationToken);
+        var chunks = await _dbContext.Database
+            .SqlQueryRaw<DocumentChunkText>(
+                ReadSql,
+                new NpgsqlParameter<Guid>("tenant_id", tenantId),
+                new NpgsqlParameter<Guid>("document_id", documentId),
+                new NpgsqlParameter<int>("first", first),
+                new NpgsqlParameter<long>("end", (long)first + count))
+            .ToListAsync(cancellationToken);
+        return new DocumentRange { DocumentId = documentId, DocumentName = name, ChunkCount = chunkCount, Chunks = chunks };
     }
 
     private async Task<Guid[]> ReadableCollectionIdsAsync(

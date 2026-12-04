@@ -26,4 +26,8 @@ public sealed class RetrievalOptions
     /// <summary>The largest number of chunks a search returns.</summary>
     [Range(1, MaxResults)]
     public int MaxLimit { get; init; } = 20;
+
+    /// <summary>The largest number of chunks a read of a document returns.</summary>
+    [Range(1, MaxResults)]
+    public int MaxReadChunks { get; init; } = 20;
 }

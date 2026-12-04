@@ -145,6 +145,49 @@ public sealed class DocumentRetrievalTests(PostgresFixture postgres)
         setting.Should().Be("relaxed_order");
     }
 
+    [Fact]
+    public async Task Reads_the_chunks_of_the_range_in_order()
+    {
+        var (owner, collection) = await CreateCollectionAsync();
+        var document = await postgres.CreateSearchableDocumentAsync(owner, collection, _embeddings, ["Zero", "One", "Two", "Three"]);
+
+        var range = await ReadAsync(owner, document.Id, new ChunkRange(1, 2));
+
+        range.Should().BeEquivalentTo(new DocumentRange
+        {
+            DocumentId = document.Id,
+            DocumentName = document.Name,
+            ChunkCount = 4,
+            Chunks =
+            [
+                new DocumentChunkText { Ordinal = 1, Page = 2, Content = "One" },
+                new DocumentChunkText { Ordinal = 2, Page = 3, Content = "Two" },
+            ],
+        });
+    }
+
+    [Fact]
+    public async Task Shortens_a_range_longer_than_the_maximum()
+    {
+        var (owner, collection) = await CreateCollectionAsync();
+        var document = await postgres.CreateSearchableDocumentAsync(owner, collection, _embeddings, ["Zero", "One", "Two"]);
+
+        var range = await ReadAsync(owner, document.Id, new ChunkRange(0, int.MaxValue), new RetrievalOptions { MaxReadChunks = 2 });
+
+        range.Should().BeEquivalentTo(new { Chunks = new[] { new { Content = "Zero" }, new { Content = "One" } } });
+    }
+
+    [Fact]
+    public async Task Reads_no_chunks_when_the_range_starts_past_the_last_one()
+    {
+        var (owner, collection) = await CreateCollectionAsync();
+        var document = await postgres.CreateSearchableDocumentAsync(owner, collection, _embeddings, ["Zero"]);
+
+        var range = await ReadAsync(owner, document.Id, new ChunkRange(int.MaxValue, 5));
+
+        range.Should().BeEquivalentTo(new { ChunkCount = 1, Chunks = Array.Empty<DocumentChunkText>() });
+    }
+
     private async Task<(TestUser Owner, Collection Collection)> CreateCollectionAsync()
     {
         var owner = await postgres.CreateTenantAsync();
@@ -160,6 +203,14 @@ public sealed class DocumentRetrievalTests(PostgresFixture postgres)
         await using var context = postgres.CreateDbContext(user);
         var retrieval = new DocumentRetrieval(context, _embeddings, Options.Create(options ?? new RetrievalOptions()));
         return await retrieval.SearchAsync(user, query, TestContext.Current.CancellationToken);
+    }
+
+    private async Task<DocumentRange?> ReadAsync(
+        TestUser user, Guid documentId, ChunkRange range, RetrievalOptions? options = null)
+    {
+        await using var context = postgres.CreateDbContext(user);
+        var retrieval = new DocumentRetrieval(context, _embeddings, Options.Create(options ?? new RetrievalOptions()));
+        return await retrieval.ReadAsync(user, documentId, range, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Embeds every text as a unit vector on its own axis, so texts sharing an axis have the same meaning.</summary>
