@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Backend.Agent;
 using Backend.Application;
 using Backend.Application.Common.Abstractions;
 using Backend.Application.Common.Jobs;
@@ -7,6 +8,7 @@ using Backend.Infrastructure.Ingestion;
 using Backend.Infrastructure.Llm;
 using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Persistence;
+using Backend.Infrastructure.Retrieval;
 using MediatR;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -14,6 +16,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.Internal;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 using Xunit;
@@ -22,7 +25,8 @@ namespace Backend.Testing;
 
 /// <summary>
 /// The use cases of the API, or the background jobs of the worker, with their real dependencies, run against the shared
-/// test database and, when given, the shared test bucket; document status changes are recorded instead of sent.
+/// test database and, when given, the shared test bucket; document status changes are recorded instead of sent, and the
+/// agent answers with a scripted model.
 /// </summary>
 public sealed class ApplicationHost : IAsyncDisposable
 {
@@ -40,14 +44,19 @@ public sealed class ApplicationHost : IAsyncDisposable
     /// <summary>The document status changes notified by the use cases and jobs.</summary>
     public RecordingDocumentStatusNotifier StatusNotifier { get; } = new();
 
-    /// <summary>The LLM client of the use cases, which verifies keys without calling any provider.</summary>
+    /// <summary>The LLM client of the use cases, which verifies keys and answers with scripted replies, without calling any provider.</summary>
     public FakeLlmClient LlmClient { get; } = new();
 
     /// <summary>Creates the host of the use cases or of the background jobs.</summary>
     /// <param name="postgres">The shared test database.</param>
     /// <param name="seaweedFs">The shared test bucket, for the use cases that store files.</param>
     /// <param name="jobEmbeddings">When given, the host runs the background jobs instead of the use cases, with these embeddings.</param>
-    public ApplicationHost(PostgresFixture postgres, SeaweedFsFixture? seaweedFs = null, FakeEmbeddingProvider? jobEmbeddings = null)
+    /// <param name="loggerFactory">The loggers of the use cases; none when not given.</param>
+    public ApplicationHost(
+        PostgresFixture postgres,
+        SeaweedFsFixture? seaweedFs = null,
+        FakeEmbeddingProvider? jobEmbeddings = null,
+        ILoggerFactory? loggerFactory = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -68,6 +77,11 @@ public sealed class ApplicationHost : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
         services.AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Development });
+        if (loggerFactory is not null)
+        {
+            services.AddSingleton(loggerFactory);
+        }
+
         services.AddLogging();
         services.AddApplication(jobHandlers: jobEmbeddings is not null);
         services.AddAccountLinks();
@@ -79,6 +93,9 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddLlmModelCatalog();
         services.AddSingleton<ILlmKeyProtector, LlmKeyProtector>();
         services.AddSingleton<ILlmClient>(LlmClient);
+        services.AddSingleton<IEmbeddingProvider>(jobEmbeddings ?? new FakeEmbeddingProvider());
+        services.AddRetrieval();
+        services.AddAgent();
         if (seaweedFs is not null)
         {
             services.AddObjectStorage();
@@ -87,7 +104,6 @@ public sealed class ApplicationHost : IAsyncDisposable
         if (jobEmbeddings is not null)
         {
             services.AddIngestion();
-            services.AddSingleton<IEmbeddingProvider>(jobEmbeddings);
         }
 
         _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });

@@ -177,4 +177,10 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>The agent cannot answer: the workspace has no default model of a provider with a key. Ask an owner to set them in the language model settings.</value>
   </data>
+  <data name="conversations.question_invalid" xml:space="preserve">
+    <value>Enter a question of at most 4000 characters.</value>
+  </data>
+  <data name="conversations.not_found" xml:space="preserve">
+    <value>The conversation does not exist or it is not yours.</value>
+  </data>
 </root>
