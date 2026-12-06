@@ -13,7 +13,7 @@ using Microsoft.Extensions.Options;
 namespace Backend.Agent;
 
 /// <summary>
-/// Answers the questions of the current user with the default model of the tenant, which calls the tools in a loop
+/// Answers the questions of the current user with the default model of the tenant, when it is usable, which calls the tools in a loop
 /// until it answers or the step limit is reached.
 /// </summary>
 public sealed class AgentLoop : IAgent
@@ -105,16 +105,15 @@ public sealed class AgentLoop : IAgent
 
     private async Task<string?> AvailableModelIdAsync(CancellationToken cancellationToken)
     {
-        var defaultModelId = await _dbContext.Tenants.AsNoTracking()
-            .Select(tenant => tenant.DefaultLlmModelId)
-            .FirstOrDefaultAsync(cancellationToken);
-        var model = _catalog.Models.FirstOrDefault(candidate => candidate.Id == defaultModelId);
-        if (model is null)
+        var tenant = await _dbContext.Tenants.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        if (tenant?.DefaultLlmModelId is not { } defaultModelId)
         {
             return null;
         }
 
-        return await _dbContext.TenantLlmKeys.AnyAsync(key => key.Provider == model.Provider, cancellationToken) ? model.Id : null;
+        var keyProviders = await _dbContext.TenantLlmKeys.Select(key => key.Provider).ToListAsync(cancellationToken);
+        var usable = UsableLlmModels.Usable(_catalog.Models, keyProviders, tenant.EnabledLlmModelIds);
+        return usable.Any(model => model.Id == defaultModelId) ? defaultModelId : null;
     }
 
     private List<ChatMessage> ConversationOf(IReadOnlyList<ConversationTurn> history, string question)

@@ -189,7 +189,7 @@ public sealed class AgentLoopTests(PostgresFixture postgres) : IAsyncDisposable
         var owner = await postgres.CreateTenantAsync();
         await using (var context = postgres.CreateDbContext(owner))
         {
-            (await context.Tenants.SingleAsync(TestContext.Current.CancellationToken)).ChangeDefaultLlmModel(TestLlmModels.Fast);
+            (await context.Tenants.SingleAsync(TestContext.Current.CancellationToken)).ChangeLlmModels([TestLlmModels.Fast], TestLlmModels.Fast);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
@@ -198,6 +198,24 @@ public sealed class AgentLoopTests(PostgresFixture postgres) : IAsyncDisposable
         var result = await host.AskAsync(Question);
 
         result.Error.Should().Be(AgentErrors.ModelUnavailable);
+    }
+
+    [Fact]
+    public async Task Refuses_when_the_default_model_is_not_enabled()
+    {
+        var (owner, _) = await CreateTenantWithDocumentAsync();
+        await using (var context = postgres.CreateDbContext(owner))
+        {
+            await context.Database.ExecuteSqlAsync(
+                $"UPDATE tenants SET enabled_llm_model_ids = '{{}}'", TestContext.Current.CancellationToken);
+        }
+
+        var host = CreateHost(owner);
+
+        var result = await host.AskAsync(Question);
+
+        result.Error.Should().Be(AgentErrors.ModelUnavailable);
+        host.LlmClient.Requests.Should().BeEmpty();
     }
 
     [Fact]

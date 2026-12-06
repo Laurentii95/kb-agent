@@ -93,7 +93,7 @@ public sealed class AgentHost : IAsyncDisposable
         }
 
         var tenant = await context.Tenants.SingleAsync(TestContext.Current.CancellationToken);
-        tenant.ChangeDefaultLlmModel(modelId);
+        tenant.ChangeLlmModels([modelId], modelId);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
