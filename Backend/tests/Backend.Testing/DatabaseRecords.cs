@@ -55,6 +55,15 @@ public sealed class DatabaseRecords
             tenantId,
             reader => reader.IsDBNull(0) ? null : reader.GetString(0));
 
+    /// <summary>Reads the enabled models of a tenant.</summary>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>The catalog ids of the enabled models, in alphabetical order.</returns>
+    public async Task<List<string>> EnabledLlmModelsOfAsync(Guid tenantId) =>
+        (await ReadAsync(
+            "SELECT unnest(enabled_llm_model_ids) AS model_id FROM tenants WHERE id = @id ORDER BY model_id",
+            tenantId,
+            reader => reader.GetString(0)));
+
     /// <summary>Reads the grants on a collection.</summary>
     /// <param name="collectionId">The collection.</param>
     /// <returns>The principal and the level of every grant.</returns>

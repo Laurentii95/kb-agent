@@ -63,8 +63,9 @@ describe('LlmSettingsApiService', () => {
     await expect(settings).rejects.toBeInstanceOf(z.ZodError);
   });
 
-  it('replaces the default model', async () => {
+  it('replaces the enabled models and the default model', async () => {
     const saved = llmSettingsApiService.updateLlmSettings({
+      enabledModelIds: [],
       defaultModelId: null,
     });
     const request = http.expectOne({
@@ -73,7 +74,10 @@ describe('LlmSettingsApiService', () => {
     });
     request.flush(null, NO_CONTENT);
 
-    expect(request.request.body).toEqual({ defaultModelId: null });
+    expect(request.request.body).toEqual({
+      enabledModelIds: [],
+      defaultModelId: null,
+    });
     await expect(saved).resolves.toBeUndefined();
   });
 

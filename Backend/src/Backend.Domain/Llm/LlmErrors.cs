@@ -18,6 +18,12 @@ public static class LlmErrors
     /// <summary>The model is not in the catalog, or its provider has no key in the tenant.</summary>
     public const string ModelUnavailableCode = "llm.model_unavailable";
 
+    /// <summary>Models are enabled, but none of them is chosen as the default model.</summary>
+    public const string DefaultModelRequiredCode = "llm.default_model_required";
+
+    /// <summary>The default model is not one of the enabled models.</summary>
+    public const string DefaultModelNotEnabledCode = "llm.default_model_not_enabled";
+
     /// <summary>Only the owners and the administrators of the tenant read and change the LLM settings.</summary>
     public static readonly Error SettingsForbidden = Error.Forbidden("llm.settings_forbidden");
 

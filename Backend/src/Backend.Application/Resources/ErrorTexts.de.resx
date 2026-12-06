@@ -162,6 +162,12 @@
   <data name="llm.paid_tier_unconfirmed" xml:space="preserve">
     <value>Bestätige, dass der Schlüssel zu einem Projekt mit aktivierter Abrechnung gehört: Im kostenlosen Tarif verwendet der Anbieter die gesendeten Inhalte.</value>
   </data>
+  <data name="llm.default_model_not_enabled" xml:space="preserve">
+    <value>Das Standardmodell ist nicht aktiviert: Wähle eines der aktivierten Modelle.</value>
+  </data>
+  <data name="llm.default_model_required" xml:space="preserve">
+    <value>Kein Standardmodell gewählt: Wähle eines der aktivierten Modelle.</value>
+  </data>
   <data name="llm.model_unavailable" xml:space="preserve">
     <value>Das Modell ist nicht verfügbar: Wähle ein Modell eines Anbieters mit einem Schlüssel.</value>
   </data>

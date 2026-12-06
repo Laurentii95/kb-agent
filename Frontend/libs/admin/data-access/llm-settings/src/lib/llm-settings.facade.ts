@@ -22,7 +22,8 @@ export type LlmProviderKey = LlmSettings['providerKeys'][number];
 export type LlmModel = LlmSettings['models'][number];
 
 /**
- * The LLM settings of the current tenant, with the management of the provider keys and of the default model.
+ * The LLM settings of the current tenant, with the management of the provider keys, of the enabled models and of the
+ * default model.
  */
 @Injectable({ providedIn: 'root' })
 export class LlmSettingsFacade {
@@ -80,14 +81,20 @@ export class LlmSettingsFacade {
   }
 
   /**
-   * Saves the default model of the tenant and reloads the settings.
+   * Saves the enabled models and the default model of the tenant together, then reloads the settings.
    *
-   * @param modelId The model, among those the tenant can use, or `null` for none.
-   * @returns Resolves when the model is saved; rejects with an `ApiProblemError` when the model cannot be used.
+   * @param enabledModelIds The enabled models, among those of the providers with a key.
+   * @param defaultModelId The default model, one of the enabled models, or `null` when none is enabled.
+   * @returns Resolves when the models are saved; rejects with an `ApiProblemError` when a model cannot be used or
+   * the default model is missing or not enabled.
    */
-  public async setDefaultModel(modelId: string | null): Promise<void> {
+  public async saveModels(
+    enabledModelIds: string[],
+    defaultModelId: string | null,
+  ): Promise<void> {
     await this._llmSettingsApiService.updateLlmSettings({
-      defaultModelId: modelId,
+      enabledModelIds,
+      defaultModelId,
     });
     await this._load();
   }

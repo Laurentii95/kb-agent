@@ -162,6 +162,12 @@
   <data name="llm.paid_tier_unconfirmed" xml:space="preserve">
     <value>Confirm that the key belongs to a project with billing enabled: on the free tier the provider uses the content sent to it.</value>
   </data>
+  <data name="llm.default_model_not_enabled" xml:space="preserve">
+    <value>The default model is not enabled: choose one of the enabled models.</value>
+  </data>
+  <data name="llm.default_model_required" xml:space="preserve">
+    <value>No model is chosen as the default model: choose one of the enabled models.</value>
+  </data>
   <data name="llm.model_unavailable" xml:space="preserve">
     <value>The model is not available: choose a model of a provider with a key.</value>
   </data>

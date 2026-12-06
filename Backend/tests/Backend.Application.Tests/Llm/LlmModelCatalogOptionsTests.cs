@@ -21,6 +21,7 @@ public sealed class LlmModelCatalogOptionsTests
         {
             new { Id = TestLlmModels.Fast, Provider = LlmProvider.Anthropic, Category = LlmModelCategory.Fast, InputPricePerMillionTokens = 1m },
             new { Id = TestLlmModels.Advanced, Provider = LlmProvider.Anthropic, Category = LlmModelCategory.Advanced, InputPricePerMillionTokens = 1m },
+            new { Id = TestLlmModels.OpenAI, Provider = LlmProvider.OpenAI, Category = LlmModelCategory.Balanced, InputPricePerMillionTokens = 1m },
         });
     }
 

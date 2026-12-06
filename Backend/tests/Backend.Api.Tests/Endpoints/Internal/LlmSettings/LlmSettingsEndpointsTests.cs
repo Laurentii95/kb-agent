@@ -42,7 +42,7 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
 
         using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey, paidTierConfirmed = false }, TestContext.Current.CancellationToken);
         using var update = await client.PutAsJsonAsync(
-            SettingsPath, new { defaultModelId = CatalogModel }, TestContext.Current.CancellationToken);
+            SettingsPath, new { enabledModelIds = new[] { CatalogModel }, defaultModelId = CatalogModel }, TestContext.Current.CancellationToken);
         using var read = await client.GetAsync(SettingsPath, TestContext.Current.CancellationToken);
         var body = await read.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var settings = JsonDocument.Parse(body).RootElement;
@@ -79,6 +79,19 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
 
         setKey.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         problem.GetProperty("errors").EnumerateObject().Select(field => field.Name).Should().Equal("paidTierConfirmed");
+    }
+
+    [Fact]
+    public async Task Reports_a_default_model_that_is_not_enabled_on_the_default_model_field()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records);
+
+        using var update = await client.PutAsJsonAsync(
+            SettingsPath, new { enabledModelIds = Array.Empty<string>(), defaultModelId = CatalogModel }, TestContext.Current.CancellationToken);
+        var problem = await update.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+        update.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.GetProperty("errors").EnumerateObject().Select(field => field.Name).Should().Equal("defaultModelId");
     }
 
     [Fact]

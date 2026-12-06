@@ -92,7 +92,7 @@ public sealed class ConversationsEndpointsTests(ApiFactory factory, PostgresFixt
         using var setKey = await client.PutAsJsonAsync(
             "/api/internal/admin/llm-settings/provider-keys/Anthropic", new { apiKey = "sk-ant-api-key-wxyz", paidTierConfirmed = false }, TestContext.Current.CancellationToken);
         using var update = await client.PutAsJsonAsync(
-            "/api/internal/admin/llm-settings", new { defaultModelId = "claude-haiku-5-5" }, TestContext.Current.CancellationToken);
+            "/api/internal/admin/llm-settings", new { enabledModelIds = new[] { "claude-haiku-5-5" }, defaultModelId = "claude-haiku-5-5" }, TestContext.Current.CancellationToken);
         return client;
     }
 

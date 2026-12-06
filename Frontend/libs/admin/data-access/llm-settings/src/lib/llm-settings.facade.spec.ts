@@ -116,13 +116,14 @@ describe('LlmSettingsFacade', () => {
     expect(facade.settings()).toEqual(WITHOUT_KEY);
   });
 
-  it('saves the default model and reloads the settings', async () => {
+  it('saves the enabled models with the default model and reloads the settings', async () => {
     const api = fakeApi([WITH_KEY]);
     const facade = createFacade(api);
 
-    await facade.setDefaultModel('claude-haiku-5-5');
+    await facade.saveModels(['claude-haiku-5-5'], 'claude-haiku-5-5');
 
     expect(api.updateLlmSettings).toHaveBeenCalledWith({
+      enabledModelIds: ['claude-haiku-5-5'],
       defaultModelId: 'claude-haiku-5-5',
     });
     expect(facade.settings()).toEqual(WITH_KEY);

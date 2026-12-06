@@ -2522,10 +2522,17 @@
       },
       "UpdateLlmSettingsRequest": {
         "required": [
+          "enabledModelIds",
           "defaultModelId"
         ],
         "type": "object",
         "properties": {
+          "enabledModelIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "defaultModelId": {
             "type": [
               "null",

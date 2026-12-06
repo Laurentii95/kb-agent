@@ -44,7 +44,7 @@ const UNAVAILABLE = new ApiProblemError({
 
 async function renderCard(settings: LlmSettings) {
   const llmSettingsFacade = {
-    setDefaultModel: vi.fn(() => Promise.resolve()),
+    saveModels: vi.fn(() => Promise.resolve()),
   };
   await render(LlmDefaultModelComponent, {
     providers: [
@@ -69,7 +69,8 @@ describe('LlmDefaultModelComponent', () => {
     fireEvent.click(screen.getByRole('button', SAVE));
 
     await vi.waitFor(() =>
-      expect(llmSettingsFacade.setDefaultModel).toHaveBeenCalledWith(
+      expect(llmSettingsFacade.saveModels).toHaveBeenCalledWith(
+        ['claude-opus-5-5'],
         'claude-opus-5-5',
       ),
     );
@@ -82,13 +83,13 @@ describe('LlmDefaultModelComponent', () => {
     fireEvent.click(screen.getByRole('button', SAVE));
 
     await vi.waitFor(() =>
-      expect(llmSettingsFacade.setDefaultModel).toHaveBeenCalledWith(null),
+      expect(llmSettingsFacade.saveModels).toHaveBeenCalledWith([], null),
     );
   });
 
   it('shows why the model cannot be used under the field', async () => {
     const { llmSettingsFacade } = await renderCard(SETTINGS);
-    llmSettingsFacade.setDefaultModel.mockRejectedValueOnce(UNAVAILABLE);
+    llmSettingsFacade.saveModels.mockRejectedValueOnce(UNAVAILABLE);
 
     fireEvent.click(screen.getByRole('button', SAVE));
 

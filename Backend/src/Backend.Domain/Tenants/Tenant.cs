@@ -30,9 +30,8 @@ public sealed class Tenant
     public static Tenant Create(string name, DateTimeOffset createdAt) =>
         new() { Id = Guid.CreateVersion7(), Name = name, CreatedAt = createdAt };
 
-    /// <summary>Changes the model used when the user does not choose one.</summary>
-    /// <param name="modelId">The catalog id of the model, or <see langword="null"/> for none.</param>
-    public void ChangeDefaultLlmModel(string? modelId) => DefaultLlmModelId = modelId;
+    /// <summary>Unsets the model used when the user does not choose one, keeping the enabled models.</summary>
+    public void UnsetDefaultLlmModel() => DefaultLlmModelId = null;
 
     /// <summary>Changes the enabled models and the default model together.</summary>
     /// <param name="enabledModelIds">The catalog ids of the enabled models.</param>
