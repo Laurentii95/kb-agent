@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204215605_AddConversations";
+    public override string LastMigrationId => "20261206224802_AddEnabledLlmModels";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -541,6 +541,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("default_llm_model_id");
+
+                b.Property<string[]>("EnabledLlmModelIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text[]")
+                    .HasColumnName("enabled_llm_model_ids")
+                    .HasDefaultValueSql("'{}'");
 
                 b.Property<string>("Name")
                     .IsRequired()

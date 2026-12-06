@@ -11,5 +11,6 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(tenant => tenant.Id).ValueGeneratedNever();
         builder.Property(tenant => tenant.Name).HasMaxLength(Tenant.NameMaxLength);
         builder.Property(tenant => tenant.DefaultLlmModelId).HasMaxLength(Tenant.LlmModelIdMaxLength);
+        builder.Property(tenant => tenant.EnabledLlmModelIds).HasDefaultValueSql("'{}'");
     }
 }
