@@ -1,4 +1,12 @@
 <form class="flex flex-col gap-2" novalidate (submit)="save($event)">
+  @if (providerKey().paidTierRequired) {
+    <div class="flex items-start gap-2 p-3 rounded-lg warning-container">
+      <mat-icon class="shrink-0">warning</mat-icon>
+      <p class="m-0 text-body-medium">
+        {{ 'admin.llmSettings.keys.paidTier.warning' | translate }}
+      </p>
+    </div>
+  }
   <mat-form-field>
     <mat-icon matPrefix>key</mat-icon>
     <mat-label>{{ 'admin.llmSettings.keys.apiKey' | translate }}</mat-label>
@@ -13,6 +21,22 @@
       <mat-error>{{ apiKeyError.message ?? '' | translate }}</mat-error>
     }
   </mat-form-field>
+  @if (providerKey().paidTierRequired) {
+    <div class="flex flex-col">
+      <mat-checkbox [formField]="keyForm.paidTierConfirmed">
+        {{ 'admin.llmSettings.keys.paidTier.confirm' | translate }}
+      </mat-checkbox>
+      @let paidTierError =
+        keyForm.paidTierConfirmed().touched()
+          ? keyForm.paidTierConfirmed().errors()[0]
+          : undefined;
+      @if (paidTierError) {
+        <p class="m-0 px-4 text-body-small text-error" role="alert">
+          {{ paidTierError.message ?? '' | translate }}
+        </p>
+      }
+    </div>
+  }
   <div class="flex flex-wrap justify-end gap-2">
     @if (providerKey().keySuffix !== null) {
       <button

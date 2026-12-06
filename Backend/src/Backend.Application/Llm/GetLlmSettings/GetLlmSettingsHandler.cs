@@ -57,6 +57,6 @@ public sealed class GetLlmSettingsHandler : IRequestHandler<GetLlmSettingsQuery,
 
     private static LlmProviderKeyDto ProviderKey(LlmProvider provider, List<TenantLlmKey> keys) =>
         keys.FirstOrDefault(key => key.Provider == provider) is { } key
-            ? new LlmProviderKeyDto(provider, key.KeySuffix, key.UpdatedAt)
-            : new LlmProviderKeyDto(provider, KeySuffix: null, UpdatedAt: null);
+            ? new LlmProviderKeyDto(provider, key.KeySuffix, key.UpdatedAt, LlmRules.RequiresPaidTier(provider))
+            : new LlmProviderKeyDto(provider, KeySuffix: null, UpdatedAt: null, LlmRules.RequiresPaidTier(provider));
 }

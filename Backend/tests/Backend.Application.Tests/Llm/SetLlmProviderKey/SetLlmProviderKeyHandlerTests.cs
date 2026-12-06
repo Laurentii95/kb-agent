@@ -26,7 +26,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
     {
         var owner = await postgres.CreateTenantAsync();
 
-        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         result.IsSuccess.Should().BeTrue();
         var key = (await _records.LlmKeysOfAsync(owner.ActiveTenantId)).Should().ContainSingle().Subject;
@@ -39,7 +39,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
     {
         var owner = await postgres.CreateTenantAsync();
 
-        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, $"  {ApiKey}  "));
+        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, $"  {ApiKey}  ", PaidTierConfirmed: false));
 
         _host.LlmClient.CheckedKeys.Should().Equal((LlmProvider.Anthropic, ApiKey));
     }
@@ -50,7 +50,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
         var owner = await postgres.CreateTenantAsync();
         await Caller.SetUpAsync(owner);
 
-        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         (await _records.LlmKeysOfAsync(owner.ActiveTenantId)).Should().ContainSingle().Which.KeySuffix.Should().Be("abcd");
     }
@@ -60,7 +60,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
     {
         var owner = await postgres.CreateTenantAsync();
 
-        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         (await _records.AuditEventsOfAsync(owner.ActiveTenantId)).Should().Equal(
             (AuditAction.LlmProviderKeySet, AuditActorType.User, owner.Id));
@@ -72,7 +72,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
         var owner = await postgres.CreateTenantAsync();
         _host.LlmClient.KeyCheck = LlmKeyCheck.Rejected;
 
-        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         result.Error.Fields.Should().Equal(new FieldError(nameof(SetLlmProviderKeyCommand.ApiKey), LlmErrors.ApiKeyRejectedCode));
         (await _records.LlmKeysOfAsync(owner.ActiveTenantId)).Should().BeEmpty();
@@ -84,7 +84,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
         var owner = await postgres.CreateTenantAsync();
         _host.LlmClient.KeyCheck = LlmKeyCheck.Unavailable;
 
-        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         result.Error.Should().Be(LlmErrors.ProviderUnavailable);
     }
@@ -95,7 +95,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
         var owner = await postgres.CreateTenantAsync();
         var admin = await postgres.CreateMemberAsync(owner, TenantRole.Admin);
 
-        var result = await Caller.SendAsAsync(admin, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        var result = await Caller.SendAsAsync(admin, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         result.Error.Should().Be(LlmErrors.KeysForbidden);
         _host.LlmClient.CheckedKeys.Should().BeEmpty();
@@ -108,7 +108,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
     {
         var owner = await postgres.CreateTenantAsync();
 
-        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, apiKey));
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, apiKey, PaidTierConfirmed: false));
 
         result.Error.Fields.Should().Equal(new FieldError(nameof(SetLlmProviderKeyCommand.ApiKey), LlmErrors.ApiKeyInvalidCode));
     }
@@ -119,7 +119,7 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
         var owner = await postgres.CreateTenantAsync();
 
         var result = await Caller.SendAsAsync(
-            owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, new string('k', LlmRules.ApiKeyMaxLength + 1)));
+            owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, new string('k', LlmRules.ApiKeyMaxLength + 1), PaidTierConfirmed: false));
 
         result.Error.Fields.Should().Equal(new FieldError(nameof(SetLlmProviderKeyCommand.ApiKey), LlmErrors.ApiKeyInvalidCode));
     }
@@ -130,15 +130,38 @@ public sealed class SetLlmProviderKeyHandlerTests(PostgresFixture postgres) : IA
         var owner = await postgres.CreateTenantAsync();
         const LlmProvider Unsupported = (LlmProvider)99;
 
-        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(Unsupported, ApiKey));
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(Unsupported, ApiKey, PaidTierConfirmed: false));
 
         result.Error.Fields.Should().Equal(new FieldError(nameof(SetLlmProviderKeyCommand.Provider), LlmErrors.ProviderInvalidCode));
     }
 
     [Fact]
+    public async Task Stores_a_gemini_key_the_owner_confirmed_belongs_to_a_paid_project()
+    {
+        var owner = await postgres.CreateTenantAsync();
+
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Gemini, ApiKey, PaidTierConfirmed: true));
+
+        result.IsSuccess.Should().BeTrue();
+        (await _records.LlmKeysOfAsync(owner.ActiveTenantId)).Should().ContainSingle().Which.Provider.Should().Be(LlmProvider.Gemini);
+    }
+
+    [Fact]
+    public async Task Fails_without_verifying_a_gemini_key_when_the_paid_tier_is_not_confirmed()
+    {
+        var owner = await postgres.CreateTenantAsync();
+
+        var result = await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Gemini, ApiKey, PaidTierConfirmed: false));
+
+        result.Error.Fields.Should().Equal(
+            new FieldError(nameof(SetLlmProviderKeyCommand.PaidTierConfirmed), LlmErrors.PaidTierUnconfirmedCode));
+        _host.LlmClient.CheckedKeys.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Fails_when_the_caller_is_anonymous()
     {
-        var result = await _host.SendAsync(new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        var result = await _host.SendAsync(new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
 
         result.Error.Should().Be(AccountErrors.SessionInvalid);
     }

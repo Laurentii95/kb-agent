@@ -177,6 +177,10 @@
         "configured": "Configured (…{{suffix}})",
         "missing": "Not configured",
         "updatedAt": "Updated on {{date}}",
+        "paidTier": {
+          "warning": "On the free tier, Google uses the content sent to Gemini to improve its products, and human reviewers may read it. Use only a key of a Google Cloud project with billing enabled.",
+          "confirm": "The key belongs to a project with billing enabled (paid tier)"
+        },
         "remove": {
           "action": "Remove the key",
           "title": "API key removal",
@@ -194,7 +198,8 @@
       },
       "validation": {
         "apiKeyRequired": "Enter the API key.",
-        "apiKeyTooLong": "Use at most 500 characters."
+        "apiKeyTooLong": "Use at most 500 characters.",
+        "paidTierRequired": "Confirm that the key belongs to a project with billing enabled."
       }
     }
   },

@@ -177,6 +177,10 @@
         "configured": "Configurada (…{{suffix}})",
         "missing": "No configurada",
         "updatedAt": "Actualizada el {{date}}",
+        "paidTier": {
+          "warning": "En el nivel gratuito, Google usa el contenido enviado a Gemini para mejorar sus productos y puede ser leído por revisores humanos. Usa solo la clave de un proyecto de Google Cloud con la facturación activada.",
+          "confirm": "La clave pertenece a un proyecto con la facturación activada (nivel de pago)"
+        },
         "remove": {
           "action": "Quitar la clave",
           "title": "Eliminación de la clave API",
@@ -194,7 +198,8 @@
       },
       "validation": {
         "apiKeyRequired": "Introduce la clave API.",
-        "apiKeyTooLong": "Usa como máximo 500 caracteres."
+        "apiKeyTooLong": "Usa como máximo 500 caracteres.",
+        "paidTierRequired": "Confirma que la clave pertenece a un proyecto con la facturación activada."
       }
     }
   },

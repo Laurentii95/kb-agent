@@ -159,6 +159,9 @@
   <data name="llm.api_key_rejected" xml:space="preserve">
     <value>The provider rejected the key: check that it is correct and still active.</value>
   </data>
+  <data name="llm.paid_tier_unconfirmed" xml:space="preserve">
+    <value>Confirm that the key belongs to a project with billing enabled: on the free tier the provider uses the content sent to it.</value>
+  </data>
   <data name="llm.model_unavailable" xml:space="preserve">
     <value>The model is not available: choose a model of a provider with a key.</value>
   </data>

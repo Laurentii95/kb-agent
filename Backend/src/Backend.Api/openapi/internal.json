@@ -1591,7 +1591,8 @@
         "required": [
           "provider",
           "keySuffix",
-          "updatedAt"
+          "updatedAt",
+          "paidTierRequired"
         ],
         "type": "object",
         "properties": {
@@ -1610,6 +1611,9 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "paidTierRequired": {
+            "type": "boolean"
           }
         }
       },
@@ -2196,12 +2200,16 @@
       },
       "SetLlmProviderKeyRequest": {
         "required": [
-          "apiKey"
+          "apiKey",
+          "paidTierConfirmed"
         ],
         "type": "object",
         "properties": {
           "apiKey": {
             "type": "string"
+          },
+          "paidTierConfirmed": {
+            "type": "boolean"
           }
         }
       },

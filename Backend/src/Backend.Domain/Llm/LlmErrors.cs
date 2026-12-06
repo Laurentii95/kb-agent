@@ -12,6 +12,9 @@ public static class LlmErrors
     /// <summary>The provider rejected the key: it is wrong, revoked or expired.</summary>
     public const string ApiKeyRejectedCode = "llm.api_key_rejected";
 
+    /// <summary>The owner did not confirm the key belongs to a paid project, required by the provider.</summary>
+    public const string PaidTierUnconfirmedCode = "llm.paid_tier_unconfirmed";
+
     /// <summary>The model is not in the catalog, or its provider has no key in the tenant.</summary>
     public const string ModelUnavailableCode = "llm.model_unavailable";
 

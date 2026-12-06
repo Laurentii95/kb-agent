@@ -159,6 +159,9 @@
   <data name="llm.api_key_rejected" xml:space="preserve">
     <value>Der Anbieter hat den Schlüssel abgelehnt: Prüfe, ob er korrekt und noch aktiv ist.</value>
   </data>
+  <data name="llm.paid_tier_unconfirmed" xml:space="preserve">
+    <value>Bestätige, dass der Schlüssel zu einem Projekt mit aktivierter Abrechnung gehört: Im kostenlosen Tarif verwendet der Anbieter die gesendeten Inhalte.</value>
+  </data>
   <data name="llm.model_unavailable" xml:space="preserve">
     <value>Das Modell ist nicht verfügbar: Wähle ein Modell eines Anbieters mit einem Schlüssel.</value>
   </data>

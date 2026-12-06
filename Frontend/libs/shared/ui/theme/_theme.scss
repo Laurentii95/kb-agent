@@ -27,6 +27,11 @@ $_font-family: (
   ),
 );
 
+$_warning-container-light: #ffddb3;
+$_on-warning-container-light: #291800;
+$_warning-container-dark: #633f00;
+$_on-warning-container-dark: #ffddb3;
+
 $_pill-field-shape: 28px;
 $_side-sheet-shape: var(--mat-sys-corner-large) 0 0 var(--mat-sys-corner-large);
 $_side-sheet-enter-offset: 48px;
@@ -38,6 +43,14 @@ $_side-sheet-enter-offset: 48px;
 @mixin theme($primary-palette, $tertiary-palette) {
   html {
     color-scheme: light dark;
+    --kb-warning-container: light-dark(
+      #{$_warning-container-light},
+      #{$_warning-container-dark}
+    );
+    --kb-on-warning-container: light-dark(
+      #{$_on-warning-container-light},
+      #{$_on-warning-container-dark}
+    );
 
     @include mat.theme(
       (

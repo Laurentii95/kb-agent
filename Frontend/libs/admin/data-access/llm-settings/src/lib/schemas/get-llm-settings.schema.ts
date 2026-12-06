@@ -10,6 +10,7 @@ const PROVIDER_KEY = z.object({
   provider: z.enum(LLM_PROVIDERS),
   keySuffix: z.string().nullable(),
   updatedAt: z.iso.datetime({ offset: true }).nullable(),
+  paidTierRequired: z.boolean(),
 });
 
 const MODEL = z.object({

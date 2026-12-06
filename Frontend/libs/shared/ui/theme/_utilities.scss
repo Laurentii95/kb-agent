@@ -207,6 +207,11 @@ $_hover-state-layer-opacity: 8%;
     }
   }
 
+  .warning-container {
+    background: var(--kb-warning-container);
+    color: var(--kb-on-warning-container);
+  }
+
   .shake {
     animation: shake 400ms ease-in-out;
   }

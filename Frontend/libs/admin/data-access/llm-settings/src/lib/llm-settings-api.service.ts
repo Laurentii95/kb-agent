@@ -45,7 +45,7 @@ export class LlmSettingsApiService extends BackendHttpService {
    * Verifies and stores the API key of a provider for the current tenant.
    *
    * @param provider The provider the key belongs to.
-   * @param request The API key.
+   * @param request The API key, with the paid tier confirmation of the owner.
    * @returns Resolves when the key is stored.
    */
   public setLlmProviderKey(

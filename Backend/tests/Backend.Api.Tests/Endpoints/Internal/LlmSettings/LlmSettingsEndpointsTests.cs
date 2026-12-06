@@ -15,6 +15,8 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
 
     private const string AnthropicKeyPath = $"{SettingsPath}/provider-keys/Anthropic";
 
+    private const string GeminiKeyPath = $"{SettingsPath}/provider-keys/Gemini";
+
     private const string ApiKey = "sk-ant-api-key-wxyz";
 
     /// <summary>A model of the catalog of the API configuration.</summary>
@@ -38,7 +40,7 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
         factory.LlmClient.KeyCheck = LlmKeyCheck.Valid;
         using var client = await SignedInClient.CreateAsync(factory, _records);
 
-        using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey }, TestContext.Current.CancellationToken);
+        using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey, paidTierConfirmed = false }, TestContext.Current.CancellationToken);
         using var update = await client.PutAsJsonAsync(
             SettingsPath, new { defaultModelId = CatalogModel }, TestContext.Current.CancellationToken);
         using var read = await client.GetAsync(SettingsPath, TestContext.Current.CancellationToken);
@@ -58,12 +60,25 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
         using var client = await SignedInClient.CreateAsync(factory, _records);
         factory.LlmClient.KeyCheck = LlmKeyCheck.Rejected;
 
-        using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey }, TestContext.Current.CancellationToken);
+        using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey, paidTierConfirmed = false }, TestContext.Current.CancellationToken);
         var problem = await setKey.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         factory.LlmClient.KeyCheck = LlmKeyCheck.Valid;
 
         setKey.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         problem.GetProperty("errors").EnumerateObject().Select(field => field.Name).Should().Equal("apiKey");
+    }
+
+    [Fact]
+    public async Task Reports_a_gemini_key_without_the_paid_tier_confirmation_on_the_confirmation_field()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records);
+
+        using var setKey = await client.PutAsJsonAsync(
+            GeminiKeyPath, new { apiKey = ApiKey, paidTierConfirmed = false }, TestContext.Current.CancellationToken);
+        var problem = await setKey.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+        setKey.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.GetProperty("errors").EnumerateObject().Select(field => field.Name).Should().Equal("paidTierConfirmed");
     }
 
     [Fact]
@@ -85,7 +100,7 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
             factory, _records, userId => postgres.ChangeRoleAsync(userId, TenantRole.Admin));
 
         using var read = await client.GetAsync(SettingsPath, TestContext.Current.CancellationToken);
-        using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey }, TestContext.Current.CancellationToken);
+        using var setKey = await client.PutAsJsonAsync(AnthropicKeyPath, new { apiKey = ApiKey, paidTierConfirmed = false }, TestContext.Current.CancellationToken);
 
         (read.StatusCode, setKey.StatusCode).Should().Be((HttpStatusCode.OK, HttpStatusCode.Forbidden));
     }

@@ -21,7 +21,8 @@ public static class GetLlmSettings
     /// <param name="Provider">The provider.</param>
     /// <param name="KeySuffix">The last characters of the key; none when the tenant has no key.</param>
     /// <param name="UpdatedAt">When the key was last set; none when the tenant has no key.</param>
-    public sealed record ProviderKey(LlmProvider Provider, string? KeySuffix, DateTimeOffset? UpdatedAt);
+    /// <param name="PaidTierRequired">Whether a key is saved only once the owner confirms it belongs to a paid project.</param>
+    public sealed record ProviderKey(LlmProvider Provider, string? KeySuffix, DateTimeOffset? UpdatedAt, bool PaidTierRequired);
 
     /// <summary>A model the tenant can use.</summary>
     /// <param name="Id">The catalog id of the model.</param>
@@ -46,7 +47,7 @@ public static class GetLlmSettings
 
         var settings = result.Value;
         return TypedResults.Ok(new Response(
-            settings.ProviderKeys.Select(key => new ProviderKey(key.Provider, key.KeySuffix, key.UpdatedAt)).ToList(),
+            settings.ProviderKeys.Select(key => new ProviderKey(key.Provider, key.KeySuffix, key.UpdatedAt, key.PaidTierRequired)).ToList(),
             settings.DefaultModelId,
             settings.Models.Select(model => new Model(model.Id, model.Provider, model.DisplayName, model.Category)).ToList(),
             settings.CanManageKeys));
