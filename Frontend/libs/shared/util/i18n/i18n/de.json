@@ -293,5 +293,42 @@
         "nameTooLong": "Verwenden Sie höchstens 255 Zeichen."
       }
     }
+  },
+  "chat": {
+    "title": "Assistent",
+    "newConversation": "Neue Unterhaltung",
+    "conversations": {
+      "label": "Unterhaltungen",
+      "search": "Unterhaltungen durchsuchen",
+      "empty": "Noch keine Unterhaltungen. Stellen Sie eine Frage, um eine zu beginnen.",
+      "noResults": "Keine Unterhaltung entspricht der Suche.",
+      "showMore": "Mehr anzeigen",
+      "delete": {
+        "action": "Unterhaltung löschen",
+        "title": "Löschen der Unterhaltung",
+        "message": "Die Unterhaltung „{{title}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+        "cancel": "Abbrechen",
+        "confirm": "Löschen"
+      }
+    },
+    "thread": {
+      "label": "Nachrichten",
+      "empty": "Stellen Sie eine Frage zu Ihren Dokumenten.",
+      "thinking": "Ihre Dokumente werden durchsucht…"
+    },
+    "message": {
+      "question": "Ihre Frage",
+      "answer": "Antwort des Assistenten",
+      "hidden": "Diese Antwort hat Quellen verwendet, auf die Sie keinen Zugriff mehr haben.",
+      "sources": "Quellen"
+    },
+    "question": {
+      "label": "Frage",
+      "send": "Senden"
+    },
+    "validation": {
+      "questionRequired": "Geben Sie eine Frage ein.",
+      "questionTooLong": "Verwenden Sie höchstens 4000 Zeichen."
+    }
   }
 }

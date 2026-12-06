@@ -1,0 +1,15 @@
+:host {
+  min-height: 0;
+}
+
+.conversation-links {
+  overflow-y: auto;
+}
+
+.conversation-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}

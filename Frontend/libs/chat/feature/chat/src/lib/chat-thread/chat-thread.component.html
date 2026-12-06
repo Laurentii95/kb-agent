@@ -1,0 +1,35 @@
+<div
+  #messageLog
+  class="message-log grow flex flex-col gap-4 p-4"
+  role="log"
+  [attr.aria-label]="'chat.thread.label' | translate"
+>
+  @for (message of messages(); track message.id) {
+    <kb-chat-message [message]="message" />
+  } @empty {
+    @if (!loading() && pendingMessage() === null) {
+      <div
+        class="grow flex flex-col items-center justify-center gap-2 text-on-surface-variant"
+      >
+        <mat-icon>forum</mat-icon>
+        <p class="text-body-medium m-0">
+          {{ 'chat.thread.empty' | translate }}
+        </p>
+      </div>
+    }
+  }
+  @let pending = pendingMessage();
+  @if (pending !== null) {
+    <kb-chat-message [message]="pending" />
+    <p
+      class="flex items-center gap-2 m-0 text-body-medium text-on-surface-variant"
+      role="status"
+    >
+      <mat-progress-spinner mode="indeterminate" diameter="20" />
+      {{ 'chat.thread.thinking' | translate }}
+    </p>
+  }
+</div>
+<div class="px-4 pb-2">
+  <kb-question-form />
+</div>

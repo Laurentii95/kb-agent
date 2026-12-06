@@ -293,5 +293,42 @@
         "nameTooLong": "Usa al massimo 255 caratteri."
       }
     }
+  },
+  "chat": {
+    "title": "Assistente",
+    "newConversation": "Nuova conversazione",
+    "conversations": {
+      "label": "Conversazioni",
+      "search": "Cerca nelle conversazioni",
+      "empty": "Nessuna conversazione. Fai una domanda per iniziarne una.",
+      "noResults": "Nessuna conversazione corrisponde alla ricerca.",
+      "showMore": "Mostra altre",
+      "delete": {
+        "action": "Elimina conversazione",
+        "title": "Eliminazione conversazione",
+        "message": "Eliminare la conversazione “{{title}}”? L'operazione non può essere annullata.",
+        "cancel": "Annulla",
+        "confirm": "Elimina"
+      }
+    },
+    "thread": {
+      "label": "Messaggi",
+      "empty": "Fai una domanda sui tuoi documenti.",
+      "thinking": "Ricerca nei documenti in corso…"
+    },
+    "message": {
+      "question": "La tua domanda",
+      "answer": "Risposta dell'assistente",
+      "hidden": "Questa risposta ha usato fonti a cui non hai più accesso.",
+      "sources": "Fonti"
+    },
+    "question": {
+      "label": "Domanda",
+      "send": "Invia"
+    },
+    "validation": {
+      "questionRequired": "Inserisci una domanda.",
+      "questionTooLong": "Usa al massimo 4000 caratteri."
+    }
   }
 }

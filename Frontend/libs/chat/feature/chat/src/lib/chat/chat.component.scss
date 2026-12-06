@@ -1,0 +1,23 @@
+$_conversation-list-width: 300px;
+$_space-above-chat: 220px;
+$_min-chat-height: 480px;
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: $_conversation-list-width minmax(0, 1fr);
+  height: max(#{$_min-chat-height}, calc(100dvh - #{$_space-above-chat}));
+}
+
+.conversation-list {
+  border-inline-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+.chat-layout-handset {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+
+  .conversation-list {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+}

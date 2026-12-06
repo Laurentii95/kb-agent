@@ -293,5 +293,42 @@
         "nameTooLong": "Use at most 255 characters."
       }
     }
+  },
+  "chat": {
+    "title": "Assistant",
+    "newConversation": "New conversation",
+    "conversations": {
+      "label": "Conversations",
+      "search": "Search conversations",
+      "empty": "No conversations yet. Ask a question to start one.",
+      "noResults": "No conversation matches the search.",
+      "showMore": "Show more",
+      "delete": {
+        "action": "Delete conversation",
+        "title": "Conversation deletion",
+        "message": "Delete the conversation “{{title}}”? This cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      }
+    },
+    "thread": {
+      "label": "Messages",
+      "empty": "Ask a question about your documents.",
+      "thinking": "Searching your documents…"
+    },
+    "message": {
+      "question": "Your question",
+      "answer": "Answer of the assistant",
+      "hidden": "This answer used sources you no longer have access to.",
+      "sources": "Sources"
+    },
+    "question": {
+      "label": "Question",
+      "send": "Send"
+    },
+    "validation": {
+      "questionRequired": "Enter a question.",
+      "questionTooLong": "Use at most 4000 characters."
+    }
   }
 }
