@@ -1,0 +1,235 @@
+import { TestBed } from '@angular/core/testing';
+import { ChatApiService } from './chat-api.service';
+import { ChatFacade } from './chat.facade';
+import {
+  ChatConversation,
+  ChatConversationSummary,
+  ChatMessage,
+  ChatTurn,
+} from './chat.models';
+
+const CONVERSATION_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a01';
+const OTHER_CONVERSATION_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a02';
+
+function message(
+  id: string,
+  role: ChatMessage['role'],
+  content: string,
+): ChatMessage {
+  return {
+    id,
+    role,
+    content,
+    hidden: false,
+    citations: [],
+    createdAt: '2026-12-05T10:00:00+00:00',
+  };
+}
+
+const QUESTION = message(
+  '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a11',
+  'User',
+  'Notice?',
+);
+const ANSWER = message(
+  '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a12',
+  'Assistant',
+  '90 days.',
+);
+
+const SUMMARY: ChatConversationSummary = {
+  id: OTHER_CONVERSATION_ID,
+  title: 'Travel policy',
+  createdAt: '2026-12-01T10:00:00+00:00',
+  updatedAt: '2026-12-01T10:00:00+00:00',
+};
+
+const CONVERSATION: ChatConversation = {
+  id: CONVERSATION_ID,
+  title: 'Notice?',
+  createdAt: '2026-12-05T10:00:00+00:00',
+  updatedAt: '2026-12-05T10:00:00+00:00',
+  messages: [QUESTION, ANSWER],
+};
+
+const TURN: ChatTurn = {
+  conversationId: CONVERSATION_ID,
+  title: 'Notice?',
+  question: QUESTION,
+  answer: ANSWER,
+};
+
+function fakeApi() {
+  return {
+    searchConversations: vi.fn<ChatApiService['searchConversations']>(() =>
+      Promise.resolve({
+        items: [SUMMARY],
+        totalCount: 2,
+        offset: 0,
+        limit: 30,
+      }),
+    ),
+    getConversation: vi.fn<ChatApiService['getConversation']>(() =>
+      Promise.resolve(CONVERSATION),
+    ),
+    startConversation: vi.fn<ChatApiService['startConversation']>(() =>
+      Promise.resolve(TURN),
+    ),
+    askQuestion: vi.fn<ChatApiService['askQuestion']>(() =>
+      Promise.resolve(TURN),
+    ),
+    deleteConversation: vi.fn<ChatApiService['deleteConversation']>(() =>
+      Promise.resolve(),
+    ),
+  };
+}
+
+describe('ChatFacade', () => {
+  let chatApi: ReturnType<typeof fakeApi>;
+  let chatFacade: ChatFacade;
+
+  beforeEach(() => {
+    chatApi = fakeApi();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ChatApiService, useValue: chatApi }],
+    });
+    chatFacade = TestBed.inject(ChatFacade);
+  });
+
+  it('lists the first conversations of a search', async () => {
+    await chatFacade.searchConversations('  travel ');
+
+    expect(chatApi.searchConversations).toHaveBeenCalledWith('travel', {
+      offset: 0,
+      limit: 30,
+    });
+    expect(chatFacade.conversations()).toEqual([SUMMARY]);
+    expect(chatFacade.hasMoreConversations()).toBe(true);
+  });
+
+  it('searches every conversation when the text is empty', async () => {
+    await chatFacade.searchConversations('');
+
+    expect(chatApi.searchConversations).toHaveBeenCalledWith(null, {
+      offset: 0,
+      limit: 30,
+    });
+  });
+
+  it('adds the next conversations after the listed ones', async () => {
+    await chatFacade.searchConversations('');
+    await chatFacade.showMoreConversations();
+
+    expect(chatApi.searchConversations).toHaveBeenLastCalledWith(null, {
+      offset: 1,
+      limit: 30,
+    });
+    expect(chatFacade.conversations()).toHaveLength(2);
+  });
+
+  it('opens a conversation with its messages', async () => {
+    await chatFacade.open(CONVERSATION_ID);
+
+    expect(chatFacade.conversationId()).toBe(CONVERSATION_ID);
+    expect(chatFacade.messages()).toEqual([QUESTION, ANSWER]);
+  });
+
+  it('does not read the open conversation again', async () => {
+    await chatFacade.open(CONVERSATION_ID);
+    await chatFacade.open(CONVERSATION_ID);
+
+    expect(chatApi.getConversation).toHaveBeenCalledOnce();
+  });
+
+  it('starts a conversation with the first question', async () => {
+    await chatFacade.searchConversations('');
+
+    const conversationId = await chatFacade.ask('Notice?');
+
+    expect(chatApi.startConversation).toHaveBeenCalledWith('Notice?');
+    expect(conversationId).toBe(CONVERSATION_ID);
+    expect(chatFacade.conversationId()).toBe(CONVERSATION_ID);
+    expect(chatFacade.messages()).toEqual([QUESTION, ANSWER]);
+    expect(chatFacade.conversations().map((listed) => listed.id)).toEqual([
+      CONVERSATION_ID,
+      OTHER_CONVERSATION_ID,
+    ]);
+    expect(chatFacade.pendingQuestion()).toBeNull();
+  });
+
+  it('asks in the open conversation and moves it to the top of the list', async () => {
+    chatApi.searchConversations.mockResolvedValue({
+      items: [SUMMARY, { ...SUMMARY, id: CONVERSATION_ID }],
+      totalCount: 2,
+      offset: 0,
+      limit: 30,
+    });
+    await chatFacade.searchConversations('');
+    await chatFacade.open(CONVERSATION_ID);
+
+    await chatFacade.ask('Notice?');
+
+    expect(chatApi.askQuestion).toHaveBeenCalledWith(
+      CONVERSATION_ID,
+      'Notice?',
+    );
+    expect(chatFacade.messages()).toHaveLength(4);
+    expect(chatFacade.conversations().map((listed) => listed.id)).toEqual([
+      CONVERSATION_ID,
+      OTHER_CONVERSATION_ID,
+    ]);
+    expect(chatFacade.hasMoreConversations()).toBe(false);
+  });
+
+  it('shows the question while it waits for the answer', async () => {
+    let answer: (turn: ChatTurn) => void = () => undefined;
+    chatApi.startConversation.mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+
+    const asked = chatFacade.ask('Notice?');
+
+    expect(chatFacade.pendingQuestion()).toBe('Notice?');
+    answer(TURN);
+    await asked;
+    expect(chatFacade.pendingQuestion()).toBeNull();
+  });
+
+  it('keeps the messages when the question fails', async () => {
+    chatApi.startConversation.mockRejectedValue(new Error('refused'));
+
+    await expect(chatFacade.ask('Notice?')).rejects.toThrow('refused');
+    expect(chatFacade.messages()).toEqual([]);
+    expect(chatFacade.pendingQuestion()).toBeNull();
+  });
+
+  it('does not add the answer to a conversation opened in the meantime', async () => {
+    let answer: (turn: ChatTurn) => void = () => undefined;
+    chatApi.startConversation.mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    chatApi.getConversation.mockResolvedValue({
+      ...CONVERSATION,
+      id: OTHER_CONVERSATION_ID,
+      messages: [],
+    });
+
+    const asked = chatFacade.ask('Notice?');
+    await chatFacade.open(OTHER_CONVERSATION_ID);
+    answer(TURN);
+    await asked;
+
+    expect(chatFacade.conversationId()).toBe(OTHER_CONVERSATION_ID);
+    expect(chatFacade.messages()).toEqual([]);
+  });
+
+  it('deletes and closes the open conversation', async () => {
+    await chatFacade.open(CONVERSATION_ID);
+
+    await chatFacade.delete(CONVERSATION_ID);
+
+    expect(chatApi.deleteConversation).toHaveBeenCalledWith(CONVERSATION_ID);
+    expect(chatFacade.conversationId()).toBeNull();
+    expect(chatFacade.messages()).toEqual([]);
+  });
+});
