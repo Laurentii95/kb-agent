@@ -8,7 +8,7 @@ RUN npm ci --strict-allow-scripts
 COPY Frontend/ ./
 RUN npm run build -- web && npm run build -- admin
 
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine AS frontend
+FROM nginx/nginx-unprivileged:1.30.8-alpine AS frontend
 COPY Infra/.docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/Frontend/dist/web/browser /usr/share/nginx/kb-agent
 COPY --from=build /src/Frontend/dist/admin/browser /usr/share/nginx/kb-agent/admin
