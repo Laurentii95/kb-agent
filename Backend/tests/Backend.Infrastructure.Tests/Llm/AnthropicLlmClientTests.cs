@@ -1,14 +1,9 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
-using Backend.Application;
 using Backend.Application.Llm;
-using Backend.Domain.Llm;
 using Backend.Infrastructure.Llm;
-using Backend.Testing;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using WireMock.RequestBuilders;
@@ -19,7 +14,7 @@ using Xunit;
 
 namespace Backend.Infrastructure.Tests.Llm;
 
-public sealed class AnthropicLlmClientTests(PostgresFixture postgres) : IAsyncDisposable
+public sealed class AnthropicLlmClientTests : IDisposable
 {
     private const string ApiKey = "sk-ant-tenant-key-1234";
 
@@ -29,23 +24,20 @@ public sealed class AnthropicLlmClientTests(PostgresFixture postgres) : IAsyncDi
 
     private const string MessagesPath = "/v1/messages";
 
+    private const string ProviderModelId = "claude-test-fast";
+
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
     private static readonly TimeSpan ShortTimeout = TimeSpan.FromMilliseconds(500);
 
     private readonly WireMockServer _server = WireMockServer.Start();
 
-    private readonly LlmKeyProtector _keyProtector = new(new EphemeralDataProtectionProvider());
+    private readonly ServiceProvider _services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
 
-    private readonly List<IAsyncDisposable> _disposables = [];
-
-    public async ValueTask DisposeAsync()
+    public void Dispose()
     {
         _server.Stop();
-        foreach (var disposable in _disposables)
-        {
-            await disposable.DisposeAsync();
-        }
+        _services.Dispose();
     }
 
     [Fact]
@@ -103,28 +95,20 @@ public sealed class AnthropicLlmClientTests(PostgresFixture postgres) : IAsyncDi
     }
 
     [Fact]
-    public async Task Sends_the_conversation_with_the_tenant_key_the_provider_model_and_the_user_id()
+    public async Task Sends_the_conversation_with_the_key_the_model_the_output_limit_and_the_user_id()
     {
-        var owner = await postgres.CreateTenantAsync();
-        await StoreKeyAsync(owner);
-        _server.Given(Request.Create().WithPath(MessagesPath).UsingPost())
-            .RespondWith(Response.Create().WithHeader("Content-Type", "application/json").WithBody("""
-                {"id":"msg_1","type":"message","role":"assistant","model":"claude-test-fast",
-                 "content":[{"type":"text","text":"Hello"}],"stop_reason":"end_turn","stop_sequence":null,
-                 "usage":{"input_tokens":10,"output_tokens":2}}
-                """));
+        var userId = Guid.CreateVersion7();
+        AnswerMessages("""{"input_tokens":10,"output_tokens":2}""");
 
-        var response = await CreateClient(owner).GetResponseAsync(
-            TestLlmModels.Fast, [new ChatMessage(ChatRole.User, "Hi")], new ChatOptions { MaxOutputTokens = 100 },
-            TestContext.Current.CancellationToken);
+        var response = await SendAsync(userId);
 
         response.Text.Should().Be("Hello");
         response.Usage.Should().BeEquivalentTo(new { InputTokenCount = 10, OutputTokenCount = 2 });
         var request = _server.LogEntries.Should().ContainSingle().Subject.RequestMessage!;
         AuthorizationOf(request).Should().Equal($"Bearer {ApiKey}");
         var body = JsonNode.Parse(request.Body!)!;
-        body["model"]!.GetValue<string>().Should().Be("claude-test-fast");
-        body["metadata"]!["user_id"]!.GetValue<string>().Should().Be(owner.Id.ToString());
+        body["model"]!.GetValue<string>().Should().Be(ProviderModelId);
+        body["metadata"]!["user_id"]!.GetValue<string>().Should().Be(userId.ToString());
         body["max_tokens"]!.GetValue<int>().Should().Be(100);
         body["messages"]!.ToJsonString().Should().Contain("Hi");
     }
@@ -132,58 +116,12 @@ public sealed class AnthropicLlmClientTests(PostgresFixture postgres) : IAsyncDi
     [Fact]
     public async Task Reports_the_tokens_read_from_and_written_to_the_prompt_cache()
     {
-        var owner = await postgres.CreateTenantAsync();
-        await StoreKeyAsync(owner);
-        _server.Given(Request.Create().WithPath(MessagesPath).UsingPost())
-            .RespondWith(Response.Create().WithHeader("Content-Type", "application/json").WithBody("""
-                {"id":"msg_1","type":"message","role":"assistant","model":"claude-test-fast",
-                 "content":[{"type":"text","text":"Hello"}],"stop_reason":"end_turn","stop_sequence":null,
-                 "usage":{"input_tokens":10,"output_tokens":2,"cache_creation_input_tokens":300,"cache_read_input_tokens":700}}
-                """));
+        AnswerMessages("""{"input_tokens":10,"output_tokens":2,"cache_creation_input_tokens":300,"cache_read_input_tokens":700}""");
 
-        var response = await CreateClient(owner).GetResponseAsync(
-            TestLlmModels.Fast, [new ChatMessage(ChatRole.User, "Hi")], new ChatOptions { MaxOutputTokens = 100 },
-            TestContext.Current.CancellationToken);
+        var response = await SendAsync(Guid.CreateVersion7());
 
         response.Usage.Should().BeEquivalentTo(new { InputTokenCount = 1010, OutputTokenCount = 2, CachedInputTokenCount = 700 });
         response.Usage?.AdditionalCounts.Should().Contain(LlmUsageCounts.CacheWriteInputTokens, 300);
-    }
-
-    [Fact]
-    public async Task Fails_when_the_tenant_has_no_key_of_the_provider_of_the_model()
-    {
-        var owner = await postgres.CreateTenantAsync();
-
-        var send = () => CreateClient(owner).GetResponseAsync(
-            TestLlmModels.Fast, [new ChatMessage(ChatRole.User, "Hi")], new ChatOptions { MaxOutputTokens = 100 },
-            TestContext.Current.CancellationToken);
-
-        await send.Should().ThrowAsync<InvalidOperationException>();
-        _server.LogEntries.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Fails_when_the_options_carry_no_output_limit()
-    {
-        var owner = await postgres.CreateTenantAsync();
-        await StoreKeyAsync(owner);
-
-        var send = () => CreateClient(owner).GetResponseAsync(
-            TestLlmModels.Fast, [new ChatMessage(ChatRole.User, "Hi")], new ChatOptions(), TestContext.Current.CancellationToken);
-
-        await send.Should().ThrowAsync<ArgumentException>();
-        _server.LogEntries.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Fails_when_the_model_is_not_in_the_catalog()
-    {
-        var owner = await postgres.CreateTenantAsync();
-
-        var send = () => CreateClient(owner).GetResponseAsync(
-            "unknown-model", [new ChatMessage(ChatRole.User, "Hi")], new ChatOptions(), TestContext.Current.CancellationToken);
-
-        await send.Should().ThrowAsync<ArgumentException>();
     }
 
     private static IEnumerable<string> AuthorizationOf(IRequestMessage request) =>
@@ -193,36 +131,26 @@ public sealed class AnthropicLlmClientTests(PostgresFixture postgres) : IAsyncDi
         _server.Given(Request.Create().WithPath(ModelsPath).UsingGet())
             .RespondWith(Response.Create().WithStatusCode(status).WithHeader("Content-Type", "application/json").WithBody(body));
 
+    private void AnswerMessages(string usage) =>
+        _server.Given(Request.Create().WithPath(MessagesPath).UsingPost())
+            .RespondWith(Response.Create().WithHeader("Content-Type", "application/json").WithBody($$"""
+                {"id":"msg_1","type":"message","role":"assistant","model":"{{ProviderModelId}}",
+                 "content":[{"type":"text","text":"Hello"}],"stop_reason":"end_turn","stop_sequence":null,
+                 "usage":{{usage}}}
+                """));
+
     private Task<LlmKeyCheck> CheckKeyAsync(TimeSpan? timeout = null) =>
-        CreateClient(new TestUser(), timeout).CheckKeyAsync(LlmProvider.Anthropic, ApiKey, TestContext.Current.CancellationToken);
+        CreateClient(timeout).CheckKeyAsync(ApiKey, TestContext.Current.CancellationToken);
 
-    private async Task StoreKeyAsync(TestUser owner)
-    {
-        await using var dbContext = postgres.CreateDbContext(owner);
-        dbContext.TenantLlmKeys.Add(TenantLlmKey.Create(
-            owner.ActiveTenantId, LlmProvider.Anthropic, _keyProtector.Protect(ApiKey), "1234", DateTimeOffset.UnixEpoch));
-        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-    }
+    private Task<ChatResponse> SendAsync(Guid userId) =>
+        CreateClient().GetResponseAsync(
+            new LlmProviderRequest(ApiKey, ProviderModelId, MaxOutputTokens: 100, userId),
+            [new ChatMessage(ChatRole.User, "Hi")],
+            new ChatOptions { MaxOutputTokens = 100 },
+            TestContext.Current.CancellationToken);
 
-    private AnthropicLlmClient CreateClient(TestUser user, TimeSpan? timeout = null)
-    {
-        Dictionary<string, string?> settings = [];
-        TestLlmModels.AddSettings(settings);
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
-        services.AddLlmModelCatalog();
-        services.AddHttpClient();
-        var provider = services.BuildServiceProvider();
-        var dbContext = postgres.CreateDbContext(user);
-        _disposables.Add(provider);
-        _disposables.Add(dbContext);
-
-        return new AnthropicLlmClient(
-            provider.GetRequiredService<IHttpClientFactory>(),
-            Options.Create(new AnthropicOptions { BaseUrl = _server.Url!, MaxRetries = 0, Timeout = timeout ?? Timeout }),
-            provider.GetRequiredService<IOptions<LlmModelCatalogOptions>>(),
-            dbContext,
-            _keyProtector,
-            user);
-    }
+    private AnthropicLlmClient CreateClient(TimeSpan? timeout = null) =>
+        new(
+            _services.GetRequiredService<IHttpClientFactory>(),
+            Options.Create(new AnthropicOptions { BaseUrl = _server.Url!, MaxRetries = 0, Timeout = timeout ?? Timeout }));
 }

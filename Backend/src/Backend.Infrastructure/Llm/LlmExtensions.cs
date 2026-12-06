@@ -6,7 +6,7 @@ namespace Backend.Infrastructure.Llm;
 /// <summary>Registration of the LLM providers and of the protection of the tenant keys.</summary>
 public static class LlmExtensions
 {
-    /// <summary>Registers the LLM client, the HTTP client of each provider and the key protector, with options validated at startup.</summary>
+    /// <summary>Registers the LLM client, the client of each provider with its HTTP client, and the key protector, with options validated at startup.</summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddLlm(this IServiceCollection services)
@@ -19,7 +19,8 @@ public static class LlmExtensions
         services.AddHttpClient(AnthropicLlmClient.HttpClientName);
         services.AddSingleton<LlmKeyProtector>();
         services.AddSingleton<ILlmKeyProtector>(provider => provider.GetRequiredService<LlmKeyProtector>());
-        services.AddScoped<ILlmClient, AnthropicLlmClient>();
+        services.AddSingleton<ILlmProviderClient, AnthropicLlmClient>();
+        services.AddScoped<ILlmClient, LlmClient>();
         return services;
     }
 }
