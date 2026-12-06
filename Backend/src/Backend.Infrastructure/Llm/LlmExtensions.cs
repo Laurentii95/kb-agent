@@ -15,11 +15,17 @@ public static class LlmExtensions
             .BindConfiguration(AnthropicOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddOptions<OpenAIOptions>()
+            .BindConfiguration(OpenAIOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddHttpClient(AnthropicLlmClient.HttpClientName);
+        services.AddHttpClient(OpenAILlmClient.HttpClientName);
         services.AddSingleton<LlmKeyProtector>();
         services.AddSingleton<ILlmKeyProtector>(provider => provider.GetRequiredService<LlmKeyProtector>());
         services.AddSingleton<ILlmProviderClient, AnthropicLlmClient>();
+        services.AddSingleton<ILlmProviderClient, OpenAILlmClient>();
         services.AddScoped<ILlmClient, LlmClient>();
         return services;
     }

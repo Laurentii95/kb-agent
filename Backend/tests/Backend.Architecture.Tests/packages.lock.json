@@ -565,6 +565,14 @@
           "Pipelines.Sockets.Unofficial": "2.2.8"
         }
       },
+      "System.ClientModel": {
+        "type": "Transitive",
+        "resolved": "1.16.0",
+        "contentHash": "vLljZON+8lXDUtsPP8uwsPvsBSQaUHhh8NvB+D9TQsXu5n622RLtuLyZAcyIFc98b8ixrwD0AhzUQhtg2NwJnQ==",
+        "dependencies": {
+          "System.Memory.Data": "10.0.10"
+        }
+      },
       "System.Diagnostics.EventLog": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -579,6 +587,11 @@
         "type": "Transitive",
         "resolved": "10.0.2",
         "contentHash": "JTpM4z0wpoIHHDvlCU27HsXo+zVnpWib94HXQpzzr+jc/P9NYf4w353AK4MXyGq/grm1mbLi7eXsOsDU8sGmNg=="
+      },
+      "System.Memory.Data": {
+        "type": "Transitive",
+        "resolved": "10.0.10",
+        "contentHash": "roR+5AeOpflUxJQlqSfsZs/Bvi1uw4KBuTkIgF1e8l0RdalG4AUn84+sjJLclEfOV85gAjc8+Pp540qjDE5UIg=="
       },
       "System.Security.AccessControl": {
         "type": "Transitive",
@@ -662,7 +675,7 @@
       "backend.agent": {
         "type": "Project",
         "dependencies": {
-          "Backend.Application": "[0.0.0, )",
+          "Backend.Application": "[0.1.0, )",
           "Microsoft.Extensions.AI.Abstractions": "[11.0.1, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[11.0.0, )",
           "Microsoft.Extensions.Options.DataAnnotations": "[11.0.0, )"
@@ -671,9 +684,9 @@
       "backend.api": {
         "type": "Project",
         "dependencies": {
-          "Backend.Agent": "[0.0.0, )",
-          "Backend.Application": "[0.0.0, )",
-          "Backend.Infrastructure": "[0.0.0, )",
+          "Backend.Agent": "[0.1.0, )",
+          "Backend.Application": "[0.1.0, )",
+          "Backend.Infrastructure": "[0.1.0, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Swashbuckle.AspNetCore.SwaggerUI": "[11.0.1, )"
         }
@@ -681,7 +694,7 @@
       "backend.application": {
         "type": "Project",
         "dependencies": {
-          "Backend.Domain": "[0.0.0, )",
+          "Backend.Domain": "[0.1.0, )",
           "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "MediatR": "[15.0.0, )",
@@ -699,15 +712,17 @@
         "dependencies": {
           "AWSSDK.S3": "[4.1.2, )",
           "Anthropic": "[13.14.0, )",
-          "Backend.Application": "[0.0.0, )",
+          "Backend.Application": "[0.1.0, )",
           "DocumentFormat.OpenXml": "[3.5.1, )",
           "EFCore.NamingConventions": "[11.0.0, )",
           "MailKit": "[5.0.0, )",
           "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": "[11.0.0, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[11.0.0, )",
           "Microsoft.AspNetCore.SignalR.StackExchangeRedis": "[11.0.0, )",
+          "Microsoft.Extensions.AI.OpenAI": "[11.0.1, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "OpenAI": "[2.15.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.21.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.21.0, )",
@@ -722,8 +737,8 @@
       "backend.worker": {
         "type": "Project",
         "dependencies": {
-          "Backend.Application": "[0.0.0, )",
-          "Backend.Infrastructure": "[0.0.0, )"
+          "Backend.Application": "[0.1.0, )",
+          "Backend.Infrastructure": "[0.1.0, )"
         }
       },
       "Anthropic": {
@@ -856,6 +871,16 @@
         "resolved": "11.0.1",
         "contentHash": "pG3n1nHRnVcYuMAiqhDPuKefXTtUGAhAtqhBUKpNsZXYef9Vm51iZhUAVfQ2EzYhechFaA5hCcgQgK18jTzuiw=="
       },
+      "Microsoft.Extensions.AI.OpenAI": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "BPyxzh96v26MfAM61x/5hj1Gt3FbUpqqnRFuKa9j+FIPewNq4qL4zmJzUJv6csyv8nMNX8tdZBKba3H3XK/OBg==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "11.0.1",
+          "OpenAI": "2.15.0"
+        }
+      },
       "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": {
         "type": "CentralTransitive",
         "requested": "[11.0.0, )",
@@ -891,6 +916,15 @@
           "Microsoft.EntityFrameworkCore": "[11.0.0, 12.0.0)",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, 12.0.0)",
           "Npgsql": "11.0.0"
+        }
+      },
+      "OpenAI": {
+        "type": "CentralTransitive",
+        "requested": "[2.15.0, )",
+        "resolved": "2.15.0",
+        "contentHash": "04Lvp/guze35OdYsEcQY58SmSCBWCEDCGkiLiTQXDJy5L3d20n7I/zg94ry9hQ5c4dMDF1ASqlxD/IIMy47gFg==",
+        "dependencies": {
+          "System.ClientModel": "1.16.0"
         }
       },
       "OpenTelemetry.Exporter.OpenTelemetryProtocol": {
