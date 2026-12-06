@@ -1,0 +1,171 @@
+<ng-template kbMarkdownNodes #nodesTemplate let-nodes>
+  @for (node of nodes; track $index) {
+    @switch (node.kind) {
+      @case ('text') {
+        <ng-container>{{ node.text }}</ng-container>
+      }
+      @case ('lineBreak') {
+        <br />
+      }
+      @case ('inlineCode') {
+        <code class="px-1 rounded-lg surface-container-highest">{{
+          node.text
+        }}</code>
+      }
+      @case ('codeBlock') {
+        <pre
+          class="p-3 rounded-lg overflow-auto surface-container-highest"
+        ><code>{{ node.text }}</code></pre>
+      }
+      @case ('citation') {
+        @let cited = source(node.documentId);
+        @if (cited !== null) {
+          &ngsp;<kb-citation-chip
+            [number]="cited.number"
+            [documentName]="cited.documentName"
+          />
+        }
+      }
+      @case ('heading') {
+        @switch (node.level) {
+          @case (1) {
+            <h3 class="text-title-large mt-4 mb-2">
+              <ng-container
+                [ngTemplateOutlet]="nodesTemplate"
+                [ngTemplateOutletContext]="{ $implicit: node.children }"
+              />
+            </h3>
+          }
+          @case (2) {
+            <h4 class="text-title-medium mt-4 mb-2">
+              <ng-container
+                [ngTemplateOutlet]="nodesTemplate"
+                [ngTemplateOutletContext]="{ $implicit: node.children }"
+              />
+            </h4>
+          }
+          @default {
+            <h5 class="text-title-small mt-4 mb-2">
+              <ng-container
+                [ngTemplateOutlet]="nodesTemplate"
+                [ngTemplateOutletContext]="{ $implicit: node.children }"
+              />
+            </h5>
+          }
+        }
+      }
+      @case ('paragraph') {
+        <p>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </p>
+      }
+      @case ('bulletList') {
+        <ul>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </ul>
+      }
+      @case ('orderedList') {
+        <ol [attr.start]="node.start">
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </ol>
+      }
+      @case ('listItem') {
+        <li>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </li>
+      }
+      @case ('table') {
+        <div class="overflow-auto">
+          <table>
+            <ng-container
+              [ngTemplateOutlet]="nodesTemplate"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </table>
+        </div>
+      }
+      @case ('tableHead') {
+        <thead class="surface-container">
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </thead>
+      }
+      @case ('tableBody') {
+        <tbody>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </tbody>
+      }
+      @case ('tableRow') {
+        <tr>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </tr>
+      }
+      @case ('tableHeaderCell') {
+        <th class="p-2" [style.text-align]="node.align">
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </th>
+      }
+      @case ('tableCell') {
+        <td class="p-2" [style.text-align]="node.align">
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </td>
+      }
+      @case ('strong') {
+        <strong>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </strong>
+      }
+      @case ('emphasis') {
+        <em>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </em>
+      }
+      @case ('strikethrough') {
+        <s>
+          <ng-container
+            [ngTemplateOutlet]="nodesTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </s>
+      }
+    }
+  }
+</ng-template>
+<div class="text-body-medium break-words">
+  <ng-container
+    [ngTemplateOutlet]="nodesTemplate"
+    [ngTemplateOutletContext]="{ $implicit: nodes() }"
+  />
+</div>

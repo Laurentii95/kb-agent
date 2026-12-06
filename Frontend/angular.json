@@ -814,6 +814,32 @@
           }
         }
       }
+    },
+    "shared-ui-markdown": {
+      "projectType": "library",
+      "root": "libs/shared/ui/markdown",
+      "sourceRoot": "libs/shared/ui/markdown/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/shared/ui/markdown/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/shared/ui/markdown/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/shared/ui/markdown/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
