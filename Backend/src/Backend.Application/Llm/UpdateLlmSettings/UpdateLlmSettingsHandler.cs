@@ -3,6 +3,7 @@ using Backend.Domain.Accounts;
 using Backend.Domain.Audit;
 using Backend.Domain.Common;
 using Backend.Domain.Llm;
+using Backend.Domain.Tenants;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -10,8 +11,9 @@ using Microsoft.Extensions.Options;
 namespace Backend.Application.Llm.UpdateLlmSettings;
 
 /// <summary>
-/// Saves the default model of the active tenant, which must be a model of the catalog whose provider has a key in the
-/// tenant; only the owners and the administrators of the tenant change it.
+/// Saves the enabled models and the default model of the active tenant together: the enabled models must belong to
+/// providers with a key, and the enabled models of providers without a key stay stored; only the owners and the
+/// administrators of the tenant change them.
 /// </summary>
 public sealed class UpdateLlmSettingsHandler : IRequestHandler<UpdateLlmSettingsCommand, Result>
 {
@@ -44,23 +46,40 @@ public sealed class UpdateLlmSettingsHandler : IRequestHandler<UpdateLlmSettings
             return LlmErrors.SettingsForbidden;
         }
 
-        if (request.DefaultModelId is { } modelId && !await IsUsableAsync(modelId, cancellationToken))
+        var keyProviders = await _dbContext.TenantLlmKeys.Select(key => key.Provider).ToListAsync(cancellationToken);
+        var enableable = UsableLlmModels.Enableable(_catalog.Models, keyProviders).Select(model => model.Id).ToHashSet();
+        if (!request.EnabledModelIds.All(enableable.Contains))
         {
-            return LlmErrors.ModelUnavailable(nameof(UpdateLlmSettingsCommand.DefaultModelId));
+            return LlmErrors.ModelUnavailable(nameof(UpdateLlmSettingsCommand.EnabledModelIds));
         }
 
         var tenant = await _dbContext.Tenants.SingleAsync(cancellationToken);
-        if (tenant.DefaultLlmModelId != request.DefaultModelId)
+        var enabled = tenant.EnabledLlmModelIds.Where(modelId => !enableable.Contains(modelId))
+            .Concat(request.EnabledModelIds)
+            .ToHashSet();
+        if (RecordChanges(tenant, enabled, request.DefaultModelId))
         {
-            tenant.ChangeDefaultLlmModel(request.DefaultModelId);
-            _auditLog.Record(AuditAction.DefaultLlmModelChanged, tenant.Id, new DefaultLlmModelChangedMetadata());
+            tenant.ChangeLlmModels(enabled, request.DefaultModelId);
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
         return Result.Success();
     }
 
-    private async Task<bool> IsUsableAsync(string modelId, CancellationToken cancellationToken) =>
-        _catalog.Models.FirstOrDefault(model => model.Id == modelId) is { } model
-        && await _dbContext.TenantLlmKeys.AnyAsync(key => key.Provider == model.Provider, cancellationToken);
+    private bool RecordChanges(Tenant tenant, HashSet<string> enabled, string? defaultModelId)
+    {
+        var enabledChanged = !enabled.SetEquals(tenant.EnabledLlmModelIds);
+        if (enabledChanged)
+        {
+            _auditLog.Record(AuditAction.EnabledLlmModelsChanged, tenant.Id, new EnabledLlmModelsChangedMetadata());
+        }
+
+        var defaultChanged = tenant.DefaultLlmModelId != defaultModelId;
+        if (defaultChanged)
+        {
+            _auditLog.Record(AuditAction.DefaultLlmModelChanged, tenant.Id, new DefaultLlmModelChangedMetadata());
+        }
+
+        return enabledChanged || defaultChanged;
+    }
 }

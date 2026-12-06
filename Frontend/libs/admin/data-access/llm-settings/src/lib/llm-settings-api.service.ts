@@ -32,9 +32,9 @@ export class LlmSettingsApiService extends BackendHttpService {
   }
 
   /**
-   * Replaces the default model of the current tenant.
+   * Replaces the enabled models and the default model of the current tenant.
    *
-   * @param request The new default model, or `null` for none.
+   * @param request The enabled models, and the default model among them or `null` when none is enabled.
    * @returns Resolves when the settings are saved.
    */
   public updateLlmSettings(request: UpdateLlmSettingsRequest): Promise<void> {

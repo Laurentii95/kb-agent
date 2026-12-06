@@ -162,6 +162,12 @@
   <data name="llm.paid_tier_unconfirmed" xml:space="preserve">
     <value>Conferma che la chiave appartiene a un progetto con fatturazione attiva: sul piano gratuito il provider usa i contenuti che riceve.</value>
   </data>
+  <data name="llm.default_model_not_enabled" xml:space="preserve">
+    <value>Il modello predefinito non è abilitato: scegli uno dei modelli abilitati.</value>
+  </data>
+  <data name="llm.default_model_required" xml:space="preserve">
+    <value>Nessun modello predefinito: scegli uno dei modelli abilitati.</value>
+  </data>
   <data name="llm.model_unavailable" xml:space="preserve">
     <value>Il modello non è disponibile: scegli un modello di un provider con una chiave.</value>
   </data>

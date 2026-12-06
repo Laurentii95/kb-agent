@@ -64,7 +64,7 @@ public sealed class RemoveLlmProviderKeyHandler : IRequestHandler<RemoveLlmProvi
         var defaultModel = _catalog.Models.FirstOrDefault(model => model.Id == tenant.DefaultLlmModelId);
         if (defaultModel?.Provider == provider)
         {
-            tenant.ChangeDefaultLlmModel(null);
+            tenant.UnsetDefaultLlmModel();
             _auditLog.Record(AuditAction.DefaultLlmModelChanged, tenant.Id, new DefaultLlmModelChangedMetadata());
         }
     }

@@ -82,8 +82,12 @@ export class LlmDefaultModelComponent {
 
   private async _save(): Promise<TreeValidationResult> {
     const modelId = this._model().defaultModelId;
+    const defaultModelId = modelId === NO_MODEL ? null : modelId;
     return this._llmSettingsFacade
-      .setDefaultModel(modelId === NO_MODEL ? null : modelId)
+      .saveModels(
+        defaultModelId === null ? [] : [defaultModelId],
+        defaultModelId,
+      )
       .then(
         () => undefined,
         (error: Error) => this._fail(error),

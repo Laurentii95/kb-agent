@@ -32,16 +32,16 @@ public sealed class LlmCaller
         return (await _host.SendInRequestAsync(request, caller)).Response;
     }
 
-    /// <summary>Sets the Anthropic key of the tenant of an owner, optionally with a default model.</summary>
+    /// <summary>Sets the Anthropic key of the tenant of an owner, optionally with a default model, the only one enabled.</summary>
     /// <param name="owner">The owner of the tenant.</param>
-    /// <param name="defaultModelId">The default model to choose once the key is set, if any.</param>
+    /// <param name="defaultModelId">The model to enable and choose as default once the key is set, if any.</param>
     /// <returns>A task completed once the settings are saved.</returns>
     public async Task SetUpAsync(TestUser owner, string? defaultModelId = null)
     {
         await SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
         if (defaultModelId is not null)
         {
-            await SendAsAsync(owner, new UpdateLlmSettingsCommand(defaultModelId));
+            await SendAsAsync(owner, new UpdateLlmSettingsCommand([defaultModelId], defaultModelId));
         }
     }
 }
