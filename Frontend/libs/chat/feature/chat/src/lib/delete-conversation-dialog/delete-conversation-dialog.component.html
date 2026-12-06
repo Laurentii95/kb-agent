@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>
+  {{ 'chat.conversations.delete.title' | translate }}
+</h2>
+<mat-dialog-content>
+  <p class="m-0">
+    {{
+      'chat.conversations.delete.message'
+        | translate: { title: conversation.title }
+    }}
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="false" cdkFocusInitial>
+    {{ 'chat.conversations.delete.cancel' | translate }}
+  </button>
+  <button matButton="filled" type="button" [mat-dialog-close]="true">
+    {{ 'chat.conversations.delete.confirm' | translate }}
+  </button>
+</mat-dialog-actions>

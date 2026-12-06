@@ -1,0 +1,9 @@
+$_bubble-max-width: 85%;
+
+.bubble {
+  max-width: $_bubble-max-width;
+}
+
+.question {
+  white-space: pre-wrap;
+}

@@ -193,6 +193,12 @@
     },
     {
       "path": "./libs/chat/data-access/internal-api/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/chat/feature/chat/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/chat/feature/chat/tsconfig.spec.json"
     }
   ]
 }

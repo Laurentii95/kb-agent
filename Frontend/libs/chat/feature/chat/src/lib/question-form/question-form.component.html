@@ -1,0 +1,28 @@
+<form novalidate (submit)="ask($event)">
+  <mat-form-field class="w-full" subscriptSizing="dynamic">
+    <mat-icon matPrefix>chat</mat-icon>
+    <mat-label>{{ 'chat.question.label' | translate }}</mat-label>
+    <textarea
+      matInput
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="1"
+      cdkAutosizeMaxRows="6"
+      [formField]="questionForm.question"
+      (keydown)="askOnEnter($event)"
+    ></textarea>
+    <button
+      matIconButton
+      matSuffix
+      type="submit"
+      [disabled]="pendingQuestion() !== null"
+      [attr.aria-label]="'chat.question.send' | translate"
+      [matTooltip]="'chat.question.send' | translate"
+    >
+      <mat-icon>send</mat-icon>
+    </button>
+    @let questionError = questionForm.question().errors()[0];
+    @if (questionError) {
+      <mat-error>{{ questionError.message ?? '' | translate }}</mat-error>
+    }
+  </mat-form-field>
+</form>

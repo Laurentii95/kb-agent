@@ -1,0 +1,16 @@
+<kb-page-header [heading]="'chat.title' | translate">
+  <button matButton="filled" type="button" (click)="startConversation()">
+    <mat-icon>add_comment</mat-icon>
+    {{ 'chat.newConversation' | translate }}
+  </button>
+</kb-page-header>
+<mat-card
+  appearance="outlined"
+  class="chat-layout overflow-hidden"
+  [class.chat-layout-handset]="handset()"
+>
+  @if (showList()) {
+    <kb-conversation-list class="conversation-list" />
+  }
+  <kb-chat-thread />
+</mat-card>

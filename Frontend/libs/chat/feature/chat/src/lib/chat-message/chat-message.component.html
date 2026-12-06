@@ -1,0 +1,38 @@
+@let shown = message();
+@if (shown.role === 'User') {
+  <article
+    class="flex justify-end"
+    [attr.aria-label]="'chat.message.question' | translate"
+  >
+    <p class="bubble question m-0 p-3 rounded-lg primary-container break-words">
+      <ng-container>{{ content() }}</ng-container>
+    </p>
+  </article>
+} @else {
+  <article [attr.aria-label]="'chat.message.answer' | translate">
+    @if (shown.hidden) {
+      <p
+        class="flex items-center gap-2 m-0 text-body-medium text-on-surface-variant"
+      >
+        <mat-icon>visibility_off</mat-icon>
+        {{ 'chat.message.hidden' | translate }}
+      </p>
+    } @else {
+      <div class="bubble px-4 py-1 rounded-lg surface-container-low">
+        <kb-markdown [content]="content()" [citations]="shown.citations" />
+        @if (shown.citations.length > 0) {
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="text-label-medium text-on-surface-variant">{{
+              'chat.message.sources' | translate
+            }}</span>
+            @for (citation of shown.citations; track citation.documentId) {
+              <kb-badge icon="description"
+                >{{ $index + 1 }}. {{ citation.documentName }}</kb-badge
+              >
+            }
+          </div>
+        }
+      </div>
+    }
+  </article>
+}

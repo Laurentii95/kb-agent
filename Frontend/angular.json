@@ -892,6 +892,33 @@
           }
         }
       }
+    },
+    "chat-feature-chat": {
+      "projectType": "library",
+      "root": "libs/chat/feature/chat",
+      "sourceRoot": "libs/chat/feature/chat/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/chat/feature/chat/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/chat/feature/chat/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/chat/feature/chat/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
+          }
+        }
+      }
     }
   }
 }

@@ -1,0 +1,61 @@
+<form role="search" (submit)="searchConversations($event, searchText.value)">
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    class="pill-field w-full"
+  >
+    <mat-icon matIconPrefix>search</mat-icon>
+    <mat-label>{{ 'chat.conversations.search' | translate }}</mat-label>
+    <input #searchText matInput type="search" [value]="search()" />
+  </mat-form-field>
+</form>
+<nav
+  class="conversation-links flex flex-col gap-1"
+  [attr.aria-label]="'chat.conversations.label' | translate"
+>
+  @for (conversation of conversations(); track conversation.id) {
+    @let open = conversation.id === conversationId();
+    <div
+      class="flex items-center gap-1 pl-3 rounded-full"
+      [class.secondary-container]="open"
+      [class.clickable]="!open"
+    >
+      <a
+        class="conversation-link grow min-w-0 py-2 text-body-medium"
+        [routerLink]="path(conversation)"
+        [attr.aria-current]="open ? 'page' : null"
+        >{{ conversation.title }}</a
+      >
+      <button
+        matIconButton
+        type="button"
+        [attr.aria-label]="'chat.conversations.delete.action' | translate"
+        [matTooltip]="'chat.conversations.delete.action' | translate"
+        (click)="delete(conversation)"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+  } @empty {
+    @if (!loading()) {
+      <div
+        class="flex flex-col items-center gap-2 py-6 text-on-surface-variant"
+      >
+        <mat-icon>forum</mat-icon>
+        <p class="text-body-medium m-0">
+          {{
+            (search() === ''
+              ? 'chat.conversations.empty'
+              : 'chat.conversations.noResults'
+            ) | translate
+          }}
+        </p>
+      </div>
+    }
+  }
+  @if (hasMore()) {
+    <button matButton type="button" [disabled]="loading()" (click)="showMore()">
+      {{ 'chat.conversations.showMore' | translate }}
+    </button>
+  }
+</nav>
