@@ -144,6 +144,11 @@
                 "glob": "openai.svg",
                 "input": "node_modules/@lobehub/icons-static-svg/icons",
                 "output": "provider-logos"
+              },
+              {
+                "glob": "gemini-color.svg",
+                "input": "node_modules/@lobehub/icons-static-svg/icons",
+                "output": "provider-logos"
               }
             ],
             "styles": ["apps/admin/src/styles.scss"],

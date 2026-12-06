@@ -160,7 +160,8 @@
       "cancel": "Annulla",
       "providers": {
         "Anthropic": "Anthropic",
-        "OpenAI": "OpenAI"
+        "OpenAI": "OpenAI",
+        "Gemini": "Gemini"
       },
       "categories": {
         "Fast": "Veloce",

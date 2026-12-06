@@ -1743,7 +1743,8 @@
       "LlmProvider": {
         "enum": [
           "Anthropic",
-          "OpenAI"
+          "OpenAI",
+          "Gemini"
         ]
       },
       "LoginRequest": {

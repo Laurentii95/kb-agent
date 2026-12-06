@@ -7,6 +7,7 @@ const LOGO_NAMESPACE = 'llm-provider';
 const LOGO_FILES: Record<LlmProvider, string> = {
   Anthropic: 'provider-logos/claude-color.svg',
   OpenAI: 'provider-logos/openai.svg',
+  Gemini: 'provider-logos/gemini-color.svg',
 };
 
 /**

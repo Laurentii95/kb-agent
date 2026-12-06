@@ -19,13 +19,19 @@ public static class LlmExtensions
             .BindConfiguration(OpenAIOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddOptions<GeminiOptions>()
+            .BindConfiguration(GeminiOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddHttpClient(AnthropicLlmClient.HttpClientName);
         services.AddHttpClient(OpenAILlmClient.HttpClientName);
+        services.AddHttpClient(GeminiLlmClient.HttpClientName);
         services.AddSingleton<LlmKeyProtector>();
         services.AddSingleton<ILlmKeyProtector>(provider => provider.GetRequiredService<LlmKeyProtector>());
         services.AddSingleton<ILlmProviderClient, AnthropicLlmClient>();
         services.AddSingleton<ILlmProviderClient, OpenAILlmClient>();
+        services.AddSingleton<ILlmProviderClient, GeminiLlmClient>();
         services.AddScoped<ILlmClient, LlmClient>();
         return services;
     }

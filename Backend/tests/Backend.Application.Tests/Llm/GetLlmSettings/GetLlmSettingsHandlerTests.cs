@@ -25,6 +25,7 @@ public sealed class GetLlmSettingsHandlerTests(PostgresFixture postgres) : IAsyn
             [
                 new LlmProviderKeyDto(LlmProvider.Anthropic, KeySuffix: null, UpdatedAt: null),
                 new LlmProviderKeyDto(LlmProvider.OpenAI, KeySuffix: null, UpdatedAt: null),
+                new LlmProviderKeyDto(LlmProvider.Gemini, KeySuffix: null, UpdatedAt: null),
             ],
             DefaultModelId: null,
             Models: [],
@@ -40,7 +41,7 @@ public sealed class GetLlmSettingsHandlerTests(PostgresFixture postgres) : IAsyn
         var result = await Caller.SendAsAsync(owner, new GetLlmSettingsQuery());
 
         result.Value.ProviderKeys.Select(key => (key.Provider, key.KeySuffix))
-            .Should().Equal((LlmProvider.Anthropic, "1234"), (LlmProvider.OpenAI, (string?)null));
+            .Should().Equal((LlmProvider.Anthropic, "1234"), (LlmProvider.OpenAI, (string?)null), (LlmProvider.Gemini, (string?)null));
         result.Value.Models.Should().Equal(
             new LlmModelDto(TestLlmModels.Fast, LlmProvider.Anthropic, "Test Fast", LlmModelCategory.Fast),
             new LlmModelDto(TestLlmModels.Advanced, LlmProvider.Anthropic, "Test Advanced", LlmModelCategory.Advanced));
