@@ -4,17 +4,17 @@ import { MatDivider } from '@angular/material/divider';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LlmSettingsFacade } from '#kb-agent/admin/data-access/llm-settings';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
-import { LlmDefaultModelComponent } from '../llm-default-model/llm-default-model.component';
+import { LlmModelsComponent } from '../llm-models/llm-models.component';
 import { LlmProviderKeysComponent } from '../llm-provider-keys/llm-provider-keys.component';
 
 /**
- * The LLM settings of the tenant: the API keys of the providers and the default model. The card shakes when a change
+ * The LLM settings of the tenant: the API keys of the providers, the enabled models and the default model. The card shakes when a change
  * fails.
  */
 @Component({
   selector: 'kb-llm-settings',
   imports: [
-    LlmDefaultModelComponent,
+    LlmModelsComponent,
     LlmProviderKeysComponent,
     MatCard,
     MatCardContent,

@@ -43,8 +43,6 @@ describe('LlmSettingsComponent', () => {
 
     expect(llmSettingsFacade.load).toHaveBeenCalledOnce();
     expect(screen.getByText('admin.llmSettings.keys.title')).toBeTruthy();
-    expect(
-      screen.getByText('admin.llmSettings.defaultModel.title'),
-    ).toBeTruthy();
+    expect(screen.getByText('admin.llmSettings.models.title')).toBeTruthy();
   });
 });

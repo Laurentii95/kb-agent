@@ -188,18 +188,21 @@
           "confirm": "Rimuovi"
         }
       },
-      "defaultModel": {
-        "title": "Modello predefinito",
-        "intro": "Il modello che l'agente usa quando non ne viene scelto un altro.",
-        "noModels": "Aggiungi la chiave API di un provider per scegliere il modello predefinito.",
-        "model": "Modello",
-        "none": "Nessuno",
+      "models": {
+        "title": "Modelli",
+        "intro": "Abilita i modelli che lo spazio di lavoro può usare. I modelli aggiunti in seguito al catalogo restano disabilitati finché non li abiliti.",
+        "noModels": "Aggiungi la chiave API di un provider per abilitarne i modelli.",
+        "noneEnabled": "Nessun modello abilitato: l'agente non può rispondere finché non ne abiliti uno.",
+        "defaultIntro": "Il modello predefinito è usato quando non ne viene scelto un altro.",
+        "defaultModel": "Modello predefinito",
         "save": "Salva"
       },
       "validation": {
         "apiKeyRequired": "Inserisci la chiave API.",
         "apiKeyTooLong": "Usa al massimo 500 caratteri.",
-        "paidTierRequired": "Conferma che la chiave appartiene a un progetto con fatturazione attiva."
+        "paidTierRequired": "Conferma che la chiave appartiene a un progetto con fatturazione attiva.",
+        "defaultModelRequired": "Scegli il modello predefinito tra quelli abilitati.",
+        "defaultModelNotEnabled": "Scegli un modello predefinito abilitato."
       }
     }
   },

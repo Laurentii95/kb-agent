@@ -1,0 +1,73 @@
+@let current = settings();
+<section class="flex flex-col gap-4">
+  <h2 class="text-title-medium m-0">
+    {{ 'admin.llmSettings.models.title' | translate }}
+  </h2>
+  @if (current.models.length === 0) {
+    <p class="m-0 text-body-medium text-on-surface-variant">
+      {{ 'admin.llmSettings.models.noModels' | translate }}
+    </p>
+  } @else {
+    <form class="flex flex-col gap-4" novalidate (submit)="save($event)">
+      <p class="m-0 text-body-medium">
+        {{ 'admin.llmSettings.models.intro' | translate }}
+      </p>
+      @for (group of groups(); track group.category) {
+        <div class="flex flex-col gap-1">
+          <h3 class="text-title-small m-0">
+            {{ 'admin.llmSettings.categories.' + group.category | translate }}
+          </h3>
+          @for (entry of group.entries; track entry.model.id) {
+            <mat-checkbox [formField]="modelsForm.models[entry.index].enabled">
+              <span class="flex items-center gap-2">
+                <kb-llm-provider-logo [provider]="entry.model.provider" />
+                {{ entry.model.displayName }}
+              </span>
+            </mat-checkbox>
+          }
+        </div>
+      }
+      @if (enabledModels().length === 0) {
+        <p class="m-0 text-body-medium text-on-surface-variant">
+          {{ 'admin.llmSettings.models.noneEnabled' | translate }}
+        </p>
+      } @else {
+        <p class="m-0 text-body-medium">
+          {{ 'admin.llmSettings.models.defaultIntro' | translate }}
+        </p>
+        <mat-form-field>
+          <mat-icon matPrefix>neurology</mat-icon>
+          <mat-label>{{
+            'admin.llmSettings.models.defaultModel' | translate
+          }}</mat-label>
+          <mat-select [formField]="modelsForm.defaultModelId">
+            @for (model of enabledModels(); track model.id) {
+              <mat-option [value]="model.id">
+                {{ model.displayName }} ·
+                {{
+                  'admin.llmSettings.categories.' + model.category | translate
+                }}
+              </mat-option>
+            }
+          </mat-select>
+          @let defaultModelError = modelsForm.defaultModelId().errors()[0];
+          @if (defaultModelError) {
+            <mat-error>{{
+              defaultModelError.message ?? '' | translate
+            }}</mat-error>
+          }
+        </mat-form-field>
+      }
+      <div class="flex justify-end">
+        <button
+          matButton="filled"
+          type="submit"
+          [disabled]="modelsForm().submitting()"
+        >
+          <mat-icon>save</mat-icon>
+          {{ 'admin.llmSettings.models.save' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
