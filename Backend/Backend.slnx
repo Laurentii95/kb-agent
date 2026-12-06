@@ -8,6 +8,7 @@
     <Project Path="src/Backend.Agent/Backend.Agent.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Backend.Agent.Evaluation/Backend.Agent.Evaluation.csproj" />
     <Project Path="tests/Backend.Agent.Tests/Backend.Agent.Tests.csproj" />
     <Project Path="tests/Backend.Api.Tests/Backend.Api.Tests.csproj" />
     <Project Path="tests/Backend.Application.Tests/Backend.Application.Tests.csproj" />
