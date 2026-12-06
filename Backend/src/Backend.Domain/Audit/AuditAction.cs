@@ -20,4 +20,5 @@ public enum AuditAction : short
     LlmProviderKeySet = 15,
     LlmProviderKeyRemoved = 16,
     DefaultLlmModelChanged = 17,
+    EnabledLlmModelsChanged = 18,
 }
