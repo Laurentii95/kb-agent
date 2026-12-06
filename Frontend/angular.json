@@ -866,6 +866,32 @@
           }
         }
       }
+    },
+    "chat-data-access-internal-api": {
+      "projectType": "library",
+      "root": "libs/chat/data-access/internal-api",
+      "sourceRoot": "libs/chat/data-access/internal-api/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/chat/data-access/internal-api/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/chat/data-access/internal-api/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/chat/data-access/internal-api/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
