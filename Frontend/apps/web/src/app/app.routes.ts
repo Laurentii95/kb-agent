@@ -5,6 +5,7 @@ import {
   guestGuard,
 } from '#kb-agent/auth/feature/account/routing';
 import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
+import { CHAT_SEGMENTS } from '#kb-agent/chat/feature/chat/routing';
 import { COLLECTIONS_SEGMENTS } from '#kb-agent/documents/feature/collections/routing';
 
 const ANY_OTHER_PATH = '**';
@@ -26,6 +27,24 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/auth/feature/account').then(
             (module) => module.SessionComponent,
+          ),
+      },
+      {
+        path: CHAT_SEGMENTS.chat,
+        title: 'chat.title',
+        data: { breadcrumb: 'chat.title' },
+        loadComponent: () =>
+          import('#kb-agent/chat/feature/chat').then(
+            (module) => module.ChatComponent,
+          ),
+      },
+      {
+        path: CHAT_SEGMENTS.conversation,
+        title: 'chat.title',
+        data: { breadcrumb: 'chat.title' },
+        loadComponent: () =>
+          import('#kb-agent/chat/feature/chat').then(
+            (module) => module.ChatComponent,
           ),
       },
       {
