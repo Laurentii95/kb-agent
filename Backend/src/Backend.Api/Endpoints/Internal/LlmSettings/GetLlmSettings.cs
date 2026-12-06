@@ -12,10 +12,15 @@ public static class GetLlmSettings
     /// <summary>The LLM settings of the tenant.</summary>
     /// <param name="ProviderKeys">Every supported provider, with the state of its key.</param>
     /// <param name="DefaultModelId">The catalog id of the default model; none when no usable model is chosen.</param>
-    /// <param name="Models">The models the tenant can use: those of the providers with a key.</param>
+    /// <param name="Models">The models the tenant can enable: those of the providers with a key.</param>
+    /// <param name="EnabledModelIds">The catalog ids of the enabled models among the models.</param>
     /// <param name="CanManageKeys">Whether the caller, an owner, sets and removes the keys of the providers.</param>
     public sealed record Response(
-        IReadOnlyList<ProviderKey> ProviderKeys, string? DefaultModelId, IReadOnlyList<Model> Models, bool CanManageKeys);
+        IReadOnlyList<ProviderKey> ProviderKeys,
+        string? DefaultModelId,
+        IReadOnlyList<Model> Models,
+        IReadOnlyList<string> EnabledModelIds,
+        bool CanManageKeys);
 
     /// <summary>The state of the key of a provider.</summary>
     /// <param name="Provider">The provider.</param>
@@ -24,7 +29,7 @@ public static class GetLlmSettings
     /// <param name="PaidTierRequired">Whether a key is saved only once the owner confirms it belongs to a paid project.</param>
     public sealed record ProviderKey(LlmProvider Provider, string? KeySuffix, DateTimeOffset? UpdatedAt, bool PaidTierRequired);
 
-    /// <summary>A model the tenant can use.</summary>
+    /// <summary>A model the tenant can enable.</summary>
     /// <param name="Id">The catalog id of the model.</param>
     /// <param name="Provider">The provider that serves the model.</param>
     /// <param name="DisplayName">The product name of the model.</param>
@@ -50,6 +55,7 @@ public static class GetLlmSettings
             settings.ProviderKeys.Select(key => new ProviderKey(key.Provider, key.KeySuffix, key.UpdatedAt, key.PaidTierRequired)).ToList(),
             settings.DefaultModelId,
             settings.Models.Select(model => new Model(model.Id, model.Provider, model.DisplayName, model.Category)).ToList(),
+            settings.EnabledModelIds,
             settings.CanManageKeys));
     }
 }

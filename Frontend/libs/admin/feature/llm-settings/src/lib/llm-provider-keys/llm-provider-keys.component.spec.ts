@@ -21,6 +21,7 @@ const CONFIGURED: LlmSettings = {
   ],
   defaultModelId: null,
   models: [],
+  enabledModelIds: [],
   canManageKeys: true,
 };
 

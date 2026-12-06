@@ -11,8 +11,8 @@ namespace Backend.Application.Llm.GetLlmSettings;
 
 /// <summary>
 /// Returns the LLM settings of the active tenant to its owners and administrators: every provider with the last
-/// characters of its key, the models of the providers with a key, the default model when it is one of them, and
-/// whether the caller manages the keys.
+/// characters of its key, the models of the providers with a key, those of them enabled, the default model when it is
+/// usable, and whether the caller manages the keys.
 /// </summary>
 public sealed class GetLlmSettingsHandler : IRequestHandler<GetLlmSettingsQuery, Result<LlmSettingsDto>>
 {
@@ -42,16 +42,19 @@ public sealed class GetLlmSettingsHandler : IRequestHandler<GetLlmSettingsQuery,
         }
 
         var keys = await _dbContext.TenantLlmKeys.AsNoTracking().ToListAsync(cancellationToken);
-        var defaultModelId = await _dbContext.Tenants.Select(tenant => tenant.DefaultLlmModelId).SingleAsync(cancellationToken);
-        var models = _catalog.Models
-            .Where(model => keys.Any(key => key.Provider == model.Provider))
-            .Select(model => new LlmModelDto(model.Id, model.Provider, model.DisplayName, model.Category))
+        var tenant = await _dbContext.Tenants.AsNoTracking().SingleAsync(cancellationToken);
+        var keyProviders = keys.Select(key => key.Provider).ToList();
+        var enabledModelIds = UsableLlmModels.Usable(_catalog.Models, keyProviders, tenant.EnabledLlmModelIds)
+            .Select(model => model.Id)
             .ToList();
 
         return new LlmSettingsDto(
             Enum.GetValues<LlmProvider>().Select(provider => ProviderKey(provider, keys)).ToList(),
-            models.Any(model => model.Id == defaultModelId) ? defaultModelId : null,
-            models,
+            tenant.DefaultLlmModelId is { } defaultModelId && enabledModelIds.Contains(defaultModelId) ? defaultModelId : null,
+            UsableLlmModels.Enableable(_catalog.Models, keyProviders)
+                .Select(model => new LlmModelDto(model.Id, model.Provider, model.DisplayName, model.Category))
+                .ToList(),
+            enabledModelIds,
             role is TenantRole.Owner);
     }
 
