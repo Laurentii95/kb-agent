@@ -50,6 +50,23 @@ describe('LlmProviderKeysComponent', () => {
     expect(screen.getByLabelText('admin.llmSettings.keys.apiKey')).toBeTruthy();
   });
 
+  it('shows every provider with the state of its own key', async () => {
+    await renderCard({
+      ...CONFIGURED,
+      providerKeys: [
+        ...CONFIGURED.providerKeys,
+        { provider: 'OpenAI', keySuffix: null, updatedAt: null },
+      ],
+    });
+
+    expect(
+      screen.getByText('admin.llmSettings.providers.Anthropic'),
+    ).toBeTruthy();
+    expect(screen.getByText('admin.llmSettings.providers.OpenAI')).toBeTruthy();
+    expect(screen.getByText('admin.llmSettings.keys.configured')).toBeTruthy();
+    expect(screen.getByText('admin.llmSettings.keys.missing')).toBeTruthy();
+  });
+
   it('shows the missing key without the form to a user who is not an owner', async () => {
     await renderCard({
       ...CONFIGURED,

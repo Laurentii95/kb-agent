@@ -107,7 +107,7 @@
       "backend.application": {
         "type": "Project",
         "dependencies": {
-          "Backend.Domain": "[0.0.0, )",
+          "Backend.Domain": "[0.1.0, )",
           "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "MediatR": "[15.0.0, )",

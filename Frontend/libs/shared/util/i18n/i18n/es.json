@@ -159,7 +159,8 @@
       "title": "Modelos de lenguaje",
       "cancel": "Cancelar",
       "providers": {
-        "Anthropic": "Anthropic"
+        "Anthropic": "Anthropic",
+        "OpenAI": "OpenAI"
       },
       "categories": {
         "Fast": "Rápido",

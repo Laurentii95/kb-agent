@@ -159,7 +159,8 @@
       "title": "Language models",
       "cancel": "Cancel",
       "providers": {
-        "Anthropic": "Anthropic"
+        "Anthropic": "Anthropic",
+        "OpenAI": "OpenAI"
       },
       "categories": {
         "Fast": "Fast",

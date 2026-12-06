@@ -1742,7 +1742,8 @@
       },
       "LlmProvider": {
         "enum": [
-          "Anthropic"
+          "Anthropic",
+          "OpenAI"
         ]
       },
       "LoginRequest": {

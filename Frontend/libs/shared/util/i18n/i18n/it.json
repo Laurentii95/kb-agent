@@ -159,7 +159,8 @@
       "title": "Modelli linguistici",
       "cancel": "Annulla",
       "providers": {
-        "Anthropic": "Anthropic"
+        "Anthropic": "Anthropic",
+        "OpenAI": "OpenAI"
       },
       "categories": {
         "Fast": "Veloce",

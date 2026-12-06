@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-export const LLM_PROVIDERS = ['Anthropic'] as const;
+export const LLM_PROVIDERS = ['Anthropic', 'OpenAI'] as const;
 export type LlmProvider = (typeof LLM_PROVIDERS)[number];
 
 export const LLM_MODEL_CATEGORIES = ['Fast', 'Balanced', 'Advanced'] as const;

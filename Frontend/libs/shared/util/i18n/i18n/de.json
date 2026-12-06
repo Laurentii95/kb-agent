@@ -159,7 +159,8 @@
       "title": "Sprachmodelle",
       "cancel": "Abbrechen",
       "providers": {
-        "Anthropic": "Anthropic"
+        "Anthropic": "Anthropic",
+        "OpenAI": "OpenAI"
       },
       "categories": {
         "Fast": "Schnell",

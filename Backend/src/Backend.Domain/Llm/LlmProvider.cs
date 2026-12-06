@@ -4,4 +4,5 @@ namespace Backend.Domain.Llm;
 public enum LlmProvider : short
 {
     Anthropic = 1,
+    OpenAI = 2,
 }
