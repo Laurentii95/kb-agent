@@ -61,7 +61,7 @@ internal sealed class EvaluationWorkspace
         _dbContext.TenantLlmKeys.Add(TenantLlmKey.Create(
             _owner.ActiveTenantId, LlmProvider.Anthropic, _keyProtector.Protect(apiKey), apiKey[^TenantLlmKey.SuffixLength..], now));
         var tenant = await _dbContext.Tenants.SingleAsync(cancellationToken);
-        tenant.ChangeDefaultLlmModel(_options.ModelId);
+        tenant.ChangeLlmModels([_options.ModelId], _options.ModelId);
         var collection = Collection.Create(_owner.ActiveTenantId, CollectionName, null, _owner.Id, now);
         _dbContext.Collections.Add(collection);
         _dbContext.CollectionGrants.Add(CollectionGrant.ForUser(collection, _owner.Id, GrantLevel.Manager, now));
