@@ -1,0 +1,222 @@
+# Changelog
+
+## 0.1.0 (2026-12-06)
+
+### Features
+- add api host with internal openapi document and swagger ui
+- add web app shell
+- add admin app shell
+- add runtime i18n with it, de, es and en
+- add shared theme library with web and admin themes
+- add structured json logging to stdout
+- export traces and metrics over otlp
+- add liveness and readiness health checks
+- add get info query with the build version
+- add internal info endpoint
+- add backend http base class
+- add info api service and facade
+- add version label component
+- show the build version in web and admin
+- add tenants and memberships to the domain
+- add current user abstraction from authentication claims
+- add app db context with tenant query filters
+- add initial migration for tenants and memberships
+- enforce tenant isolation with row-level security
+- register the application database in the api
+- check the database in the readiness probe
+- persist data protection keys encrypted with a certificate
+- use the database key ring in the api
+- add audit trail domain model
+- add audit log abstraction with tenant and membership metadata
+- record audit events in the database
+- add the job queue table
+- enqueue jobs in the caller's transaction
+- add job leasing with retries and backoff
+- add the localized email layout
+- send emails over smtp with a recipient override
+- add the worker host with probes
+- run queued jobs in the worker with a queue depth metric
+- send queued emails from the worker
+- add result and error types
+- add the validation behavior
+- map results and exceptions to localized problem details
+- add the transaction behavior for multi-save commands
+- add identity users
+- add cookie authentication with password and lockout policy
+- trust the scheme forwarded by the gateway
+- require antiforgery tokens on the internal api
+- add the account context for sign-up and login
+- add the localized account emails
+- add user accounts behind an abstraction
+- add the links of the account emails
+- add sign-up with the user's own tenant
+- add email confirmation
+- resend the email confirmation link
+- add the account endpoints for sign-up and email confirmation
+- answer malformed requests with a problem response
+- list the user's own memberships in the account context
+- audit account security events in every tenant of the user
+- add the session cookie with the active tenant and language
+- check sign-in passwords with lockout
+- find accounts by id
+- add the errors of sign-in and password reset
+- add login and logout
+- read the current session
+- add the login, logout and session endpoints
+- request a password reset link
+- reset the password with the emailed link
+- add the password reset endpoints
+- read optional resources and send commands in the backend http service
+- turn backend problems into typed errors with the xsrf configuration
+- send the current language with every backend request
+- report failed backend requests through an error reporter
+- count the pending backend requests
+- add the account data-access library with sign-up and confirmation calls
+- add the session and password reset calls
+- add the session and account facades
+- change the app palettes and style links and focus
+- load first the language the user chose earlier
+- keep the theme and language preferences in the browser
+- add the error toast with its closing timer
+- add the theme and language selectors
+- add the auth layout with the theme and language selectors
+- report failed requests in error toasts
+- add the auth card with its header and failure shake
+- read the values of the account email links
+- add the auth guards and the route segments of the account pages
+- add the login page
+- add the page header with breadcrumbs
+- keep the state of the sidebar in the preferences
+- add the command palette
+- add the application shell with sidebar and top bar
+- translate the browser tab title of every page
+- add the user menu with sign-out
+- add the admin routes with the session page in the shell
+- add the sign-up page
+- add the email confirmation page
+- add the forgot password page
+- add the reset password page
+- show only the release number as the app version
+- add the gradient background of the auth layout
+- add the theme preference to users
+- protect the authenticator keys and hash the recovery codes
+- add the two-factor step and the refresh of the session cookie
+- add the errors of two-factor authentication
+- ask for the second factor at login
+- check authenticator and recovery codes with lockout
+- sign in with an authenticator or recovery code
+- add the two-factor sign-in endpoints
+- add the theme to the session
+- manage the two-factor secrets of the accounts
+- read the profile of the signed-in user
+- change the preferences of the user
+- add the profile update endpoint
+- confirm account changes with the current password
+- add the audit actions of two-factor management
+- set up the authenticator app
+- enable two-factor authentication
+- disable two-factor authentication
+- renew the recovery codes
+- add the two-factor sign-in calls to the session facade
+- replace resources with the backend http service
+- add the profile data-access library with its schemas
+- add the profile facade
+- apply the theme and the language of the profile at sign-in
+- save the preferences of the signed-in user through a store
+- save theme and language in the profile of the signed-in user
+- add the two-factor sign-in page
+- ask for the second factor after the password
+- add the qr code component
+- add the profile page with the preferences
+- show the recovery codes once in the profile
+- set up and enable two-factor authentication in the profile
+- renew the recovery codes and disable two-factor in the profile
+- add the route segments of the profile
+- add the profile to the user menu and the admin routes
+- add the s3 object storage adapter
+- configure object storage in the api, worker and compose
+- add seaweedfs to the k3d local overlay
+- add collections and their grants to the schema
+- add paged search results
+- add the audit actions of collections and grants
+- create collections with a manager grant for their creator
+- read and search the collections the caller can see
+- update and delete collections
+- add the collections endpoints to the internal api
+- add the collections data-access library
+- lead account email links to the app that asked for them
+- tell the backend which app sends the account requests
+- return to the requested page after signing in
+- add the shell, the account pages and the profile to the web app
+- add the collections page in web
+- add documents to the domain
+- add the audit actions of documents
+- add documents to the schema
+- read the documents of a collection
+- search the documents of a collection
+- upload documents to a collection
+- rename and delete documents
+- refuse to delete collections that hold documents
+- add the documents endpoints to the internal api
+- add the documents data-access library
+- read a single collection in the collections facade
+- add the documents page of a collection in web
+- link the collections to the page of their documents
+- add the bge-m3 embedding provider
+- add document chunks and language to the schema
+- extract the text and detect the language of documents
+- split document text into chunks
+- run tenant jobs in their tenant
+- record the failure of a job after its last attempt
+- store the chunks of documents with their embeddings
+- ingest documents in the worker
+- ingest documents after their upload
+- reduce spacing between shell, page header and cards
+- remove card headers from collection and document pages
+- replace card headers with plain titles in the profile
+- expose failure reason of failed documents
+- add documents hub with valkey backplane
+- publish document status changes from the worker
+- track ingestion progress in the documents facade
+- show ingestion progress and failure reasons
+- add search indexes on document chunks
+- add hybrid document retrieval with permission filter
+- add tonal surface and badge utilities to the theme
+- restyle the shell and page header
+- share a restyled document list across pages
+- add side sheet service
+- redesign the collections table
+- read the collection details parameter from the url
+- add the collection details sheet content
+- open collection details from the collections table
+- store tenant llm keys and the default model
+- add the llm client with the anthropic adapter and model catalog
+- add the tenant llm settings use cases
+- add the llm settings endpoints
+- add the llm settings page to admin
+- add bounded document reading to the retrieval service
+- record agent requests with token usage and accessed documents
+- add the agent tools over the readable documents
+- add the agent loop with citations and usage recording
+- add conversations with their messages
+- send the conversation history to the agent
+- host the agent in the api
+- add conversation use cases with hidden answers
+- add conversation endpoints to the internal api
+- add the safe markdown renderer with citation chips
+- add the chat api abstraction and facade
+- add the conversations api service for the chat
+- add the chat feature library
+- add the chat page to the web app
+
+### Fixes
+- keep the fallback link of the emails inside their card
+- let the layout utilities win over material component styles
+- show only the product name in the web top bar
+- translate paginator labels
+- stop watching a collection before the hub confirms
+- cap memory of the local embedding server and backend containers
+- include the changelog in the release commit
+- move the frontend base image to the nginx namespace
+- upgrade alpine packages in the frontend image
+
