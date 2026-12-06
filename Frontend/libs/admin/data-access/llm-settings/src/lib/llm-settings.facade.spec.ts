@@ -8,6 +8,7 @@ const WITH_KEY: LlmSettings = {
       provider: 'Anthropic',
       keySuffix: 'x9Qa',
       updatedAt: '2026-12-01T09:30:00+00:00',
+      paidTierRequired: false,
     },
   ],
   defaultModelId: 'claude-haiku-5-5',
@@ -23,7 +24,14 @@ const WITH_KEY: LlmSettings = {
 };
 
 const WITHOUT_KEY: LlmSettings = {
-  providerKeys: [{ provider: 'Anthropic', keySuffix: null, updatedAt: null }],
+  providerKeys: [
+    {
+      provider: 'Anthropic',
+      keySuffix: null,
+      updatedAt: null,
+      paidTierRequired: false,
+    },
+  ],
   defaultModelId: null,
   models: [],
   canManageKeys: true,
@@ -74,10 +82,11 @@ describe('LlmSettingsFacade', () => {
     const api = fakeApi([WITH_KEY]);
     const facade = createFacade(api);
 
-    await facade.setProviderKey('Anthropic', 'sk-ant-test-x9Qa');
+    await facade.setProviderKey('Anthropic', 'sk-ant-test-x9Qa', false);
 
     expect(api.setLlmProviderKey).toHaveBeenCalledWith('Anthropic', {
       apiKey: 'sk-ant-test-x9Qa',
+      paidTierConfirmed: false,
     });
     expect(facade.settings()).toEqual(WITH_KEY);
   });
@@ -89,7 +98,7 @@ describe('LlmSettingsFacade', () => {
     await facade.load();
 
     await expect(
-      facade.setProviderKey('Anthropic', 'sk-ant-wrong'),
+      facade.setProviderKey('Anthropic', 'sk-ant-wrong', false),
     ).rejects.toThrow('rejected');
 
     expect(api.getLlmSettings).toHaveBeenCalledTimes(1);

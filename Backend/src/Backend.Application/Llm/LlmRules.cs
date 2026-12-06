@@ -20,6 +20,11 @@ public static class LlmRules
     public static IRuleBuilderOptions<T, LlmProvider> ValidLlmProvider<T>(this IRuleBuilder<T, LlmProvider> rule) =>
         rule.IsInEnum().WithErrorCode(LlmErrors.ProviderInvalidCode);
 
+    /// <summary>Tells whether a provider uses the content sent on its free tier, so its keys need the paid tier confirmation.</summary>
+    /// <param name="provider">The provider of the key.</param>
+    /// <returns>Whether the owner must confirm the key belongs to a paid project.</returns>
+    public static bool RequiresPaidTier(LlmProvider provider) => provider is LlmProvider.Gemini;
+
     /// <summary>Tells whether a role reads and changes the LLM settings of the tenant.</summary>
     /// <param name="role">The role of the caller in the tenant.</param>
     /// <returns>Whether the caller is an owner or an administrator.</returns>

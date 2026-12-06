@@ -51,14 +51,19 @@ export class LlmSettingsFacade {
    *
    * @param provider The provider the key belongs to.
    * @param apiKey The API key, as the user entered it.
+   * @param paidTierConfirmed Whether the owner confirmed the key belongs to a paid project.
    * @returns Resolves when the key is stored; rejects with an `ApiProblemError` when the provider rejects the key or
    * cannot be reached.
    */
   public async setProviderKey(
     provider: LlmProvider,
     apiKey: string,
+    paidTierConfirmed: boolean,
   ): Promise<void> {
-    await this._llmSettingsApiService.setLlmProviderKey(provider, { apiKey });
+    await this._llmSettingsApiService.setLlmProviderKey(provider, {
+      apiKey,
+      paidTierConfirmed,
+    });
     await this._load();
   }
 

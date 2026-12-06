@@ -16,6 +16,7 @@ const CONFIGURED: LlmSettings = {
       provider: 'Anthropic',
       keySuffix: 'x9Qa',
       updatedAt: '2026-12-01T09:30:00+00:00',
+      paidTierRequired: false,
     },
   ],
   defaultModelId: null,
@@ -55,7 +56,12 @@ describe('LlmProviderKeysComponent', () => {
       ...CONFIGURED,
       providerKeys: [
         ...CONFIGURED.providerKeys,
-        { provider: 'OpenAI', keySuffix: null, updatedAt: null },
+        {
+          provider: 'OpenAI',
+          keySuffix: null,
+          updatedAt: null,
+          paidTierRequired: false,
+        },
       ],
     });
 
@@ -71,7 +77,12 @@ describe('LlmProviderKeysComponent', () => {
     await renderCard({
       ...CONFIGURED,
       providerKeys: [
-        { provider: 'Anthropic', keySuffix: null, updatedAt: null },
+        {
+          provider: 'Anthropic',
+          keySuffix: null,
+          updatedAt: null,
+          paidTierRequired: false,
+        },
       ],
       canManageKeys: false,
     });

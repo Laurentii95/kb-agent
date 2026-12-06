@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, linkedSignal, output, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -7,6 +7,7 @@ import {
   validateStandardSchema,
 } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import {
   MatError,
@@ -28,13 +29,15 @@ import { API_KEY_FORM, ApiKeyForm } from './api-key-form.schema';
 
 /**
  * The changes of the API key of a provider: a new key, verified by the provider when it is saved, or the removal of
- * the current one after a confirmation.
+ * the current one after a confirmation. For a provider whose free tier uses the content it receives, the form warns
+ * about it and saves a key only once the owner confirms it belongs to a paid project.
  */
 @Component({
   selector: 'kb-llm-provider-key-form',
   imports: [
     FormField,
     MatButton,
+    MatCheckbox,
     MatError,
     MatFormField,
     MatIcon,
@@ -60,7 +63,7 @@ export class LlmProviderKeyFormComponent {
   protected readonly removing = signal(false);
 
   private readonly _providerKey = this.providerKey;
-  private readonly _model = signal<ApiKeyForm>({ apiKey: '' });
+  private readonly _model = linkedSignal<ApiKeyForm>(() => this._emptyForm());
   private readonly _keyForm;
 
   constructor(
@@ -97,7 +100,11 @@ export class LlmProviderKeyFormComponent {
 
   private async _save(): Promise<TreeValidationResult> {
     return this._llmSettingsFacade
-      .setProviderKey(this._providerKey().provider, this._model().apiKey.trim())
+      .setProviderKey(
+        this._providerKey().provider,
+        this._model().apiKey.trim(),
+        this._model().paidTierConfirmed,
+      )
       .then(
         () => this._clear(),
         (error: Error) => this._fail(error),
@@ -105,9 +112,17 @@ export class LlmProviderKeyFormComponent {
   }
 
   private _clear(): undefined {
-    this._model.set({ apiKey: '' });
+    this._model.set(this._emptyForm());
     this._keyForm().reset();
     return undefined;
+  }
+
+  private _emptyForm(): ApiKeyForm {
+    return {
+      apiKey: '',
+      paidTierRequired: this._providerKey().paidTierRequired,
+      paidTierConfirmed: false,
+    };
   }
 
   private _fail(error: Error): TreeValidationResult {

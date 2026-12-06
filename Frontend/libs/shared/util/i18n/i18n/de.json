@@ -177,6 +177,10 @@
         "configured": "Eingerichtet (…{{suffix}})",
         "missing": "Nicht eingerichtet",
         "updatedAt": "Aktualisiert am {{date}}",
+        "paidTier": {
+          "warning": "Im kostenlosen Tarif verwendet Google die an Gemini gesendeten Inhalte zur Verbesserung seiner Produkte, und menschliche Prüfer können sie lesen. Verwende nur den Schlüssel eines Google-Cloud-Projekts mit aktivierter Abrechnung.",
+          "confirm": "Der Schlüssel gehört zu einem Projekt mit aktivierter Abrechnung (kostenpflichtiger Tarif)"
+        },
         "remove": {
           "action": "Schlüssel entfernen",
           "title": "Entfernen des API-Schlüssels",
@@ -194,7 +198,8 @@
       },
       "validation": {
         "apiKeyRequired": "Gib den API-Schlüssel ein.",
-        "apiKeyTooLong": "Verwende höchstens 500 Zeichen."
+        "apiKeyTooLong": "Verwende höchstens 500 Zeichen.",
+        "paidTierRequired": "Bestätige, dass der Schlüssel zu einem Projekt mit aktivierter Abrechnung gehört."
       }
     }
   },

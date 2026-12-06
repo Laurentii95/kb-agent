@@ -38,7 +38,7 @@ public sealed class LlmCaller
     /// <returns>A task completed once the settings are saved.</returns>
     public async Task SetUpAsync(TestUser owner, string? defaultModelId = null)
     {
-        await SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey));
+        await SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.Anthropic, ApiKey, PaidTierConfirmed: false));
         if (defaultModelId is not null)
         {
             await SendAsAsync(owner, new UpdateLlmSettingsCommand(defaultModelId));

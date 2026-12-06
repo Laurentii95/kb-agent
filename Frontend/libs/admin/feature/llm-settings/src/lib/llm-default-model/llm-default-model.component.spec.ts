@@ -14,6 +14,7 @@ const SETTINGS: LlmSettings = {
       provider: 'Anthropic',
       keySuffix: 'x9Qa',
       updatedAt: '2026-12-01T09:30:00+00:00',
+      paidTierRequired: false,
     },
   ],
   defaultModelId: 'claude-haiku-5-5',

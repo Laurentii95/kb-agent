@@ -15,6 +15,7 @@ const SETTINGS = {
       provider: 'Anthropic',
       keySuffix: 'x9Qa',
       updatedAt: '2026-12-01T09:30:00+00:00',
+      paidTierRequired: false,
     },
   ],
   defaultModelId: 'claude-haiku-5-5',
@@ -79,6 +80,7 @@ describe('LlmSettingsApiService', () => {
   it('stores the key of a provider', async () => {
     const saved = llmSettingsApiService.setLlmProviderKey('Anthropic', {
       apiKey: 'sk-ant-test-x9Qa',
+      paidTierConfirmed: false,
     });
     const request = http.expectOne({
       method: 'PUT',
@@ -86,7 +88,10 @@ describe('LlmSettingsApiService', () => {
     });
     request.flush(null, NO_CONTENT);
 
-    expect(request.request.body).toEqual({ apiKey: 'sk-ant-test-x9Qa' });
+    expect(request.request.body).toEqual({
+      apiKey: 'sk-ant-test-x9Qa',
+      paidTierConfirmed: false,
+    });
     await expect(saved).resolves.toBeUndefined();
   });
 

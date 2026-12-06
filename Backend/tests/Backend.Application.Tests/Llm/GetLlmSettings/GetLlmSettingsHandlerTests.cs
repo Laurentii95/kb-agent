@@ -23,9 +23,9 @@ public sealed class GetLlmSettingsHandlerTests(PostgresFixture postgres) : IAsyn
 
         result.Value.Should().BeEquivalentTo(new LlmSettingsDto(
             [
-                new LlmProviderKeyDto(LlmProvider.Anthropic, KeySuffix: null, UpdatedAt: null),
-                new LlmProviderKeyDto(LlmProvider.OpenAI, KeySuffix: null, UpdatedAt: null),
-                new LlmProviderKeyDto(LlmProvider.Gemini, KeySuffix: null, UpdatedAt: null),
+                new LlmProviderKeyDto(LlmProvider.Anthropic, KeySuffix: null, UpdatedAt: null, PaidTierRequired: false),
+                new LlmProviderKeyDto(LlmProvider.OpenAI, KeySuffix: null, UpdatedAt: null, PaidTierRequired: false),
+                new LlmProviderKeyDto(LlmProvider.Gemini, KeySuffix: null, UpdatedAt: null, PaidTierRequired: true),
             ],
             DefaultModelId: null,
             Models: [],

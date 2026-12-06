@@ -24,7 +24,7 @@ export function hasErrorCode(error: Error, code: string): boolean {
  * @param form The submitted form, whose fields are named like those of the request.
  * @returns The errors to show under the fields; none when the error is not a validation problem.
  */
-export function fieldErrors<TModel extends Record<string, string>>(
+export function fieldErrors<TModel extends Record<string, string | boolean>>(
   error: Error,
   form: FieldTree<TModel>,
 ): ValidationError.WithOptionalFieldTree[] {

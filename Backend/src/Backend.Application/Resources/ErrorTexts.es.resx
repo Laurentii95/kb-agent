@@ -159,6 +159,9 @@
   <data name="llm.api_key_rejected" xml:space="preserve">
     <value>El proveedor ha rechazado la clave: comprueba que sea correcta y siga activa.</value>
   </data>
+  <data name="llm.paid_tier_unconfirmed" xml:space="preserve">
+    <value>Confirma que la clave pertenece a un proyecto con facturación activada: en el nivel gratuito el proveedor usa el contenido que recibe.</value>
+  </data>
   <data name="llm.model_unavailable" xml:space="preserve">
     <value>El modelo no está disponible: elige un modelo de un proveedor con una clave.</value>
   </data>

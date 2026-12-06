@@ -11,7 +11,14 @@ import {
 import { LlmSettingsComponent } from './llm-settings.component';
 
 const SETTINGS: LlmSettings = {
-  providerKeys: [{ provider: 'Anthropic', keySuffix: null, updatedAt: null }],
+  providerKeys: [
+    {
+      provider: 'Anthropic',
+      keySuffix: null,
+      updatedAt: null,
+      paidTierRequired: false,
+    },
+  ],
   defaultModelId: null,
   models: [],
   canManageKeys: true,
