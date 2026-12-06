@@ -9,6 +9,10 @@ COPY Frontend/ ./
 RUN npm run build -- web && npm run build -- admin
 
 FROM nginx/nginx-unprivileged:1.30.8-alpine AS frontend
+ARG NGINX_UID=101
+USER root
+RUN apk upgrade --no-cache
+USER $NGINX_UID
 COPY Infra/.docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/Frontend/dist/web/browser /usr/share/nginx/kb-agent
 COPY --from=build /src/Frontend/dist/admin/browser /usr/share/nginx/kb-agent/admin

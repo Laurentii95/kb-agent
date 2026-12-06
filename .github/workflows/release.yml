@@ -93,6 +93,7 @@ jobs:
             dockerfile: Infra/.docker/backend.Dockerfile
           - image: frontend
             dockerfile: Infra/.docker/frontend.Dockerfile
+            no-cache-filters: frontend
     env:
       VERSION: ${{ inputs.version }}
       COMMIT: ${{ needs.prepare.outputs.commit }}
@@ -119,6 +120,7 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.image }}
+          no-cache-filters: ${{ matrix.no-cache-filters }}
           platforms: linux/amd64
           build-args: GIT_SHA=${{ needs.prepare.outputs.commit }}
           tags: ${{ steps.names.outputs.image }}
