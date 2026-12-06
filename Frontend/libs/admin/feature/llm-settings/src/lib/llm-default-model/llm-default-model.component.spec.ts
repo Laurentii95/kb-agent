@@ -32,6 +32,7 @@ const SETTINGS: LlmSettings = {
       category: 'Advanced',
     },
   ],
+  enabledModelIds: ['claude-haiku-5-5'],
   canManageKeys: false,
 };
 const UNAVAILABLE = new ApiProblemError({

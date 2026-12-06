@@ -20,6 +20,7 @@ const WITH_KEY: LlmSettings = {
       category: 'Fast',
     },
   ],
+  enabledModelIds: ['claude-haiku-5-5'],
   canManageKeys: true,
 };
 
@@ -34,6 +35,7 @@ const WITHOUT_KEY: LlmSettings = {
   ],
   defaultModelId: null,
   models: [],
+  enabledModelIds: [],
   canManageKeys: true,
 };
 

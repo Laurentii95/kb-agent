@@ -1,5 +1,8 @@
 using AwesomeAssertions;
 using Backend.Application.Llm.GetLlmSettings;
+using Backend.Application.Llm.RemoveLlmProviderKey;
+using Backend.Application.Llm.SetLlmProviderKey;
+using Backend.Application.Llm.UpdateLlmSettings;
 using Backend.Domain.Accounts;
 using Backend.Domain.Llm;
 using Backend.Domain.Tenants;
@@ -29,11 +32,12 @@ public sealed class GetLlmSettingsHandlerTests(PostgresFixture postgres) : IAsyn
             ],
             DefaultModelId: null,
             Models: [],
+            EnabledModelIds: [],
             CanManageKeys: true));
     }
 
     [Fact]
-    public async Task Returns_the_last_characters_of_the_key_and_the_models_of_its_provider()
+    public async Task Returns_the_last_characters_of_the_key_and_the_models_of_its_provider_none_enabled()
     {
         var owner = await postgres.CreateTenantAsync();
         await Caller.SetUpAsync(owner);
@@ -45,17 +49,37 @@ public sealed class GetLlmSettingsHandlerTests(PostgresFixture postgres) : IAsyn
         result.Value.Models.Should().Equal(
             new LlmModelDto(TestLlmModels.Fast, LlmProvider.Anthropic, "Test Fast", LlmModelCategory.Fast),
             new LlmModelDto(TestLlmModels.Advanced, LlmProvider.Anthropic, "Test Advanced", LlmModelCategory.Advanced));
+        result.Value.EnabledModelIds.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Returns_the_default_model()
+    public async Task Returns_the_enabled_models_and_the_default_model()
     {
         var owner = await postgres.CreateTenantAsync();
-        await Caller.SetUpAsync(owner, TestLlmModels.Advanced);
+        await Caller.SetUpAsync(owner);
+        await Caller.SendAsAsync(owner, new UpdateLlmSettingsCommand([TestLlmModels.Advanced, TestLlmModels.Fast], TestLlmModels.Advanced));
 
         var result = await Caller.SendAsAsync(owner, new GetLlmSettingsQuery());
 
-        result.Value.DefaultModelId.Should().Be(TestLlmModels.Advanced);
+        result.Value.Should().BeEquivalentTo(new
+        {
+            DefaultModelId = TestLlmModels.Advanced,
+            EnabledModelIds = new[] { TestLlmModels.Fast, TestLlmModels.Advanced },
+        });
+    }
+
+    [Fact]
+    public async Task Returns_neither_the_enabled_models_nor_the_default_model_of_a_provider_whose_key_was_removed()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await Caller.SetUpAsync(owner);
+        await Caller.SendAsAsync(owner, new SetLlmProviderKeyCommand(LlmProvider.OpenAI, LlmCaller.ApiKey, PaidTierConfirmed: false));
+        await Caller.SendAsAsync(owner, new UpdateLlmSettingsCommand([TestLlmModels.Fast, TestLlmModels.OpenAI], TestLlmModels.OpenAI));
+        await Caller.SendAsAsync(owner, new RemoveLlmProviderKeyCommand(LlmProvider.OpenAI));
+
+        var result = await Caller.SendAsAsync(owner, new GetLlmSettingsQuery());
+
+        result.Value.Should().BeEquivalentTo(new { DefaultModelId = (string?)null, EnabledModelIds = new[] { TestLlmModels.Fast } });
     }
 
     [Fact]
@@ -67,7 +91,8 @@ public sealed class GetLlmSettingsHandlerTests(PostgresFixture postgres) : IAsyn
 
         var result = await Caller.SendAsAsync(owner, new GetLlmSettingsQuery());
 
-        result.Value.Should().BeEquivalentTo(new { DefaultModelId = (string?)null, Models = Array.Empty<LlmModelDto>() });
+        result.Value.Should().BeEquivalentTo(
+            new { DefaultModelId = (string?)null, Models = Array.Empty<LlmModelDto>(), EnabledModelIds = Array.Empty<string>() });
         result.Value.ProviderKeys.Should().OnlyContain(key => key.KeySuffix == null);
     }
 

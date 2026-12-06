@@ -50,6 +50,7 @@ public sealed class LlmSettingsEndpointsTests(ApiFactory factory, PostgresFixtur
         (setKey.StatusCode, update.StatusCode, read.StatusCode)
             .Should().Be((HttpStatusCode.NoContent, HttpStatusCode.NoContent, HttpStatusCode.OK));
         settings.GetProperty("defaultModelId").GetString().Should().Be(CatalogModel);
+        settings.GetProperty("enabledModelIds").EnumerateArray().Select(modelId => modelId.GetString()).Should().Equal(CatalogModel);
         settings.GetProperty("providerKeys")[0].GetProperty("keySuffix").GetString().Should().Be("wxyz");
         body.Should().NotContain(ApiKey);
     }

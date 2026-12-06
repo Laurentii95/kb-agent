@@ -27,6 +27,7 @@ const SETTINGS = {
       category: 'Fast',
     },
   ],
+  enabledModelIds: ['claude-haiku-5-5'],
   canManageKeys: true,
 };
 

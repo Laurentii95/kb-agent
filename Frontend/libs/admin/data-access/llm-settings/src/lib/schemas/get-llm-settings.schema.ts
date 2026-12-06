@@ -24,6 +24,7 @@ export const GET_LLM_SETTINGS_RESPONSE = z.object({
   providerKeys: z.array(PROVIDER_KEY),
   defaultModelId: z.string().nullable(),
   models: z.array(MODEL),
+  enabledModelIds: z.array(z.string()),
   canManageKeys: z.boolean(),
 });
 
