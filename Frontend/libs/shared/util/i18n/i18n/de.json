@@ -188,18 +188,21 @@
           "confirm": "Entfernen"
         }
       },
-      "defaultModel": {
-        "title": "Standardmodell",
-        "intro": "Das Modell, das der Agent verwendet, wenn kein anderes gewählt wird.",
-        "noModels": "Füge den API-Schlüssel eines Anbieters hinzu, um das Standardmodell zu wählen.",
-        "model": "Modell",
-        "none": "Keines",
+      "models": {
+        "title": "Modelle",
+        "intro": "Aktiviere die Modelle, die der Arbeitsbereich verwenden kann. Später zum Katalog hinzugefügte Modelle bleiben deaktiviert, bis du sie aktivierst.",
+        "noModels": "Füge den API-Schlüssel eines Anbieters hinzu, um seine Modelle zu aktivieren.",
+        "noneEnabled": "Kein Modell ist aktiviert: Der Agent kann nicht antworten, bis du eines aktivierst.",
+        "defaultIntro": "Das Standardmodell wird verwendet, wenn kein anderes gewählt wird.",
+        "defaultModel": "Standardmodell",
         "save": "Speichern"
       },
       "validation": {
         "apiKeyRequired": "Gib den API-Schlüssel ein.",
         "apiKeyTooLong": "Verwende höchstens 500 Zeichen.",
-        "paidTierRequired": "Bestätige, dass der Schlüssel zu einem Projekt mit aktivierter Abrechnung gehört."
+        "paidTierRequired": "Bestätige, dass der Schlüssel zu einem Projekt mit aktivierter Abrechnung gehört.",
+        "defaultModelRequired": "Wähle das Standardmodell unter den aktivierten Modellen.",
+        "defaultModelNotEnabled": "Wähle ein aktiviertes Standardmodell."
       }
     }
   },

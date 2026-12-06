@@ -188,18 +188,21 @@
           "confirm": "Remove"
         }
       },
-      "defaultModel": {
-        "title": "Default model",
-        "intro": "The model the agent uses when no other one is chosen.",
-        "noModels": "Add the API key of a provider to choose the default model.",
-        "model": "Model",
-        "none": "None",
+      "models": {
+        "title": "Models",
+        "intro": "Enable the models the workspace can use. Models added to the catalog later stay disabled until you enable them.",
+        "noModels": "Add the API key of a provider to enable its models.",
+        "noneEnabled": "No model is enabled: the agent cannot answer until you enable one.",
+        "defaultIntro": "The default model is used when no other one is chosen.",
+        "defaultModel": "Default model",
         "save": "Save"
       },
       "validation": {
         "apiKeyRequired": "Enter the API key.",
         "apiKeyTooLong": "Use at most 500 characters.",
-        "paidTierRequired": "Confirm that the key belongs to a project with billing enabled."
+        "paidTierRequired": "Confirm that the key belongs to a project with billing enabled.",
+        "defaultModelRequired": "Choose the default model among the enabled ones.",
+        "defaultModelNotEnabled": "Choose a default model that is enabled."
       }
     }
   },
