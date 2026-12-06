@@ -4,6 +4,7 @@ x-backend-dev: &backend-dev
   build:
     context: ../..
     dockerfile: Infra/.docker/dev/backend.Dockerfile
+  mem_limit: 1536m
   environment: &backend-env
     DOTNET_ENVIRONMENT: Development
     ASPNETCORE_ENVIRONMENT: Development
@@ -93,7 +94,13 @@ services:
   embeddings:
     container_name: embeddings
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4@sha256:2538ea1c9640d3763b15af668039d24172d063b42337b0c27796fc2be180c78d
-    command: [--model-id=BAAI/bge-m3, --revision=5617a9f61b028005a4858fdac845db406aefb181, --port=8080, --json-output]
+    command:
+      - --model-id=BAAI/bge-m3
+      - --revision=5617a9f61b028005a4858fdac845db406aefb181
+      - --port=8080
+      - --json-output
+      - --max-batch-tokens=2048
+    mem_limit: 4g
     ports: ["127.0.0.1:8081:8080"]
     volumes:
       - embeddings-models:/data
