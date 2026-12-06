@@ -2,7 +2,7 @@
 
 Usage:
   release.py check <version>            fails unless <version> is X.Y.Z and greater than the last release tag
-  release.py prepare <version> <date>   updates the version files and adds the version's section to CHANGELOG.md
+  release.py prepare <version> <date>   updates the version files, adds the version's section to CHANGELOG.md and stages them
   release.py notes <version>            prints the version's section of CHANGELOG.md
 
 The changelog section lists the commits since the last release tag that matter
@@ -27,6 +27,7 @@ PACKAGE_JSON = Path("Frontend/package.json")
 PACKAGE_LOCK = Path("Frontend/package-lock.json")
 CHANGELOG = Path("CHANGELOG.md")
 CHANGELOG_TITLE = "# Changelog\n"
+RELEASE_FILES = (CHANGELOG, BACKEND_PROPS, PACKAGE_JSON, PACKAGE_LOCK)
 
 BREAKING_SECTION = "Breaking changes"
 SECTIONS_BY_TYPE = {"feat": "Features", "fix": "Fixes"}
@@ -129,6 +130,7 @@ def _prepare(version: str, release_date: str) -> None:
     _update_backend_version(version)
     _update_package_json(version, release_date)
     _update_package_lock(version)
+    _git("add", "--", *(str(path) for path in RELEASE_FILES))
 
 
 def _notes(version: str) -> None:
