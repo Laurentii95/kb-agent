@@ -89,6 +89,18 @@ export class SessionFacade {
   }
 
   /**
+   * Makes another workspace of the user the current one and reads the new session.
+   *
+   * @param tenantId The workspace to work in.
+   * @returns Resolves when the session works in the workspace; rejects with an `ApiProblemError` when the user is not
+   * a member of it.
+   */
+  public async switchTenant(tenantId: string): Promise<void> {
+    await this._accountApiService.switchTenant(tenantId);
+    await this._reload();
+  }
+
+  /**
    * Signs out and forgets the session.
    *
    * @returns Resolves when the session has ended.

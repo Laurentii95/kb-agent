@@ -150,6 +150,17 @@ export class AccountApiService extends BackendHttpService {
   }
 
   /**
+   * Makes another tenant of the user the active tenant of the session; the session must then be read to renew the
+   * antiforgery token.
+   *
+   * @param tenantId The tenant to work in.
+   * @returns Resolves when the session works in the tenant.
+   */
+  public switchTenant(tenantId: string): Promise<void> {
+    return this.post(`/tenants/${tenantId}/switch`, {}, NO_CONTENT);
+  }
+
+  /**
    * Asks the backend to email a password reset link.
    *
    * @param request The account whose password is forgotten.

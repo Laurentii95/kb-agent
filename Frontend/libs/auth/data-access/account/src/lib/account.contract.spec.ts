@@ -34,6 +34,7 @@ describe('Account contract', () => {
           request: SEARCH_USER_TENANTS_REQUEST,
           response: SEARCH_USER_TENANTS_RESPONSE,
         },
+        SwitchTenant: {},
         RequestPasswordReset: { request: REQUEST_PASSWORD_RESET_REQUEST },
         ResetPassword: { request: RESET_PASSWORD_REQUEST },
       }),

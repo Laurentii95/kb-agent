@@ -187,4 +187,16 @@ describe('AccountApiService', () => {
       limit: 200,
     });
   });
+
+  it('switches the session to a tenant', async () => {
+    const switched = accountApiService.switchTenant(SESSION.tenantId);
+    http
+      .expectOne({
+        method: 'POST',
+        url: `/api/internal/account/tenants/${SESSION.tenantId}/switch`,
+      })
+      .flush(null, NO_CONTENT);
+
+    await expect(switched).resolves.toBeUndefined();
+  });
 });
