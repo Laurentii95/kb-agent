@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+
+### Features
+- store tenant invitations
+- invite members to a tenant by email
+- search and revoke tenant invitations
+- accept tenant invitations
+- manage tenant invitations in admin
+- accept tenant invitations in admin
+- verify the tenant membership on every request
+- search the members of a tenant
+- change the role of tenant members and remove them
+- transfer the ownership of a tenant
+- manage tenant members in admin
+- search the tenants of the signed-in user
+- switch the active tenant of the session
+- add the tenant switcher to web and admin
+- sign in users who belong to no tenant
+- create further tenants within the per-user limit
+- add the page for users without a tenant
+- create tenants from the admin app
+- search the audit trail of the active tenant
+- add the audit trail search endpoint
+- show date pickers in the current language
+- add the audit trail page to admin
+- require an active membership in the collection permission filter
+- store the model access and usage limit of members
+- manage the model access of members in the admin api
+- offer each member only the models they can access
+- refuse agent requests above the member usage limit
+- set the model access and usage limit of members in admin
+
 ## 0.2.0 (2026-12-08)
 
 ### Features

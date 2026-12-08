@@ -1,6 +1,6 @@
 {
   "name": "kb-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "releaseDate": "2026-12-08",
   "private": true,
   "scripts": {
