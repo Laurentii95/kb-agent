@@ -115,6 +115,18 @@ public sealed class PostgresFixture : IAsyncLifetime
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Removes a user from every tenant they belong to, as if an owner had removed them.</summary>
+    /// <param name="userId">The user.</param>
+    /// <returns>A task completed once the memberships are removed.</returns>
+    public async Task RemoveMembershipsAsync(Guid userId)
+    {
+        await using var connection = new NpgsqlConnection(MigrationsConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand("DELETE FROM memberships WHERE user_id = @userId", connection);
+        command.Parameters.AddWithValue("userId", userId);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Moves the expiry of an invitation to the past, as if its validity had run out.</summary>
     /// <param name="invitationId">The invitation.</param>
     /// <returns>A task completed once the invitation is expired.</returns>

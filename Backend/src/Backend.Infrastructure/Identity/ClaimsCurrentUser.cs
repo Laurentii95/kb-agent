@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Http;
 namespace Backend.Infrastructure.Identity;
 
 /// <summary>
-/// The current user read from the claims of the authenticated principal of the HTTP request or of the real-time
-/// connection, unless an account use case acts as a user before sign-in or a background job acts in a tenant.
+/// The current user read from the claims of the authenticated principal of the HTTP request, of the authentication
+/// cookie being validated or of the real-time connection, unless an account use case acts as a user before sign-in or a
+/// background job acts in a tenant.
 /// </summary>
 public sealed class ClaimsCurrentUser : ICurrentUser
 {
@@ -15,7 +16,7 @@ public sealed class ClaimsCurrentUser : ICurrentUser
 
     private ActingUser? _actingUser;
 
-    private ClaimsPrincipal? _connectionPrincipal;
+    private ClaimsPrincipal? _principal;
 
     public ClaimsCurrentUser(IHttpContextAccessor httpContextAccessor)
     {
@@ -39,9 +40,12 @@ public sealed class ClaimsCurrentUser : ICurrentUser
     /// <param name="tenantId">The tenant to act in.</param>
     internal void ActInTenant(Guid tenantId) => _actingUser = new ActingUser(UserId: null, tenantId, TenantRole: null);
 
-    /// <summary>Reads the user from the principal of a real-time connection, which has no HTTP request, for the rest of the invocation.</summary>
-    /// <param name="principal">The authenticated principal of the connection.</param>
-    internal void UseConnectionPrincipal(ClaimsPrincipal principal) => _connectionPrincipal = principal;
+    /// <summary>
+    /// Reads the user from a principal that is not the one of the HTTP request: the principal of a real-time connection,
+    /// or the principal of the authentication cookie while it is validated.
+    /// </summary>
+    /// <param name="principal">The authenticated principal; <see langword="null"/> to read the HTTP request again.</param>
+    internal void UsePrincipal(ClaimsPrincipal? principal) => _principal = principal;
 
     private TenantRole? ReadRole() =>
         Enum.TryParse<TenantRole>(ReadClaim(CurrentUserClaimTypes.TenantRole), ignoreCase: false, out var role)
@@ -53,7 +57,7 @@ public sealed class ClaimsCurrentUser : ICurrentUser
 
     private string? ReadClaim(string claimType)
     {
-        var principal = _connectionPrincipal ?? _httpContextAccessor.HttpContext?.User;
+        var principal = _principal ?? _httpContextAccessor.HttpContext?.User;
         return principal?.Identity?.IsAuthenticated == true ? principal.FindFirstValue(claimType) : null;
     }
 

@@ -81,7 +81,7 @@ public sealed class SessionCookieTests(PostgresFixture postgres) : IAsyncDisposa
     public async Task Issues_the_session_again_with_the_same_tenant_and_the_language_of_the_user()
     {
         var userId = await CreateUserAsync();
-        var tenantId = Guid.CreateVersion7();
+        var tenantId = await JoinNewTenantAsync(userId, TenantRole.Admin);
         var signedIn = new ClaimsPrincipal(new ClaimsIdentity(
         [
             new Claim(CurrentUserClaimTypes.UserId, userId.ToString()),
@@ -137,4 +137,13 @@ public sealed class SessionCookieTests(PostgresFixture postgres) : IAsyncDisposa
                 .Should().BeTrue();
             return user.Id;
         });
+
+    private async Task<Guid> JoinNewTenantAsync(Guid userId, TenantRole role)
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await using var context = postgres.CreateDbContext(owner);
+        context.Memberships.Add(Membership.Create(owner.ActiveTenantId, userId, role, DateTimeOffset.UnixEpoch));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return owner.ActiveTenantId;
+    }
 }
