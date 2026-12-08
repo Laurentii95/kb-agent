@@ -214,6 +214,47 @@
         "defaultModelNotEnabled": "Scegli un modello predefinito abilitato.",
         "usageLimitInvalid": "Inserisci un importo tra 0 e 1.000.000 con al massimo due decimali."
       }
+    },
+    "invitations": {
+      "title": "Inviti",
+      "invite": "Invita",
+      "search": "Cerca per email",
+      "empty": "Nessun invito. Invita qualcuno a entrare nello spazio di lavoro.",
+      "noResults": "Nessun invito corrisponde alla ricerca.",
+      "actions": "Azioni",
+      "fields": {
+        "email": "Email",
+        "role": "Ruolo",
+        "status": "Stato",
+        "created": "Inviato",
+        "expires": "Scade"
+      },
+      "roles": {
+        "Owner": "Proprietario",
+        "Admin": "Amministratore",
+        "Member": "Membro"
+      },
+      "statuses": {
+        "Pending": "In attesa",
+        "Accepted": "Accettato",
+        "Revoked": "Revocato",
+        "Expired": "Scaduto"
+      },
+      "dialog": {
+        "title": "Nuovo invito",
+        "intro": "Invieremo per email un link per entrare nello spazio di lavoro. Il link funziona una sola volta e scade dopo alcuni giorni.",
+        "cancel": "Annulla",
+        "send": "Invia invito"
+      },
+      "revoke": {
+        "action": "Revoca",
+        "title": "Revoca dell'invito",
+        "message": "Revocare l'invito inviato a {{email}}? Il link nell'email smetterà di funzionare.",
+        "confirm": "Revoca"
+      },
+      "validation": {
+        "emailInvalid": "Inserisci un indirizzo email valido."
+      }
     }
   },
   "documents": {

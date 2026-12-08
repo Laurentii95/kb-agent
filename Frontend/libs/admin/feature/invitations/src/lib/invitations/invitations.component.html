@@ -1,0 +1,180 @@
+<kb-page-header [heading]="'admin.invitations.title' | translate">
+  <button matButton="filled" type="button" (click)="invite()">
+    <mat-icon>person_add</mat-icon>
+    {{ 'admin.invitations.invite' | translate }}
+  </button>
+</kb-page-header>
+<mat-card appearance="outlined">
+  <mat-card-content class="p-2 flex flex-col gap-2">
+    <div class="flex flex-wrap gap-2">
+      <form
+        role="search"
+        class="grow"
+        (submit)="search($event, searchText.value)"
+      >
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="pill-field w-full"
+        >
+          <mat-icon matIconPrefix>search</mat-icon>
+          <mat-label>{{ 'admin.invitations.search' | translate }}</mat-label>
+          <input #searchText matInput type="search" [value]="query().search" />
+        </mat-form-field>
+      </form>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matIconPrefix>filter_list</mat-icon>
+        <mat-label>{{
+          'admin.invitations.fields.status' | translate
+        }}</mat-label>
+        <mat-select
+          multiple
+          [value]="query().statuses"
+          (selectionChange)="filter($event.value)"
+        >
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{
+              'admin.invitations.statuses.' + status | translate
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    @if (totalCount() === 0 && !loading()) {
+      <div
+        class="flex flex-col items-center gap-2 py-6 text-on-surface-variant"
+      >
+        <mat-icon>forward_to_inbox</mat-icon>
+        <p class="text-body-medium m-0">
+          {{
+            (query().search === '' && query().statuses.length === 0
+              ? 'admin.invitations.empty'
+              : 'admin.invitations.noResults'
+            ) | translate
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="overflow-auto">
+        <table
+          mat-table
+          matSort
+          [dataSource]="invitations()"
+          [matSortActive]="sortColumn()"
+          [matSortDirection]="sortDirection()"
+          matSortDisableClear
+          (matSortChange)="changeSort($event)"
+        >
+          <ng-container [matColumnDef]="emailColumn">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'admin.invitations.fields.email' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let invitation">
+              <span class="flex items-center gap-3 py-2">
+                <span class="icon-tile primary-container">
+                  <mat-icon>mail</mat-icon>
+                </span>
+                <span class="text-title-small break-words">{{
+                  invitation.email
+                }}</span>
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'admin.invitations.fields.role' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let invitation">
+              @let role = roleBadge(invitation);
+              <kb-badge [tone]="role.tone" [icon]="role.icon">{{
+                'admin.invitations.roles.' + invitation.role | translate
+              }}</kb-badge>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'admin.invitations.fields.status' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let invitation">
+              @let status = statusBadge(invitation);
+              <kb-badge [tone]="status.tone" [icon]="status.icon">{{
+                'admin.invitations.statuses.' + invitation.status | translate
+              }}</kb-badge>
+            </td>
+          </ng-container>
+          <ng-container [matColumnDef]="createdColumn">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'admin.invitations.fields.created' | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let invitation"
+              class="text-on-surface-variant nowrap"
+            >
+              <span
+                [matTooltip]="
+                  invitation.createdAt | date: 'medium' : undefined : language()
+                "
+                >{{
+                  invitation.createdAt
+                    | date: 'mediumDate' : undefined : language()
+                }}</span
+              >
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="expires">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'admin.invitations.fields.expires' | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let invitation"
+              class="text-on-surface-variant nowrap"
+            >
+              <span
+                [matTooltip]="
+                  invitation.expiresAt | date: 'medium' : undefined : language()
+                "
+                >{{
+                  invitation.expiresAt
+                    | date: 'mediumDate' : undefined : language()
+                }}</span
+              >
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              [attr.aria-label]="'admin.invitations.actions' | translate"
+            ></th>
+            <td mat-cell *matCellDef="let invitation" class="text-end nowrap">
+              @if (invitation.status === 'Pending') {
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="
+                    'admin.invitations.revoke.action' | translate
+                  "
+                  [matTooltip]="'admin.invitations.revoke.action' | translate"
+                  (click)="revoke(invitation)"
+                >
+                  <mat-icon>cancel_schedule_send</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="totalCount()"
+        [pageIndex]="query().offset / query().limit"
+        [pageSize]="query().limit"
+        [pageSizeOptions]="pageSizes"
+        (page)="changePage($event)"
+      />
+    }
+  </mat-card-content>
+</mat-card>

@@ -214,6 +214,47 @@
         "defaultModelNotEnabled": "Wähle ein aktiviertes Standardmodell.",
         "usageLimitInvalid": "Gib einen Betrag zwischen 0 und 1.000.000 mit höchstens zwei Dezimalstellen ein."
       }
+    },
+    "invitations": {
+      "title": "Einladungen",
+      "invite": "Einladen",
+      "search": "Nach E-Mail suchen",
+      "empty": "Noch keine Einladungen. Laden Sie jemanden in den Arbeitsbereich ein.",
+      "noResults": "Keine Einladung entspricht der Suche.",
+      "actions": "Aktionen",
+      "fields": {
+        "email": "E-Mail",
+        "role": "Rolle",
+        "status": "Status",
+        "created": "Gesendet",
+        "expires": "Läuft ab"
+      },
+      "roles": {
+        "Owner": "Inhaber",
+        "Admin": "Administrator",
+        "Member": "Mitglied"
+      },
+      "statuses": {
+        "Pending": "Ausstehend",
+        "Accepted": "Angenommen",
+        "Revoked": "Widerrufen",
+        "Expired": "Abgelaufen"
+      },
+      "dialog": {
+        "title": "Neue Einladung",
+        "intro": "Wir senden per E-Mail einen Link zum Beitritt zum Arbeitsbereich. Der Link funktioniert einmal und läuft nach einigen Tagen ab.",
+        "cancel": "Abbrechen",
+        "send": "Einladung senden"
+      },
+      "revoke": {
+        "action": "Widerrufen",
+        "title": "Einladung widerrufen",
+        "message": "Die an {{email}} gesendete Einladung widerrufen? Der Link in der E-Mail funktioniert dann nicht mehr.",
+        "confirm": "Widerrufen"
+      },
+      "validation": {
+        "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein."
+      }
     }
   },
   "documents": {
