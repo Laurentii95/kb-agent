@@ -137,6 +137,14 @@
         "createAndJoin": "Crea l'account ed entra",
         "joined": "Ora fai parte dello spazio di lavoro. Accedi per iniziare.",
         "invalid": "Questo link di invito non è valido, è scaduto o è stato revocato. Chiedine uno nuovo all'amministratore dello spazio di lavoro."
+      },
+      "noTenant": {
+        "title": "Nessun workspace",
+        "message": "Non fai ancora parte di nessun workspace. Creane uno per iniziare a lavorare.",
+        "invitationHint": "Aspetti un invito? Accettalo dal link nell'email e questa pagina aprirà il workspace."
+      },
+      "createTenant": {
+        "submit": "Crea il workspace"
       }
     },
     "profile": {

@@ -137,6 +137,14 @@
         "createAndJoin": "Crear la cuenta y unirse",
         "joined": "Te has unido al espacio de trabajo. Inicia sesión para empezar.",
         "invalid": "Este enlace de invitación no es válido, ha caducado o ha sido revocado. Pide uno nuevo al administrador del espacio de trabajo."
+      },
+      "noTenant": {
+        "title": "Ningún espacio de trabajo",
+        "message": "Todavía no perteneces a ningún espacio de trabajo. Crea uno para empezar a trabajar.",
+        "invitationHint": "¿Esperas una invitación? Acéptala desde el enlace del correo y esta página abrirá el espacio de trabajo."
+      },
+      "createTenant": {
+        "submit": "Crear el espacio de trabajo"
       }
     },
     "profile": {

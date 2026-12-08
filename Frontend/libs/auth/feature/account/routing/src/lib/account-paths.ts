@@ -11,6 +11,7 @@ export const ACCOUNT_SEGMENTS = {
   forgotPassword: 'forgot-password',
   resetPassword: 'reset-password',
   acceptInvitation: 'accept-invitation',
+  noTenant: 'no-workspace',
 } as const;
 
 /**
@@ -25,4 +26,5 @@ export const ACCOUNT_PATHS = {
   forgotPassword: `/${ACCOUNT_SEGMENTS.forgotPassword}`,
   resetPassword: `/${ACCOUNT_SEGMENTS.resetPassword}`,
   acceptInvitation: `/${ACCOUNT_SEGMENTS.acceptInvitation}`,
+  noTenant: `/${ACCOUNT_SEGMENTS.noTenant}`,
 } as const;

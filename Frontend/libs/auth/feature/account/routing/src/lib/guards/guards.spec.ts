@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Session, SessionFacade } from '#kb-agent/auth/data-access/account';
 import { authGuard } from './auth.guard';
 import { guestGuard } from './guest.guard';
+import { noTenantGuard } from './no-tenant.guard';
 
 const SESSION: Session = {
   userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
@@ -18,7 +19,10 @@ const SESSION: Session = {
   },
 };
 
+const SESSION_WITHOUT_TENANT: Session = { ...SESSION, tenant: null };
+
 const ROUTES: Routes = [
+  { path: 'no-workspace', canActivate: [noTenantGuard], children: [] },
   { path: '', canActivate: [authGuard], children: [] },
   { path: 'collections', canActivate: [authGuard], children: [] },
   { path: 'login', canActivate: [guestGuard], children: [] },
@@ -64,6 +68,12 @@ describe('authGuard', () => {
     expect(await navigate('/')).toBe('/login');
   });
 
+  it('sends a user who belongs to no workspace to the page without workspace', async () => {
+    setUp(SESSION_WITHOUT_TENANT);
+
+    expect(await navigate('/collections')).toBe('/no-workspace');
+  });
+
   it('asks the login page to return to the requested page', async () => {
     setUp(null);
 
@@ -87,5 +97,28 @@ describe('guestGuard', () => {
     setUp(SESSION);
 
     expect(await navigate('/login')).toBe('/');
+  });
+});
+
+describe('noTenantGuard', () => {
+  it('lets in a signed-in user who belongs to no workspace', async () => {
+    const sessionFacade = setUp(SESSION_WITHOUT_TENANT);
+
+    const url = await navigate('/no-workspace');
+
+    expect(sessionFacade.load).toHaveBeenCalledOnce();
+    expect(url).toBe('/no-workspace');
+  });
+
+  it('sends a user with a workspace to the home page', async () => {
+    setUp(SESSION);
+
+    expect(await navigate('/no-workspace')).toBe('/');
+  });
+
+  it('sends an anonymous caller to the login page', async () => {
+    setUp(null);
+
+    expect(await navigate('/no-workspace')).toBe('/login');
   });
 });
