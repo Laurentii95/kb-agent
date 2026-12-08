@@ -21,18 +21,11 @@ public sealed class UserAccounts : IUserAccounts
     public async Task<UserAccount?> FindByIdAsync(Guid userId) =>
         await _userManager.FindByIdAsync(userId.ToString()) is { } user ? ToAccount(user) : null;
 
-    public async Task<UserAccount> CreateAsync(string email, string password, Language language)
-    {
-        var user = User.Create(email, language);
-        var result = await _userManager.CreateAsync(user, password);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(
-                $"The account could not be created: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
-        }
+    public Task<UserAccount> CreateAsync(string email, string password, Language language) =>
+        StoreNewAsync(User.Create(email, language), password);
 
-        return ToAccount(user);
-    }
+    public Task<UserAccount> CreateConfirmedAsync(string email, string password, Language language) =>
+        StoreNewAsync(User.CreateConfirmed(email, language), password);
 
     public async Task ChangePreferencesAsync(Guid userId, Language language, Theme theme)
     {
@@ -115,6 +108,18 @@ public sealed class UserAccounts : IUserAccounts
 
     public async Task<string> CreatePasswordResetTokenAsync(Guid userId) =>
         await _userManager.GeneratePasswordResetTokenAsync(await FindRequiredAsync(userId));
+
+    private async Task<UserAccount> StoreNewAsync(User user, string password)
+    {
+        var result = await _userManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"The account could not be created: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
+        }
+
+        return ToAccount(user);
+    }
 
     private async Task<PasswordCheck?> FailedPasswordCheckAsync(User user, string password)
     {

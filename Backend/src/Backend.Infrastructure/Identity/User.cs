@@ -23,6 +23,21 @@ public sealed class User : IdentityUser<Guid>
     public static User Create(string email, Language language) =>
         new() { Id = Guid.CreateVersion7(), UserName = email, Email = email, Language = language, Theme = Theme.System };
 
+    /// <summary>Creates a user with a new identifier, a confirmed email and the theme of the operating system.</summary>
+    /// <param name="email">The email address, already proved to reach the user; also used as user name.</param>
+    /// <param name="language">The language chosen by the user.</param>
+    /// <returns>The new user, not yet stored.</returns>
+    public static User CreateConfirmed(string email, Language language) =>
+        new()
+        {
+            Id = Guid.CreateVersion7(),
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            Language = language,
+            Theme = Theme.System,
+        };
+
     /// <summary>Changes the preferences of the user.</summary>
     /// <param name="language">The new language.</param>
     /// <param name="theme">The new color theme.</param>
