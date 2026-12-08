@@ -8,6 +8,7 @@ using Backend.Domain.Llm;
 using Backend.Infrastructure.Agent;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.Retrieval;
+using Backend.Infrastructure.Usage;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -55,6 +56,7 @@ public sealed class AgentHost : IAsyncDisposable
         services.AddAgent();
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
         services.AddAgentCheckpoints();
+        services.AddTenantUsageMeter();
         _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 

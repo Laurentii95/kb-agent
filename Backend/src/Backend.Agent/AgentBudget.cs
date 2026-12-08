@@ -25,6 +25,19 @@ internal static class AgentBudget
         return usage.InputTokens + usage.OutputTokens + NextInputTokens(request, messages) + maxOutputTokens;
     }
 
+    /// <summary>Projects the largest number of tokens the next step of the request can use.</summary>
+    /// <param name="request">The request, with or without steps.</param>
+    /// <param name="messages">The conversation the next step sends.</param>
+    /// <param name="maxOutputTokens">The largest number of tokens the model writes in one step.</param>
+    /// <returns>The input tokens of the next step, without the prompt cache, and the largest output.</returns>
+    public static AgentTokenUsage NextStepUsage(AgentRequest request, IReadOnlyList<ChatMessage> messages, int maxOutputTokens)
+    {
+        var input = request.Steps.Count == 0
+            ? messages.Sum(message => (long)message.Text.Length) / CharactersPerToken
+            : NextInputTokens(request, messages);
+        return new AgentTokenUsage(input, maxOutputTokens, 0, 0);
+    }
+
     /// <summary>Estimates the cost of a paused request: what it spent, and the most it can spend once confirmed.</summary>
     /// <param name="request">The paused request.</param>
     /// <param name="messages">The conversation the next step sends.</param>

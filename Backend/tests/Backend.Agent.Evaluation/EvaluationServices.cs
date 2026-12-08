@@ -8,6 +8,7 @@ using Backend.Infrastructure.Ingestion;
 using Backend.Infrastructure.Llm;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.Retrieval;
+using Backend.Infrastructure.Usage;
 using Backend.Testing;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,6 +54,7 @@ internal static class EvaluationServices
         services.AddRetrieval();
         services.AddAgent();
         services.AddAgentCheckpoints();
+        services.AddTenantUsageMeter();
 
         services.AddScoped<EvaluationWorkspace>();
         services.AddScoped<FactJudge>();

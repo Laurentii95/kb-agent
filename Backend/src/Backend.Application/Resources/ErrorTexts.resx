@@ -186,6 +186,9 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>The agent cannot answer: the workspace has no default model of a provider with a key. Ask an owner to set them in the language model settings.</value>
   </data>
+  <data name="agent.usage_limit_reached" xml:space="preserve">
+    <value>The agent cannot answer: the workspace reached its monthly spending limit for the language models. Ask an administrator to raise it in the language model settings.</value>
+  </data>
   <data name="agent.confirmation_not_found" xml:space="preserve">
     <value>The confirmation of the cost is no longer valid: ask the question again.</value>
   </data>

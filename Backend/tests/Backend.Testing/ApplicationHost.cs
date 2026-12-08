@@ -10,6 +10,7 @@ using Backend.Infrastructure.Llm;
 using Backend.Infrastructure.ObjectStorage;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.Retrieval;
+using Backend.Infrastructure.Usage;
 using MediatR;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -98,6 +99,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddRetrieval();
         services.AddAgent();
         services.AddAgentCheckpoints();
+        services.AddTenantUsageMeter();
         if (seaweedFs is not null)
         {
             services.AddObjectStorage();

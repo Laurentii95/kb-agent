@@ -17,6 +17,7 @@ using Backend.Infrastructure.Observability;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.RealTime;
 using Backend.Infrastructure.Retrieval;
+using Backend.Infrastructure.Usage;
 
 const string ServiceName = "api";
 const string OpenApiDocumentGenerator = "GetDocument.Insider";
@@ -39,6 +40,7 @@ builder.Services.AddEmbeddings();
 builder.Services.AddRetrieval();
 builder.Services.AddAgent();
 builder.Services.AddAgentCheckpoints();
+builder.Services.AddTenantUsageMeter();
 builder.Services.AddRealTime();
 if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 {
