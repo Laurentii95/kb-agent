@@ -195,6 +195,9 @@
   <data name="agent.no_model_access" xml:space="preserve">
     <value>Der Agent kann nicht antworten: Du darfst keines der Sprachmodelle des Arbeitsbereichs verwenden. Bitte einen Administrator, dir auf der Mitgliederseite Zugriff auf ein Modell zu geben.</value>
   </data>
+  <data name="agent.member_usage_limit_reached" xml:space="preserve">
+    <value>Der Agent kann nicht antworten: Du hast dein monatliches Ausgabenlimit für die Sprachmodelle in diesem Arbeitsbereich erreicht. Bitte einen Administrator, es auf der Mitgliederseite zu erhöhen.</value>
+  </data>
   <data name="agent.usage_limit_reached" xml:space="preserve">
     <value>Der Agent kann nicht antworten: Der Arbeitsbereich hat sein monatliches Ausgabenlimit für die Sprachmodelle erreicht. Bitte einen Administrator, es in den Einstellungen der Sprachmodelle zu erhöhen.</value>
   </data>

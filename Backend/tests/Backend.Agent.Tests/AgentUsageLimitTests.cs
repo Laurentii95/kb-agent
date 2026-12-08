@@ -81,6 +81,38 @@ public sealed class AgentUsageLimitTests(PostgresFixture postgres) : IAsyncDispo
     }
 
     [Fact]
+    public async Task Refuses_a_request_once_the_member_reached_their_usage_limit()
+    {
+        var owner = await CreateTenantWithDocumentAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeUsageLimit(0m));
+        var host = CreateHost(member);
+
+        var result = await host.AskAsync(Question);
+
+        result.Error.Should().Be(AgentErrors.MemberUsageLimitReached);
+        host.LlmClient.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Fails_the_request_before_a_step_that_would_exceed_the_limit_of_the_member()
+    {
+        var owner = await CreateTenantWithDocumentAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeUsageLimit(0.01m));
+        var host = CreateHost(member, SmallOutput);
+        host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.ToolCall(
+            SearchDocumentsTool.Name, $$"""{"query":"{{Passage}}"}""", new UsageDetails { InputTokenCount = 4000, OutputTokenCount = 500 }));
+        host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("Ninety days."));
+
+        var result = await host.AskAsync(Question);
+
+        result.Error.Should().Be(AgentErrors.MemberUsageLimitReached);
+        host.LlmClient.Requests.Should().ContainSingle();
+        (await SpentAsync(owner)).Should().Be(0.0065m);
+    }
+
+    [Fact]
     public async Task Charges_nothing_for_a_step_the_model_failed()
     {
         var owner = await CreateTenantWithDocumentAsync();

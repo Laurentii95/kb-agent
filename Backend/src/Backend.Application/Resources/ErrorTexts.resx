@@ -195,6 +195,9 @@
   <data name="agent.no_model_access" xml:space="preserve">
     <value>The agent cannot answer: you are not allowed to use any of the language models of the workspace. Ask an administrator to give you access to a model in the members page.</value>
   </data>
+  <data name="agent.member_usage_limit_reached" xml:space="preserve">
+    <value>The agent cannot answer: you reached your monthly spending limit for the language models in this workspace. Ask an administrator to raise it in the members page.</value>
+  </data>
   <data name="agent.usage_limit_reached" xml:space="preserve">
     <value>The agent cannot answer: the workspace reached its monthly spending limit for the language models. Ask an administrator to raise it in the language model settings.</value>
   </data>

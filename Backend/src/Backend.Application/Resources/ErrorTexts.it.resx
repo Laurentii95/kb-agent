@@ -195,6 +195,9 @@
   <data name="agent.no_model_access" xml:space="preserve">
     <value>L'agente non può rispondere: non puoi usare nessuno dei modelli linguistici del workspace. Chiedi a un amministratore di darti accesso a un modello nella pagina dei membri.</value>
   </data>
+  <data name="agent.member_usage_limit_reached" xml:space="preserve">
+    <value>L'agente non può rispondere: hai raggiunto il tuo limite di spesa mensile per i modelli linguistici in questo workspace. Chiedi a un amministratore di aumentarlo nella pagina dei membri.</value>
+  </data>
   <data name="agent.usage_limit_reached" xml:space="preserve">
     <value>L'agente non può rispondere: il workspace ha raggiunto il limite di spesa mensile per i modelli linguistici. Chiedi a un amministratore di aumentarlo nelle impostazioni dei modelli linguistici.</value>
   </data>
