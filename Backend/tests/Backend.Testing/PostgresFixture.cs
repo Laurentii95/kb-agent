@@ -101,6 +101,18 @@ public sealed class PostgresFixture : IAsyncLifetime
         return member;
     }
 
+    /// <summary>Adds an existing user to the tenant of an owner.</summary>
+    /// <param name="owner">The owner of the tenant, acting in it.</param>
+    /// <param name="userId">The user who joins the tenant.</param>
+    /// <param name="role">The role of the user in the tenant.</param>
+    /// <returns>A task completed once the user is a member of the tenant.</returns>
+    public async Task AddMembershipAsync(TestUser owner, Guid userId, TenantRole role = TenantRole.Member)
+    {
+        await using var context = CreateContext(ApplicationConnectionString, owner);
+        context.Memberships.Add(Membership.Create(owner.ActiveTenantId, userId, role, DateTimeOffset.UnixEpoch));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Changes the role of a user in every tenant they belong to, as if an owner had changed it.</summary>
     /// <param name="userId">The user.</param>
     /// <param name="role">The new role.</param>

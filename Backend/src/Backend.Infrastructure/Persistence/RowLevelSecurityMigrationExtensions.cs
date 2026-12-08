@@ -15,6 +15,8 @@ internal static class RowLevelSecurityMigrationExtensions
 
     private const string OwnRowsPolicy = "own_rows";
 
+    private const string MemberTenantsPolicy = "member_tenants";
+
     /// <summary>Lets the application role read and write only the rows of the active tenant.</summary>
     /// <param name="migrationBuilder">The migration being built.</param>
     /// <param name="table">The tenant-owned table.</param>
@@ -38,6 +40,17 @@ internal static class RowLevelSecurityMigrationExtensions
     /// <param name="table">The table the access was granted on.</param>
     public static void DisableOwnRowsRead(this MigrationBuilder migrationBuilder, string table)
         => migrationBuilder.Sql($"DROP POLICY {OwnRowsPolicy} ON {table};");
+
+    /// <summary>Lets the application role also read the tenants the current user is a member of.</summary>
+    /// <param name="migrationBuilder">The migration being built.</param>
+    public static void EnableMemberTenantsRead(this MigrationBuilder migrationBuilder)
+        => migrationBuilder.Sql(
+            $"CREATE POLICY {MemberTenantsPolicy} ON tenants FOR SELECT USING (EXISTS (SELECT 1 FROM memberships WHERE memberships.tenant_id = tenants.id AND memberships.{UserIdColumn} = {CurrentUser}));");
+
+    /// <summary>Withdraws the read access granted by <see cref="EnableMemberTenantsRead"/>.</summary>
+    /// <param name="migrationBuilder">The migration being built.</param>
+    public static void DisableMemberTenantsRead(this MigrationBuilder migrationBuilder)
+        => migrationBuilder.Sql($"DROP POLICY {MemberTenantsPolicy} ON tenants;");
 
     /// <summary>Gives the application role read and write access to every table and sequence the migrations role creates from now on.</summary>
     /// <param name="migrationBuilder">The migration being built.</param>

@@ -24,6 +24,19 @@ public sealed class RowLevelSecurityTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task Shows_also_the_other_tenants_of_the_user_when_queried_without_the_query_filter()
+    {
+        var owner = await fixture.CreateTenantAsync();
+        var other = await fixture.CreateTenantAsync();
+        await fixture.AddMembershipAsync(other, owner.Id);
+        await fixture.CreateTenantAsync();
+
+        var tenantIds = await ReadGuidsAsync(owner, "SELECT id FROM tenants");
+
+        tenantIds.Should().BeEquivalentTo([owner.ActiveTenantId, other.ActiveTenantId]);
+    }
+
+    [Fact]
     public async Task Shows_only_the_memberships_of_the_active_tenant_when_queried_without_the_query_filter()
     {
         var owner = await fixture.CreateTenantAsync();

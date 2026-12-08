@@ -18,9 +18,24 @@ import { LoginWithRecoveryCodeRequest } from './schemas/login-with-recovery-code
 import { RequestPasswordResetRequest } from './schemas/request-password-reset.schema';
 import { ResendEmailConfirmationRequest } from './schemas/resend-email-confirmation.schema';
 import { ResetPasswordRequest } from './schemas/reset-password.schema';
+import {
+  SEARCH_USER_TENANTS_RESPONSE,
+  SearchUserTenantsRequest,
+  SearchUserTenantsResponse,
+  UserTenantSort,
+} from './schemas/search-user-tenants.schema';
 import { SignUpRequest } from './schemas/sign-up.schema';
 
 const ACCOUNT_ROUTE_GROUP = '/account';
+
+/**
+ * The page and the sort order of a search of the tenants of the user, sent in the query string.
+ */
+export interface UserTenantsPage {
+  offset: number;
+  limit: number;
+  sort: UserTenantSort;
+}
 
 /**
  * Calls the endpoints of the backend account route group.
@@ -116,6 +131,22 @@ export class AccountApiService extends BackendHttpService {
    */
   public getSession(): Promise<GetSessionResponse | null> {
     return this.get('/session', GET_SESSION_RESPONSE.nullable());
+  }
+
+  /**
+   * Searches the tenants the signed-in user is a member of.
+   *
+   * @param request The filters of the search.
+   * @param page The page and the sort order.
+   * @returns One page of the tenants found, with their total number.
+   */
+  public searchUserTenants(
+    request: SearchUserTenantsRequest,
+    page: UserTenantsPage,
+  ): Promise<SearchUserTenantsResponse> {
+    return this.post('/tenants/search', request, SEARCH_USER_TENANTS_RESPONSE, {
+      ...page,
+    });
   }
 
   /**
