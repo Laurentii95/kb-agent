@@ -1,5 +1,5 @@
 <kb-shell appTitle="admin.app.title" [menu]="menu">
-  <kb-tenant-switcher kbShellTenantSwitcher />
+  <kb-tenant-switcher kbShellTenantSwitcher [canCreateTenant]="true" />
   <kb-user-menu kbShellUserMenu />
   <router-outlet />
 </kb-shell>

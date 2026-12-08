@@ -48,5 +48,12 @@
         </span>
       </button>
     }
+    @if (canCreateTenant()) {
+      <mat-divider />
+      <a mat-menu-item [routerLink]="createTenantPath">
+        <mat-icon>add</mat-icon>
+        <span>{{ 'auth.account.createTenant.title' | translate }}</span>
+      </a>
+    }
   </mat-menu>
 }

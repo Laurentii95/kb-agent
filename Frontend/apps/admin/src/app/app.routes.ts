@@ -32,6 +32,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: ACCOUNT_SEGMENTS.createTenant,
+        title: 'auth.account.createTenant.title',
+        data: { breadcrumb: 'auth.account.createTenant.title' },
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.CreateTenantComponent,
+          ),
+      },
+      {
         path: PROFILE_SEGMENTS.profile,
         title: 'auth.profile.title',
         data: { breadcrumb: 'auth.profile.title' },
@@ -135,15 +144,6 @@ export const routes: Routes = [
       ),
     children: [
       {
-        path: ACCOUNT_SEGMENTS.acceptInvitation,
-        title: 'auth.account.acceptInvitation.title',
-        loadComponent: () =>
-          import('#kb-agent/auth/feature/account').then(
-            (module) => module.AcceptInvitationComponent,
-          ),
-      },
-    ],
-      {
         path: ACCOUNT_SEGMENTS.noTenant,
         canActivate: [noTenantGuard],
         title: 'auth.account.noTenant.title',
@@ -152,6 +152,15 @@ export const routes: Routes = [
             (module) => module.NoTenantComponent,
           ),
       },
+      {
+        path: ACCOUNT_SEGMENTS.acceptInvitation,
+        title: 'auth.account.acceptInvitation.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.AcceptInvitationComponent,
+          ),
+      },
+    ],
   },
   { path: ANY_OTHER_PATH, redirectTo: '' },
 ];

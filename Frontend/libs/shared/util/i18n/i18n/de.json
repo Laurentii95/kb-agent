@@ -144,6 +144,8 @@
         "invitationHint": "Warten Sie auf eine Einladung? Nehmen Sie sie über den Link in der E-Mail an, und diese Seite öffnet den Arbeitsbereich."
       },
       "createTenant": {
+        "title": "Neuer Arbeitsbereich",
+        "message": "Erstellen Sie einen Arbeitsbereich, dessen Eigentümer Sie sind: Er wird Ihr aktueller Arbeitsbereich.",
         "submit": "Arbeitsbereich erstellen"
       }
     },

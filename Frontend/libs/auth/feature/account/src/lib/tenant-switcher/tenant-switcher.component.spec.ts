@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import {
@@ -12,9 +13,9 @@ import {
 import { OPEN_PAGE } from './open-page';
 import { TenantSwitcherComponent } from './tenant-switcher.component';
 
-const SESSION: Session = {
 const TENANT_ID = '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e';
 
+const SESSION: Session = {
   userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
   email: 'mario@example.com',
   language: 'It',
@@ -39,7 +40,10 @@ const TENANTS: UserTenant[] = [
 
 const APP_HOME = '/admin/';
 
-async function renderSwitcher(switchTenant: () => Promise<void>) {
+async function renderSwitcher(
+  switchTenant: () => Promise<void>,
+  canCreateTenant = false,
+) {
   const tenants = signal<readonly UserTenant[]>([]);
   const userTenantsFacade = {
     tenants: tenants.asReadonly(),
@@ -54,7 +58,9 @@ async function renderSwitcher(switchTenant: () => Promise<void>) {
   };
   const assign = vi.fn<(url: string) => void>();
   await render(TenantSwitcherComponent, {
+    inputs: { canCreateTenant },
     providers: [
+      provideRouter([]),
       provideTranslateService(),
       { provide: SessionFacade, useValue: sessionFacade },
       { provide: UserTenantsFacade, useValue: userTenantsFacade },
@@ -120,5 +126,29 @@ describe('TenantSwitcherComponent', () => {
       expect(sessionFacade.switchTenant).toHaveBeenCalledOnce(),
     );
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('opens the page that creates a workspace when the app creates workspaces', async () => {
+    await renderSwitcher(() => Promise.resolve(), true);
+
+    expect(
+      (
+        await screen.findByRole('menuitem', {
+          name: /auth.account.createTenant.title/,
+        })
+      ).getAttribute('href'),
+    ).toBe('/workspaces/new');
+  });
+
+  it('does not offer to create a workspace in the other apps', async () => {
+    await renderSwitcher(() => Promise.resolve());
+
+    await screen.findByRole('menuitem', { name: /Bianchi Studio/ });
+
+    expect(
+      screen.queryByRole('menuitem', {
+        name: /auth.account.createTenant.title/,
+      }),
+    ).toBeNull();
   });
 });

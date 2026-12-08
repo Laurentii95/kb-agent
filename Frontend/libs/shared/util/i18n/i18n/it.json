@@ -144,6 +144,8 @@
         "invitationHint": "Aspetti un invito? Accettalo dal link nell'email e questa pagina aprirà il workspace."
       },
       "createTenant": {
+        "title": "Nuovo workspace",
+        "message": "Crea un workspace di cui sei proprietario: diventerà il tuo workspace corrente.",
         "submit": "Crea il workspace"
       }
     },
