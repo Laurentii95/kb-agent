@@ -29,6 +29,9 @@ public interface IAppDbContext
     /// <summary>The provider keys of the active tenant, encrypted.</summary>
     public DbSet<TenantLlmKey> TenantLlmKeys { get; }
 
+    /// <summary>The estimated cost of the models the active tenant spent in each calendar month.</summary>
+    public DbSet<TenantMonthlyUsage> TenantMonthlyUsages { get; }
+
     /// <summary>The requests to the agent in the active tenant, with their steps and the documents they used.</summary>
     public DbSet<AgentRequest> AgentRequests { get; }
 

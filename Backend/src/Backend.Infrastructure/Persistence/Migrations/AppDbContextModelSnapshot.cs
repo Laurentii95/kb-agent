@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208091709_AddAgentRequestCheckpoints";
+    public override string LastMigrationId => "20261208100940_AddTenantUsageLimits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -585,6 +585,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("enabled_llm_model_ids")
                     .HasDefaultValueSql("'{}'");
 
+                b.Property<decimal?>("MonthlyUsageLimitUsd")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("monthly_usage_limit_usd");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -595,6 +600,35 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_tenants");
 
                 b.ToTable("tenants");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Tenants.TenantMonthlyUsage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("CostUsd")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("numeric(18,6)")
+                    .HasColumnName("cost_usd");
+
+                b.Property<DateOnly>("Month")
+                    .HasColumnType("date")
+                    .HasColumnName("month");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_tenant_monthly_usages");
+
+                b.HasIndex("TenantId", "Month")
+                    .IsUnique()
+                    .HasDatabaseName("ix_tenant_monthly_usages_tenant_id_month");
+
+                b.ToTable("tenant_monthly_usages");
             });
 
         modelBuilder.Entity("Backend.Infrastructure.Identity.User", b =>
@@ -963,6 +997,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_memberships_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Tenants.TenantMonthlyUsage", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_tenant_monthly_usages_tenants_tenant_id");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
