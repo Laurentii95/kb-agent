@@ -11,6 +11,7 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
     {
         builder.Property(conversation => conversation.Id).ValueGeneratedNever();
         builder.Property(conversation => conversation.Title).HasMaxLength(Conversation.TitleMaxLength);
+        builder.Property(conversation => conversation.LlmModelId).HasMaxLength(Tenant.LlmModelIdMaxLength);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(conversation => conversation.TenantId);
         builder.HasMany(conversation => conversation.Messages).WithOne().HasForeignKey(message => message.ConversationId);
         builder.Navigation(conversation => conversation.Messages).HasField("_messages");

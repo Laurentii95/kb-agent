@@ -45,6 +45,17 @@ public sealed class AskQuestionHandlerTests(PostgresFixture postgres) : IAsyncDi
     }
 
     [Fact]
+    public async Task Stores_the_model_that_answered_in_the_conversation()
+    {
+        var owner = await CreateOwnerAsync();
+        _host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("Ninety days."));
+
+        var result = await Caller.SendAsAsync(owner, new AskQuestionCommand(null, Question));
+
+        (await StoredConversationAsync(owner, result.Turn().ConversationId)).LlmModelId.Should().Be(TestLlmModels.Fast);
+    }
+
+    [Fact]
     public async Task Titles_a_conversation_with_the_beginning_of_a_long_question()
     {
         var owner = await CreateOwnerAsync();
@@ -149,6 +160,13 @@ public sealed class AskQuestionHandlerTests(PostgresFixture postgres) : IAsyncDi
         var owner = await postgres.CreateTenantAsync();
         await AgentHost.ConfigureModelAsync(postgres, owner);
         return owner;
+    }
+
+    private async Task<Conversation> StoredConversationAsync(TestUser owner, Guid conversationId)
+    {
+        await using var context = postgres.CreateDbContext(owner);
+        return await context.Conversations.AsNoTracking()
+            .SingleAsync(conversation => conversation.Id == conversationId, TestContext.Current.CancellationToken);
     }
 
     private async Task<List<(ConversationMessageRole Role, string Content, bool HasRequest)>> StoredMessagesAsync(

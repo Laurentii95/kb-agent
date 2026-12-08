@@ -63,7 +63,8 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
     private async Task<ConversationTurnDto> AddTurnAsync(
         Conversation conversation, string question, DateTimeOffset askedAt, AgentAnswer answer, CancellationToken cancellationToken)
     {
-        var (asked, answered) = conversation.AddTurn(question, askedAt, answer.Text, answer.AgentRequestId, _timeProvider.GetUtcNow());
+        var (asked, answered) = conversation.AddTurn(
+            question, askedAt, answer.Text, answer.AgentRequestId, answer.ModelId, _timeProvider.GetUtcNow());
         await _dbContext.SaveChangesAsync(cancellationToken);
         return new ConversationTurnDto(
             conversation.Id,
