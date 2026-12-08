@@ -53,6 +53,7 @@ public static class ApplicationServiceCollectionExtensions
         {
             services.AddScoped<AccountSignIn>();
             services.AddScoped<ProfilePassword>();
+            services.AddScoped<InvitationLinks>();
             services.AddOptions<InvitationOptions>()
                 .BindConfiguration(InvitationOptions.SectionName)
                 .ValidateDataAnnotations()

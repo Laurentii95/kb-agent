@@ -4,6 +4,7 @@ using Backend.Api.Endpoints.Internal.Collections;
 using Backend.Api.Endpoints.Internal.Conversations;
 using Backend.Api.Endpoints.Internal.Documents;
 using Backend.Api.Endpoints.Internal.Info;
+using Backend.Api.Endpoints.Internal.Invitations;
 using Backend.Api.Endpoints.Internal.LlmModels;
 using Backend.Api.Endpoints.Internal.LlmSettings;
 using Backend.Api.Endpoints.Internal.Profile;
@@ -53,6 +54,7 @@ public static class InternalApi
         var api = app.MapGroup(RoutePrefix).WithGroupName(DocumentName).AddEndpointFilter<AntiforgeryFilter>();
 
         api.MapAccount();
+        api.MapInvitations();
         api.MapProfile();
         api.MapCollections();
         api.MapDocuments();

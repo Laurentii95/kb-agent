@@ -232,6 +232,81 @@
         }
       }
     },
+    "/api/internal/invitations/{id}/inspect": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "operationId": "InspectInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectInvitationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/internal/invitations/{id}/accept": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "operationId": "AcceptInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/profile": {
       "get": {
         "tags": [
@@ -1319,6 +1394,33 @@
   },
   "components": {
     "schemas": {
+      "AcceptInvitationRequest": {
+        "required": [
+          "tenantId",
+          "token",
+          "password",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        }
+      },
       "AgentConfirmationReason": {
         "enum": [
           "ExpensiveRequest",
@@ -2118,6 +2220,50 @@
       "IFormFile": {
         "type": "string",
         "format": "binary"
+      },
+      "InspectInvitationRequest": {
+        "required": [
+          "tenantId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "InspectInvitationResponse": {
+        "required": [
+          "tenantName",
+          "email",
+          "role",
+          "expiresAt",
+          "accountExists"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TenantRole"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accountExists": {
+            "type": "boolean"
+          }
+        }
       },
       "InvitationSort": {
         "enum": [
@@ -3294,6 +3440,9 @@
     },
     {
       "name": "Info"
+    },
+    {
+      "name": "Invitations"
     },
     {
       "name": "LlmModels"

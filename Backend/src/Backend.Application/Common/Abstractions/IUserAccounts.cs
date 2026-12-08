@@ -23,6 +23,16 @@ public interface IUserAccounts
     /// <returns>The new account.</returns>
     public Task<UserAccount> CreateAsync(string email, string password, Language language);
 
+    /// <summary>
+    /// Creates an account whose email address is already confirmed, because the caller proved they receive its emails;
+    /// it is saved at once, in the current transaction.
+    /// </summary>
+    /// <param name="email">The email address, not used by another account.</param>
+    /// <param name="password">The password, valid for the password policy.</param>
+    /// <param name="language">The language of the user.</param>
+    /// <returns>The new account.</returns>
+    public Task<UserAccount> CreateConfirmedAsync(string email, string password, Language language);
+
     /// <summary>Changes the language and the color theme of an account; it is saved at once.</summary>
     /// <param name="userId">The existing account.</param>
     /// <param name="language">The new language.</param>

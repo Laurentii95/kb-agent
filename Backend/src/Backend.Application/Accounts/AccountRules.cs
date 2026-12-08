@@ -23,6 +23,13 @@ public static class AccountRules
     public static IRuleBuilderOptions<T, string> ValidPassword<T>(this IRuleBuilder<T, string> rule) =>
         rule.Must(IsValidPassword).WithErrorCode(AccountErrors.PasswordInvalidCode);
 
+    /// <summary>Requires a password that satisfies the password policy, when one is given.</summary>
+    /// <param name="rule">The rule of the optional password property.</param>
+    /// <typeparam name="T">The validated command.</typeparam>
+    /// <returns>The rule, for chaining.</returns>
+    public static IRuleBuilderOptions<T, string?> ValidOptionalPassword<T>(this IRuleBuilder<T, string?> rule) =>
+        rule.Must(password => password is null || IsValidPassword(password)).WithErrorCode(AccountErrors.PasswordInvalidCode);
+
     private static bool IsValidEmail(string? email) =>
         email is { Length: > 0 and <= EmailMaxLength }
         && MailAddress.TryCreate(email, out var address)
