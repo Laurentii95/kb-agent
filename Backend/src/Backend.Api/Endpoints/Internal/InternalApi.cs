@@ -10,6 +10,7 @@ using Backend.Api.Endpoints.Internal.LlmSettings;
 using Backend.Api.Endpoints.Internal.Members;
 using Backend.Api.Endpoints.Internal.Profile;
 using Backend.Api.Endpoints.Internal.TenantInvitations;
+using Backend.Api.Endpoints.Internal.Tenants;
 using Backend.Api.Endpoints.Internal.UsageLimit;
 using Backend.Infrastructure.Identity;
 using Microsoft.AspNetCore.OpenApi;
@@ -55,6 +56,7 @@ public static class InternalApi
         var api = app.MapGroup(RoutePrefix).WithGroupName(DocumentName).AddEndpointFilter<AntiforgeryFilter>();
 
         api.MapAccount();
+        api.MapTenants();
         api.MapInvitations();
         api.MapProfile();
         api.MapCollections();

@@ -322,6 +322,36 @@
         }
       }
     },
+    "/api/internal/tenants": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "CreateTenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateTenantResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/internal/invitations/{id}/inspect": {
       "post": {
         "tags": [
@@ -1982,6 +2012,37 @@
           }
         }
       },
+      "CreateTenantRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateTenantResponse": {
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TenantRole"
+          }
+        }
+      },
       "DisableTwoFactorRequest": {
         "required": [
           "password"
@@ -2399,6 +2460,26 @@
           }
         }
       },
+      "GetSessionActiveTenant": {
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TenantRole"
+          }
+        }
+      },
       "GetSessionResponse": {
         "required": [
           "userId",
@@ -2458,26 +2539,6 @@
           "spentUsd": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
-      "GetSessionActiveTenant": {
-        "required": [
-          "id",
-          "name",
-          "role"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "role": {
-            "$ref": "#/components/schemas/TenantRole"
-          }
-        }
-      },
               "number",
               "string"
             ],
@@ -3935,6 +3996,9 @@
     },
     {
       "name": "TenantInvitations"
+    },
+    {
+      "name": "Tenants"
     },
     {
       "name": "UsageLimit"

@@ -50,6 +50,7 @@ public static class IdentityExtensions
         services.AddScoped<ITwoFactorAccounts, TwoFactorAccounts>();
         services.AddScoped<ITenantMembers, TenantMembers>();
         services.AddScoped<IUserTenants, UserTenants>();
+        services.AddScoped<ITenantCreationLock, TenantCreationLock>();
         return services;
     }
 
