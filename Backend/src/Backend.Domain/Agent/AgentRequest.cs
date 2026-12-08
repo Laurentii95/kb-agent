@@ -40,6 +40,13 @@ public sealed class AgentRequest
     /// <summary>The documents used, each once per kind of access.</summary>
     public IReadOnlyList<AgentRequestDocument> Documents => _documents;
 
+    /// <summary>The tokens of all the steps so far.</summary>
+    public AgentTokenUsage Usage => new(
+        _steps.Sum(step => step.InputTokens),
+        _steps.Sum(step => step.OutputTokens),
+        _steps.Sum(step => step.CacheWriteTokens),
+        _steps.Sum(step => step.CacheReadTokens));
+
     /// <summary>Starts a request with a new identifier.</summary>
     /// <param name="tenantId">The tenant whose documents the agent searches.</param>
     /// <param name="actor">Who asked, and their identifier.</param>
@@ -79,6 +86,20 @@ public sealed class AgentRequest
     public void Complete(DateTimeOffset completedAt)
     {
         Status = AgentRequestStatus.Completed;
+        CompletedAt = completedAt;
+    }
+
+    /// <summary>Pauses the running request until its user confirms the cost of going on.</summary>
+    public void AwaitConfirmation() => Status = AgentRequestStatus.AwaitingConfirmation;
+
+    /// <summary>Lets the request run again after its user confirmed the cost.</summary>
+    public void Resume() => Status = AgentRequestStatus.Running;
+
+    /// <summary>Marks the paused request as never resumed, since a new request answers in its place.</summary>
+    /// <param name="completedAt">The current time.</param>
+    public void Abandon(DateTimeOffset completedAt)
+    {
+        Status = AgentRequestStatus.Abandoned;
         CompletedAt = completedAt;
     }
 
