@@ -7,6 +7,12 @@ public sealed class Tenant
 
     public const int LlmModelIdMaxLength = 100;
 
+    /// <summary>The largest monthly usage limit, in US dollars.</summary>
+    public const decimal UsageLimitMaxUsd = 1_000_000m;
+
+    /// <summary>The number of decimals of a monthly usage limit, in US dollars.</summary>
+    public const int UsageLimitDecimals = 2;
+
     private Tenant()
     {
     }
@@ -22,6 +28,12 @@ public sealed class Tenant
 
     /// <summary>The catalog ids of the models the administrators enabled, those of providers without a key included.</summary>
     public IReadOnlyList<string> EnabledLlmModelIds { get; private set; } = [];
+
+    /// <summary>
+    /// The estimated cost of the models, in US dollars, the tenant may spend in a calendar month in UTC;
+    /// <see langword="null"/> for no limit.
+    /// </summary>
+    public decimal? MonthlyUsageLimitUsd { get; private set; }
 
     /// <summary>Creates a tenant with a new identifier.</summary>
     /// <param name="name">The display name of the tenant.</param>
@@ -47,4 +59,25 @@ public sealed class Tenant
         EnabledLlmModelIds = [.. enabledModelIds.Distinct()];
         DefaultLlmModelId = defaultModelId;
     }
+
+    /// <summary>Changes the estimated cost of the models the tenant may spend in a calendar month.</summary>
+    /// <param name="limitUsd">The limit in US dollars, with at most two decimals, or <see langword="null"/> for no limit.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The limit is negative, too large or has more than two decimals.</exception>
+    public void ChangeUsageLimit(decimal? limitUsd)
+    {
+        if (limitUsd is { } limit && !IsValidUsageLimit(limit))
+        {
+            throw new ArgumentOutOfRangeException(nameof(limitUsd), limitUsd, "The usage limit is not a valid amount.");
+        }
+
+        MonthlyUsageLimitUsd = limitUsd;
+    }
+
+    /// <summary>Tells whether an amount is a valid monthly usage limit.</summary>
+    /// <param name="limitUsd">The amount, in US dollars.</param>
+    /// <returns>Whether the amount is between zero and the largest limit, with at most two decimals.</returns>
+    public static bool IsUsageLimit(decimal limitUsd) => IsValidUsageLimit(limitUsd);
+
+    private static bool IsValidUsageLimit(decimal limitUsd) =>
+        limitUsd is >= 0 and <= UsageLimitMaxUsd && decimal.Round(limitUsd, UsageLimitDecimals) == limitUsd;
 }
