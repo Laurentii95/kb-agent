@@ -1,0 +1,38 @@
+<form
+  novalidate
+  [class.shake]="shaking()"
+  (animationend)="stopShaking()"
+  (submit)="save($event)"
+>
+  <h2 mat-dialog-title>{{ 'admin.members.changeRole.title' | translate }}</h2>
+  <mat-dialog-content class="flex flex-col gap-2">
+    <p class="text-body-medium text-on-surface-variant mt-0">
+      {{
+        'admin.members.changeRole.intro' | translate: { email: member.email }
+      }}
+    </p>
+    <mat-form-field>
+      <mat-icon matPrefix>badge</mat-icon>
+      <mat-label>{{ 'admin.members.fields.role' | translate }}</mat-label>
+      <mat-select cdkFocusInitial [formField]="roleForm.role">
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{
+            roleLabels[role] | translate
+          }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>
+      {{ 'admin.members.dialog.cancel' | translate }}
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="roleForm().submitting()"
+    >
+      {{ 'admin.members.changeRole.save' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

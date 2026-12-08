@@ -262,6 +262,42 @@
         "emailInvalid": "Enter a valid email address."
       }
     },
+    "members": {
+      "title": "Members",
+      "search": "Search by email",
+      "noResults": "No member matches the search.",
+      "actions": "Actions",
+      "fields": {
+        "email": "Email",
+        "role": "Role",
+        "joined": "Joined"
+      },
+      "dialog": {
+        "cancel": "Cancel"
+      },
+      "changeRole": {
+        "action": "Change role",
+        "title": "Role change",
+        "intro": "Choose the role of {{email}} in the workspace.",
+        "save": "Save"
+      },
+      "transfer": {
+        "action": "Transfer ownership",
+        "title": "Ownership transfer",
+        "message": "{{email}} will become the owner of the workspace, and you will become an administrator. Enter your password to confirm.",
+        "password": "Current password",
+        "confirm": "Transfer"
+      },
+      "remove": {
+        "action": "Remove",
+        "title": "Member removal",
+        "message": "Remove {{email}} from the workspace? Their access to its collections ends immediately.",
+        "confirm": "Remove"
+      },
+      "validation": {
+        "passwordRequired": "Enter your password."
+      }
+    },
     "roles": {
       "Owner": "Owner",
       "Admin": "Administrator",

@@ -1008,6 +1008,59 @@
           }
         }
       }
+    },
+    "admin-data-access-members": {
+      "projectType": "library",
+      "root": "libs/admin/data-access/members",
+      "sourceRoot": "libs/admin/data-access/members/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/data-access/members/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/data-access/members/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/data-access/members/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "admin-feature-members": {
+      "projectType": "library",
+      "root": "libs/admin/feature/members",
+      "sourceRoot": "libs/admin/feature/members/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/feature/members/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/feature/members/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/feature/members/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
+          }
+        }
+      }
     }
   }
 }

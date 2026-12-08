@@ -262,6 +262,42 @@
         "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein."
       }
     },
+    "members": {
+      "title": "Mitglieder",
+      "search": "Nach E-Mail suchen",
+      "noResults": "Kein Mitglied entspricht der Suche.",
+      "actions": "Aktionen",
+      "fields": {
+        "email": "E-Mail",
+        "role": "Rolle",
+        "joined": "Beigetreten"
+      },
+      "dialog": {
+        "cancel": "Abbrechen"
+      },
+      "changeRole": {
+        "action": "Rolle ändern",
+        "title": "Rollenänderung",
+        "intro": "Wählen Sie die Rolle von {{email}} im Arbeitsbereich.",
+        "save": "Speichern"
+      },
+      "transfer": {
+        "action": "Eigentümerschaft übertragen",
+        "title": "Übertragung der Eigentümerschaft",
+        "message": "{{email}} wird Eigentümer des Arbeitsbereichs, und Sie werden Administrator. Geben Sie zur Bestätigung Ihr Passwort ein.",
+        "password": "Aktuelles Passwort",
+        "confirm": "Übertragen"
+      },
+      "remove": {
+        "action": "Entfernen",
+        "title": "Entfernung des Mitglieds",
+        "message": "{{email}} aus dem Arbeitsbereich entfernen? Der Zugriff auf seine Sammlungen endet sofort.",
+        "confirm": "Entfernen"
+      },
+      "validation": {
+        "passwordRequired": "Geben Sie Ihr Passwort ein."
+      }
+    },
     "roles": {
       "Owner": "Inhaber",
       "Admin": "Administrator",
