@@ -240,11 +240,6 @@
         "created": "Sent",
         "expires": "Expires"
       },
-      "roles": {
-        "Owner": "Owner",
-        "Admin": "Administrator",
-        "Member": "Member"
-      },
       "statuses": {
         "Pending": "Pending",
         "Accepted": "Accepted",
@@ -266,6 +261,11 @@
       "validation": {
         "emailInvalid": "Enter a valid email address."
       }
+    },
+    "roles": {
+      "Owner": "Owner",
+      "Admin": "Administrator",
+      "Member": "Member"
     }
   },
   "documents": {

@@ -211,6 +211,12 @@
     },
     {
       "path": "./libs/admin/feature/invitations/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/ui/roles/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/ui/roles/tsconfig.spec.json"
     }
   ]
 }

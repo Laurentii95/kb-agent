@@ -74,9 +74,7 @@ describe('InvitationsComponent', () => {
     await renderPage([PENDING]);
     const row = rowOf('ada@example.com');
 
-    expect(
-      within(row).getByText('admin.invitations.roles.Member'),
-    ).toBeTruthy();
+    expect(within(row).getByText('admin.roles.Member')).toBeTruthy();
     expect(
       within(row).getByText('admin.invitations.statuses.Pending'),
     ).toBeTruthy();
