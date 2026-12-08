@@ -4,10 +4,16 @@ import { provideRouter, RouterOutlet } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { render, screen } from '@testing-library/angular';
 import { of } from 'rxjs';
-import { ChatFacade } from '#kb-agent/chat/data-access/chat';
+import { ChatFacade, ChatModelsFacade } from '#kb-agent/chat/data-access/chat';
 import { ChatComponent } from './chat.component';
 
 const CONVERSATION_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a01';
+
+const chatModelsFacade = {
+  models: signal([]).asReadonly(),
+  modelId: signal(null).asReadonly(),
+  load: vi.fn(() => Promise.resolve()),
+};
 
 async function renderChat(url: string, handset: boolean) {
   const conversationId = signal<string | null>(null);
@@ -36,6 +42,7 @@ async function renderChat(url: string, handset: boolean) {
       provideRouter([]),
       provideTranslateService(),
       { provide: ChatFacade, useValue: chatFacade },
+      { provide: ChatModelsFacade, useValue: chatModelsFacade },
       {
         provide: BreakpointObserver,
         useValue: { observe: () => of({ matches: handset, breakpoints: {} }) },
@@ -54,6 +61,7 @@ describe('ChatComponent', () => {
       expect(chatFacade.open).toHaveBeenLastCalledWith(CONVERSATION_ID),
     );
     expect(chatFacade.searchConversations).toHaveBeenCalledWith('');
+    expect(chatModelsFacade.load).toHaveBeenCalled();
     expect(
       screen.getAllByRole('navigation', { name: 'chat.conversations.label' }),
     ).not.toHaveLength(0);

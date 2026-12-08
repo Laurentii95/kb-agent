@@ -2,7 +2,11 @@ import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { render, screen } from '@testing-library/angular';
-import { ChatFacade, ChatMessage } from '#kb-agent/chat/data-access/chat';
+import {
+  ChatFacade,
+  ChatMessage,
+  ChatModelsFacade,
+} from '#kb-agent/chat/data-access/chat';
 import { ChatThreadComponent } from './chat-thread.component';
 
 const QUESTION: ChatMessage = {
@@ -29,6 +33,13 @@ async function renderThread(
           loadingMessages: signal(false).asReadonly(),
           pendingQuestion: signal(pendingQuestion).asReadonly(),
           conversationId: signal(null).asReadonly(),
+        },
+      },
+      {
+        provide: ChatModelsFacade,
+        useValue: {
+          models: signal([]).asReadonly(),
+          modelId: signal(null).asReadonly(),
         },
       },
     ],
