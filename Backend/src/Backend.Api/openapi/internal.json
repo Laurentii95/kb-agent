@@ -1666,6 +1666,72 @@
           }
         }
       }
+    },
+    "/api/internal/admin/audit-events/search": {
+      "post": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditEvents",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "default": "OccurredAtDesc",
+              "$ref": "#/components/schemas/AuditEventSort"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAuditEventsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchAuditEventsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1845,6 +1911,61 @@
             "$ref": "#/components/schemas/AskQuestionMessage"
           }
         }
+      },
+      "AuditAction": {
+        "enum": [
+          "TenantCreated",
+          "MembershipCreated",
+          "AccountLockedOut",
+          "PasswordReset",
+          "TwoFactorEnabled",
+          "TwoFactorDisabled",
+          "RecoveryCodesRenewed",
+          "CollectionCreated",
+          "CollectionUpdated",
+          "CollectionDeleted",
+          "GrantCreated",
+          "DocumentUploaded",
+          "DocumentRenamed",
+          "DocumentDeleted",
+          "LlmProviderKeySet",
+          "LlmProviderKeyRemoved",
+          "DefaultLlmModelChanged",
+          "EnabledLlmModelsChanged",
+          "UsageLimitChanged",
+          "InvitationCreated",
+          "InvitationRevoked",
+          "InvitationAccepted",
+          "MembershipRoleChanged",
+          "MembershipRemoved",
+          "OwnershipTransferred"
+        ]
+      },
+      "AuditActorType": {
+        "enum": [
+          "User",
+          "Integration",
+          "ExternalPrincipal",
+          "System"
+        ]
+      },
+      "AuditEntityType": {
+        "enum": [
+          "Tenant",
+          "Membership",
+          "User",
+          "Collection",
+          "CollectionGrant",
+          "Document",
+          "LlmProviderKey",
+          "Invitation"
+        ]
+      },
+      "AuditEventSort": {
+        "enum": [
+          "OccurredAtDesc",
+          "OccurredAtAsc"
+        ]
       },
       "ChangeMemberRoleRequest": {
         "required": [
@@ -2773,6 +2894,128 @@
           },
           "newPassword": {
             "type": "string"
+          }
+        }
+      },
+      "SearchAuditEventsItem": {
+        "required": [
+          "id",
+          "actorType",
+          "actorEmail",
+          "action",
+          "entityType",
+          "entityId",
+          "occurredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorType": {
+            "$ref": "#/components/schemas/AuditActorType"
+          },
+          "actorEmail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AuditAction"
+          },
+          "entityType": {
+            "$ref": "#/components/schemas/AuditEntityType"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SearchAuditEventsRequest": {
+        "required": [
+          "action",
+          "occurredFrom",
+          "occurredTo",
+          "search"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AuditAction"
+            }
+          },
+          "occurredFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "occurredTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "search": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SearchAuditEventsResponse": {
+        "required": [
+          "items",
+          "totalCount",
+          "offset",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchAuditEventsItem"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "offset": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -3966,6 +4209,9 @@
   "tags": [
     {
       "name": "Account"
+    },
+    {
+      "name": "Audit"
     },
     {
       "name": "Collections"

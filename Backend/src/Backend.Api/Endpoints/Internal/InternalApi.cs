@@ -1,5 +1,6 @@
 using Backend.Api.Endpoints.Common;
 using Backend.Api.Endpoints.Internal.Account;
+using Backend.Api.Endpoints.Internal.Audit;
 using Backend.Api.Endpoints.Internal.Collections;
 using Backend.Api.Endpoints.Internal.Conversations;
 using Backend.Api.Endpoints.Internal.Documents;
@@ -70,6 +71,7 @@ public static class InternalApi
         admin.MapUsageLimit();
         admin.MapTenantInvitations();
         admin.MapMembers();
+        admin.MapAudit();
 
         return api;
     }
