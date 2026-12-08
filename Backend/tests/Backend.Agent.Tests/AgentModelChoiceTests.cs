@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Backend.Application.Agent;
 using Backend.Domain.Agent;
+using Backend.Domain.Llm;
 using Backend.Testing;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -58,7 +59,52 @@ public sealed class AgentModelChoiceTests(PostgresFixture postgres) : IAsyncDisp
         host.LlmClient.Requests.Should().BeEmpty();
     }
 
-    private async Task<AgentHost> CreateHostWithTwoModelsAsync()
+    [Fact]
+    public async Task Answers_a_restricted_member_with_their_first_allowed_model()
+    {
+        var (owner, member, host) = await CreateMemberHostWithTwoModelsAsync();
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeModels(false, [], [LlmModelCategory.Advanced], []));
+        host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("Ninety days."));
+
+        var result = await host.AskAsync(Question);
+
+        result.Value.ModelId.Should().Be(TestLlmModels.Advanced);
+    }
+
+    [Fact]
+    public async Task Refuses_a_chosen_model_the_member_cannot_use()
+    {
+        var (owner, member, host) = await CreateMemberHostWithTwoModelsAsync();
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeModels(false, [], [LlmModelCategory.Fast], []));
+
+        var result = await host.AskForOutcomeAsync(Question, modelId: TestLlmModels.Advanced);
+
+        result.Error.Should().Be(AgentErrors.ModelUnavailable);
+        host.LlmClient.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Refuses_a_member_who_can_use_no_model()
+    {
+        var (owner, member, host) = await CreateMemberHostWithTwoModelsAsync();
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeModels(false, [LlmProvider.OpenAI], [], []));
+
+        var result = await host.AskForOutcomeAsync(Question);
+
+        result.Error.Should().Be(AgentErrors.NoModelAccess);
+        host.LlmClient.Requests.Should().BeEmpty();
+    }
+
+    private async Task<(TestUser Owner, TestUser Member, AgentHost Host)> CreateMemberHostWithTwoModelsAsync()
+    {
+        var owner = await CreateTenantWithTwoModelsAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        var host = new AgentHost(postgres, member, new FakeEmbeddingProvider());
+        _hosts.Add(host);
+        return (owner, member, host);
+    }
+
+    private async Task<TestUser> CreateTenantWithTwoModelsAsync()
     {
         var owner = await postgres.CreateTenantAsync();
         await AgentHost.ConfigureModelAsync(postgres, owner);
@@ -69,6 +115,12 @@ public sealed class AgentModelChoiceTests(PostgresFixture postgres) : IAsyncDisp
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
+        return owner;
+    }
+
+    private async Task<AgentHost> CreateHostWithTwoModelsAsync()
+    {
+        var owner = await CreateTenantWithTwoModelsAsync();
         var host = new AgentHost(postgres, owner, new FakeEmbeddingProvider());
         _hosts.Add(host);
         return host;

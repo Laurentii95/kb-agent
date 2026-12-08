@@ -192,6 +192,9 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>Der Agent kann nicht antworten: Der Arbeitsbereich hat kein Standardmodell eines Anbieters mit einem Schlüssel. Bitte einen Inhaber, sie in den Einstellungen der Sprachmodelle festzulegen.</value>
   </data>
+  <data name="agent.no_model_access" xml:space="preserve">
+    <value>Der Agent kann nicht antworten: Du darfst keines der Sprachmodelle des Arbeitsbereichs verwenden. Bitte einen Administrator, dir auf der Mitgliederseite Zugriff auf ein Modell zu geben.</value>
+  </data>
   <data name="agent.usage_limit_reached" xml:space="preserve">
     <value>Der Agent kann nicht antworten: Der Arbeitsbereich hat sein monatliches Ausgabenlimit für die Sprachmodelle erreicht. Bitte einen Administrator, es in den Einstellungen der Sprachmodelle zu erhöhen.</value>
   </data>

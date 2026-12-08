@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace Backend.Application.Llm.SearchLlmModels;
 
-/// <summary>Returns one page of the models the current user can use in the chat, marking the default model of the tenant.</summary>
+/// <summary>Returns one page of the models the current user can use in the chat, marking their default model.</summary>
 public sealed class SearchLlmModelsHandler : IRequestHandler<SearchLlmModelsQuery, Result<PagedResult<UsableLlmModelDto>>>
 {
     private readonly ICurrentUser _currentUser;
@@ -25,12 +25,12 @@ public sealed class SearchLlmModelsHandler : IRequestHandler<SearchLlmModelsQuer
 
     public async Task<Result<PagedResult<UsableLlmModelDto>>> Handle(SearchLlmModelsQuery request, CancellationToken cancellationToken)
     {
-        if (_currentUser is not { UserId: not null, TenantId: not null })
+        if (_currentUser is not { UserId: { } userId, TenantId: not null })
         {
             return AccountErrors.SessionInvalid;
         }
 
-        var models = await _dbContext.UsableLlmModelsAsync(_catalog.Models, cancellationToken);
+        var models = await _dbContext.AccessibleLlmModelsAsync(userId, _catalog.Models, cancellationToken);
         return Sort(models.Usable, request.Sort)
             .Select(model => new UsableLlmModelDto(
                 model.Id, model.Provider, model.DisplayName, model.Category, model.Id == models.DefaultModelId))
