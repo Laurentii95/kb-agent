@@ -982,6 +982,32 @@
           }
         }
       }
+    },
+    "admin-ui-roles": {
+      "projectType": "library",
+      "root": "libs/admin/ui/roles",
+      "sourceRoot": "libs/admin/ui/roles/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/ui/roles/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/ui/roles/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/ui/roles/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }

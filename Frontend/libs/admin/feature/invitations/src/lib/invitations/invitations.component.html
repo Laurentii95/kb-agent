@@ -85,10 +85,7 @@
               {{ 'admin.invitations.fields.role' | translate }}
             </th>
             <td mat-cell *matCellDef="let invitation">
-              @let role = roleBadge(invitation);
-              <kb-badge [tone]="role.tone" [icon]="role.icon">{{
-                'admin.invitations.roles.' + invitation.role | translate
-              }}</kb-badge>
+              <kb-role-badge [role]="invitation.role" />
             </td>
           </ng-container>
           <ng-container matColumnDef="status">

@@ -24,6 +24,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InvitationsFacade } from '#kb-agent/admin/data-access/invitations';
+import { ROLE_LABELS } from '#kb-agent/admin/ui/roles';
 import {
   INVITABLE_ROLES,
   INVITATION_FORM,
@@ -58,6 +59,7 @@ import {
 })
 export class InviteDialogComponent {
   protected readonly roles = INVITABLE_ROLES;
+  protected readonly roleLabels = ROLE_LABELS;
   protected readonly shaking = signal(false);
   protected readonly invitationForm;
 

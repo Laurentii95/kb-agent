@@ -29,7 +29,7 @@
       <mat-select [formField]="invitationForm.role">
         @for (role of roles; track role) {
           <mat-option [value]="role">{{
-            'admin.invitations.roles.' + role | translate
+            roleLabels[role] | translate
           }}</mat-option>
         }
       </mat-select>

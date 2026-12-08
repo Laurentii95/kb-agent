@@ -36,14 +36,11 @@ import {
   InvitationsQuery,
   InvitationStatus,
 } from '#kb-agent/admin/data-access/invitations';
+import { RoleBadgeComponent } from '#kb-agent/admin/ui/roles';
 import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { BadgeComponent } from '#kb-agent/shared/ui/badge';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
-import {
-  InvitationBadge,
-  ROLE_BADGES,
-  STATUS_BADGES,
-} from '../invitation-badges';
+import { InvitationBadge, STATUS_BADGES } from '../invitation-badges';
 import { InviteDialogComponent } from '../invite-dialog/invite-dialog.component';
 import { RevokeInvitationDialogComponent } from '../revoke-invitation-dialog/revoke-invitation-dialog.component';
 
@@ -97,6 +94,7 @@ const CREATED_SORTS: readonly [InvitationSort, InvitationSort] = [
     MatTable,
     MatTooltip,
     PageHeaderComponent,
+    RoleBadgeComponent,
     TranslatePipe,
   ],
   templateUrl: './invitations.component.html',
@@ -132,10 +130,6 @@ export class InvitationsComponent implements OnInit {
 
   protected statusBadge(invitation: Invitation): InvitationBadge {
     return STATUS_BADGES[invitation.status];
-  }
-
-  protected roleBadge(invitation: Invitation): InvitationBadge {
-    return ROLE_BADGES[invitation.role];
   }
 
   protected sortColumn(): string {

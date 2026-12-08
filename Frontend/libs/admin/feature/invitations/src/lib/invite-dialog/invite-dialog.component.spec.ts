@@ -59,7 +59,7 @@ describe('InviteDialogComponent', () => {
     fireEvent.click(screen.getByRole('combobox'));
     fireEvent.click(
       await screen.findByRole('option', {
-        name: 'admin.invitations.roles.Admin',
+        name: 'admin.roles.Admin',
       }),
     );
     fireEvent.click(screen.getByRole('button', SEND));
