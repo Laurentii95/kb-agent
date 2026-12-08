@@ -1,6 +1,6 @@
 /**
- * The route segments of the account pages; `confirmEmail` and `resetPassword` are also the pages the backend links
- * to in its emails.
+ * The route segments of the account pages; `confirmEmail`, `resetPassword` and `acceptInvitation` are also the pages
+ * the backend links to in its emails.
  */
 export const ACCOUNT_SEGMENTS = {
   home: '',
@@ -10,6 +10,7 @@ export const ACCOUNT_SEGMENTS = {
   confirmEmail: 'confirm-email',
   forgotPassword: 'forgot-password',
   resetPassword: 'reset-password',
+  acceptInvitation: 'accept-invitation',
 } as const;
 
 /**
@@ -23,4 +24,5 @@ export const ACCOUNT_PATHS = {
   confirmEmail: `/${ACCOUNT_SEGMENTS.confirmEmail}`,
   forgotPassword: `/${ACCOUNT_SEGMENTS.forgotPassword}`,
   resetPassword: `/${ACCOUNT_SEGMENTS.resetPassword}`,
+  acceptInvitation: `/${ACCOUNT_SEGMENTS.acceptInvitation}`,
 } as const;

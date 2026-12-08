@@ -1,3 +1,4 @@
+export { AcceptInvitationComponent } from './lib/accept-invitation/accept-invitation.component';
 export { ConfirmEmailComponent } from './lib/confirm-email/confirm-email.component';
 export { ForgotPasswordComponent } from './lib/forgot-password/forgot-password.component';
 export { LoginComponent } from './lib/login/login.component';

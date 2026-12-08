@@ -122,6 +122,17 @@
         "submit": "Bestätigen",
         "useRecoveryCode": "Wiederherstellungscode verwenden",
         "useAuthenticator": "Authenticator-App verwenden"
+      },
+      "acceptInvitation": {
+        "title": "Einladung",
+        "loading": "Die Einladung wird gelesen…",
+        "message": "{{workspace}} hat {{email}} eingeladen, dem Arbeitsbereich als {{role}} beizutreten.",
+        "expires": "Die Einladung läuft am {{date}} ab.",
+        "join": "Dem Arbeitsbereich beitreten",
+        "choosePassword": "Wählen Sie ein Passwort, um Ihr Konto zu erstellen.",
+        "createAndJoin": "Konto erstellen und beitreten",
+        "joined": "Sie sind dem Arbeitsbereich beigetreten. Melden Sie sich an, um zu beginnen.",
+        "invalid": "Dieser Einladungslink ist ungültig, abgelaufen oder wurde widerrufen. Bitten Sie den Administrator des Arbeitsbereichs um einen neuen."
       }
     },
     "profile": {

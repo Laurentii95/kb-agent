@@ -122,6 +122,17 @@
         "submit": "Verify",
         "useRecoveryCode": "Use a recovery code",
         "useAuthenticator": "Use the authenticator app"
+      },
+      "acceptInvitation": {
+        "title": "Invitation",
+        "loading": "Reading the invitation…",
+        "message": "{{workspace}} invited {{email}} to join the workspace as {{role}}.",
+        "expires": "The invitation expires on {{date}}.",
+        "join": "Join the workspace",
+        "choosePassword": "Choose a password to create your account.",
+        "createAndJoin": "Create the account and join",
+        "joined": "You joined the workspace. Sign in to start.",
+        "invalid": "This invitation link is not valid, has expired or was revoked. Ask the administrator of the workspace for a new one."
       }
     },
     "profile": {

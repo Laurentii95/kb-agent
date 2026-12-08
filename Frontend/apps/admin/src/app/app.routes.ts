@@ -116,5 +116,22 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: '',
+    loadComponent: () =>
+      import('#kb-agent/shared/feature/shell').then(
+        (module) => module.AuthLayoutComponent,
+      ),
+    children: [
+      {
+        path: ACCOUNT_SEGMENTS.acceptInvitation,
+        title: 'auth.account.acceptInvitation.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.AcceptInvitationComponent,
+          ),
+      },
+    ],
+  },
   { path: ANY_OTHER_PATH, redirectTo: '' },
 ];

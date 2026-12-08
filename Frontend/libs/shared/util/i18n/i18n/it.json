@@ -122,6 +122,17 @@
         "submit": "Verifica",
         "useRecoveryCode": "Usa un codice di recupero",
         "useAuthenticator": "Usa l'app di autenticazione"
+      },
+      "acceptInvitation": {
+        "title": "Invito",
+        "loading": "Lettura dell'invito…",
+        "message": "{{workspace}} ha invitato {{email}} a entrare nello spazio di lavoro come {{role}}.",
+        "expires": "L'invito scade il {{date}}.",
+        "join": "Entra nello spazio di lavoro",
+        "choosePassword": "Scegli una password per creare il tuo account.",
+        "createAndJoin": "Crea l'account ed entra",
+        "joined": "Ora fai parte dello spazio di lavoro. Accedi per iniziare.",
+        "invalid": "Questo link di invito non è valido, è scaduto o è stato revocato. Chiedine uno nuovo all'amministratore dello spazio di lavoro."
       }
     },
     "profile": {

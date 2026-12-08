@@ -1,0 +1,131 @@
+<kb-auth-card
+  icon="group_add"
+  [heading]="'auth.account.acceptInvitation.title' | translate"
+  [failures]="failures()"
+>
+  @switch (state()) {
+    @case ('loading') {
+      <p role="status" class="m-0 text-body-large">
+        {{ 'auth.account.acceptInvitation.loading' | translate }}
+      </p>
+    }
+    @case ('ready') {
+      @let current = invitation();
+      @if (current) {
+        <p class="m-0 text-body-large">
+          {{
+            'auth.account.acceptInvitation.message'
+              | translate
+                : {
+                    workspace: current.tenantName,
+                    email: current.email,
+                    role:
+                      ('auth.account.session.roles.' + current.role
+                      | translate),
+                  }
+          }}
+        </p>
+        <p class="m-0 text-body-medium text-on-surface-variant">
+          {{
+            'auth.account.acceptInvitation.expires'
+              | translate
+                : {
+                    date:
+                      (current.expiresAt
+                      | date: 'medium' : undefined : language()),
+                  }
+          }}
+        </p>
+        @if (current.accountExists) {
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="joining()"
+            (click)="join()"
+          >
+            {{ 'auth.account.acceptInvitation.join' | translate }}
+          </button>
+        } @else {
+          <p class="m-0 text-body-medium">
+            {{ 'auth.account.acceptInvitation.choosePassword' | translate }}
+          </p>
+          <form
+            class="flex flex-col gap-2"
+            novalidate
+            (submit)="createAccountAndJoin($event)"
+          >
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-icon matPrefix>lock</mat-icon>
+              <mat-label>{{
+                'auth.account.fields.password' | translate
+              }}</mat-label>
+              <input
+                matInput
+                type="password"
+                autocomplete="new-password"
+                [formField]="passwordForm.password"
+              />
+              <mat-hint>{{
+                'auth.account.validation.passwordPolicy' | translate
+              }}</mat-hint>
+              @let passwordError = passwordForm.password().errors()[0];
+              @if (passwordError) {
+                <mat-error>{{
+                  passwordError.kind === serverError
+                    ? passwordError.message
+                    : (passwordError.message ?? '' | translate)
+                }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-icon matPrefix>lock</mat-icon>
+              <mat-label>{{
+                'auth.account.fields.confirmPassword' | translate
+              }}</mat-label>
+              <input
+                matInput
+                type="password"
+                autocomplete="new-password"
+                [formField]="passwordForm.confirmPassword"
+              />
+              @let confirmPasswordError =
+                passwordForm.confirmPassword().errors()[0];
+              @if (confirmPasswordError) {
+                <mat-error>{{
+                  confirmPasswordError.kind === serverError
+                    ? confirmPasswordError.message
+                    : (confirmPasswordError.message ?? '' | translate)
+                }}</mat-error>
+              }
+            </mat-form-field>
+            <button
+              matButton="filled"
+              type="submit"
+              [disabled]="passwordForm().submitting()"
+            >
+              {{ 'auth.account.acceptInvitation.createAndJoin' | translate }}
+            </button>
+          </form>
+        }
+      }
+    }
+    @case ('joined') {
+      <p role="status" class="m-0 text-body-large">
+        {{ 'auth.account.acceptInvitation.joined' | translate }}
+      </p>
+      <a matButton="filled" [routerLink]="paths.login">{{
+        'auth.account.login.submit' | translate
+      }}</a>
+    }
+    @case ('invalid') {
+      <p class="m-0 text-body-large">
+        {{ 'auth.account.acceptInvitation.invalid' | translate }}
+      </p>
+    }
+  }
+  <ng-container kbAuthCardLinks>
+    <a [routerLink]="paths.login">{{
+      'auth.account.backToLogin' | translate
+    }}</a>
+  </ng-container>
+</kb-auth-card>
