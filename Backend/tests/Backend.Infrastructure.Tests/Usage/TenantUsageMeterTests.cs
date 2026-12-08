@@ -1,5 +1,7 @@
 using AwesomeAssertions;
 using Backend.Application.Llm;
+using Backend.Domain.Agent;
+using Backend.Domain.Common;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.Usage;
 using Backend.Testing;
@@ -24,7 +26,7 @@ public sealed class TenantUsageMeterTests(PostgresFixture postgres)
 
         var reservation = await ReserveAsync(owner, 1_000_000m);
 
-        reservation.Should().Be(new TenantUsageReservation(new DateOnly(2026, 12, 1), 1_000_000m));
+        reservation.Should().BeEquivalentTo(new { Month = new DateOnly(2026, 12, 1), CostUsd = 1_000_000m });
         (await SpentAsync(owner)).Should().Be(1_000_000m);
     }
 
@@ -153,18 +155,102 @@ public sealed class TenantUsageMeterTests(PostgresFixture postgres)
         (await SpentAsync(owner)).Should().Be(1m);
     }
 
+    [Fact]
+    public async Task Refuses_a_cost_that_would_exceed_the_limit_of_the_member_without_charging_the_tenant()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeUsageLimit(5m));
+        await ReserveAsync(member, 4m);
+
+        var result = await TryReserveAsync(member, 2m);
+
+        result.Error.Should().Be(AgentErrors.MemberUsageLimitReached);
+        (await SpentAsync(owner)).Should().Be(4m);
+        (await MemberSpentAsync(owner)).Should().Equal(4m);
+    }
+
+    [Fact]
+    public async Task Refuses_with_the_tenant_limit_first()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await SetLimitAsync(owner, 1m);
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeUsageLimit(1m));
+
+        var result = await TryReserveAsync(member, 2m);
+
+        result.Error.Should().Be(AgentErrors.UsageLimitReached);
+    }
+
+    [Fact]
+    public async Task Ignores_a_limit_stored_for_the_owner()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await postgres.SetMemberLlmAccessAsync(owner, owner.Id, access => access.ChangeUsageLimit(0m));
+
+        var reservation = await ReserveAsync(owner, 3m);
+
+        reservation.Should().NotBeNull();
+        (await CheckRemainingAsync(owner)).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Replaces_the_reserved_cost_of_the_member_with_the_real_one()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        var reservation = await ReserveAsync(member, 4m);
+
+        await using (var context = postgres.CreateDbContext(member))
+        {
+            await Meter(context, member).SettleAsync(reservation!, 0.5m, TestContext.Current.CancellationToken);
+        }
+
+        (await MemberSpentAsync(owner)).Should().Equal(0.5m);
+    }
+
+    [Fact]
+    public async Task Tells_that_the_member_reached_their_limit()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeUsageLimit(2m));
+        await ReserveAsync(member, 2m);
+
+        var result = await CheckRemainingAsync(member);
+
+        result.Error.Should().Be(AgentErrors.MemberUsageLimitReached);
+    }
+
     private TenantUsageMeter Meter(AppDbContext context, TestUser user) => new(context, user, _clock);
 
     private async Task<TenantUsageReservation?> ReserveAsync(TestUser user, decimal costUsd)
+    {
+        var result = await TryReserveAsync(user, costUsd);
+        return result.IsSuccess ? result.Value : null;
+    }
+
+    private async Task<Result<TenantUsageReservation>> TryReserveAsync(TestUser user, decimal costUsd)
     {
         await using var context = postgres.CreateDbContext(user);
         return await Meter(context, user).TryReserveAsync(costUsd, TestContext.Current.CancellationToken);
     }
 
-    private async Task<bool> HasRemainingAsync(TestUser user)
+    private async Task<bool> HasRemainingAsync(TestUser user) => (await CheckRemainingAsync(user)).IsSuccess;
+
+    private async Task<Result> CheckRemainingAsync(TestUser user)
     {
         await using var context = postgres.CreateDbContext(user);
-        return await Meter(context, user).HasRemainingAsync(TestContext.Current.CancellationToken);
+        return await Meter(context, user).CheckRemainingAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<List<decimal>> MemberSpentAsync(TestUser owner)
+    {
+        await using var context = postgres.CreateDbContext(owner);
+        return await context.MemberMonthlyUsages
+            .Join(context.Memberships.Where(membership => membership.UserId != owner.Id), usage => usage.MembershipId, membership => membership.Id, (usage, _) => usage.CostUsd)
+            .ToListAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task SetLimitAsync(TestUser owner, decimal limitUsd)

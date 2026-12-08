@@ -15,7 +15,7 @@ namespace Backend.Agent;
 /// Answers the questions of the current user with the chosen model, or their default model, when they can use it, which calls the
 /// tools in a loop until it answers or the step limit is reached. Before a step that would exceed the token budget, or
 /// when the model flags the request as expensive, the loop pauses until the user confirms the cost. A request is refused
-/// once the tenant reached its usage limit, before it starts or before a step that would exceed it.
+/// once the tenant or the user reached their usage limit, before it starts or before a step that would exceed it.
 /// </summary>
 public sealed class AgentLoop : IAgent
 {
@@ -102,9 +102,9 @@ public sealed class AgentLoop : IAgent
             return AgentErrors.ModelUnavailable;
         }
 
-        if (!await _usageMeter.HasRemainingAsync(cancellationToken))
+        if (await _usageMeter.CheckRemainingAsync(cancellationToken) is { IsSuccess: false } remaining)
         {
-            return AgentErrors.UsageLimitReached;
+            return remaining.Error;
         }
 
         await _checkpoints.DeleteExpiredAsync(_timeProvider.GetUtcNow(), cancellationToken);
@@ -181,18 +181,18 @@ public sealed class AgentLoop : IAgent
             var answerNow = run.Request.Steps.Count >= _options.MaxSteps - 1 || projected > _options.MaxTokenBudget;
             var response = await _modelCaller.CallAsync(
                 run.Request, run.Messages, model, answerNow ? _answerOptions : _toolOptions, cancellationToken);
-            if (response is null)
+            if (!response.IsSuccess)
             {
-                return AgentErrors.UsageLimitReached;
+                return response.Error;
             }
 
-            var calls = response.Messages.SelectMany(message => message.Contents).OfType<FunctionCallContent>().ToList();
+            var calls = response.Value.Messages.SelectMany(message => message.Contents).OfType<FunctionCallContent>().ToList();
             if (answerNow || calls.Count == 0)
             {
-                return new AgentOutcome.Answered(Answer(run, response.Text));
+                return new AgentOutcome.Answered(Answer(run, response.Value.Text));
             }
 
-            run.Messages.AddRange(response.Messages);
+            run.Messages.AddRange(response.Value.Messages);
             if (!run.Confirmed && calls.Any(call => call.Name == ExpensiveRequestFlag.Name))
             {
                 return Pause(run, model, AgentConfirmationReason.ExpensiveRequest);
