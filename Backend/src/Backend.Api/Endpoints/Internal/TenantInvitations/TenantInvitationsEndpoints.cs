@@ -9,6 +9,8 @@ public static class TenantInvitationsEndpoints
     {
         var group = admin.MapGroup("/invitations").WithTags("TenantInvitations");
 
+        group.MapPost("/search", SearchInvitations.HandleAsync).WithName(nameof(SearchInvitations));
         group.MapPost("/", CreateInvitation.HandleAsync).WithName(nameof(CreateInvitation));
+        group.MapPost("/{id:guid}/revoke", RevokeInvitation.HandleAsync).WithName(nameof(RevokeInvitation));
     }
 }
