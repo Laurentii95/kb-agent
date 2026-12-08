@@ -13,10 +13,12 @@ import { SchemaShape, toSchemaShape } from './schema-shape';
 export interface OperationSchemas {
   request?: z.ZodType;
   response?: z.ZodType;
+  accepted?: z.ZodType;
 }
 
 const JSON_MEDIA_TYPE = 'application/json';
 const SUCCESS_STATUS_PREFIX = '2';
+const ACCEPTED_STATUS = '202';
 
 /**
  * Compares the hand-written schemas of the operations of one tag with the OpenAPI document.
@@ -70,9 +72,11 @@ function operationMismatches(
   operation: OpenApiOperation,
   schemas: OperationSchemas,
 ): string[] {
-  const successResponse = Object.entries(operation.responses).find(([status]) =>
-    status.startsWith(SUCCESS_STATUS_PREFIX),
+  const successResponse = Object.entries(operation.responses).find(
+    ([status]) =>
+      status.startsWith(SUCCESS_STATUS_PREFIX) && status !== ACCEPTED_STATUS,
   )?.[1];
+  const acceptedResponse = operation.responses[ACCEPTED_STATUS];
   return [
     ...roleMismatches(
       document,
@@ -85,6 +89,12 @@ function operationMismatches(
       `${operationId} response`,
       successResponse?.content?.[JSON_MEDIA_TYPE]?.schema,
       schemas.response,
+    ),
+    ...roleMismatches(
+      document,
+      `${operationId} accepted response`,
+      acceptedResponse?.content?.[JSON_MEDIA_TYPE]?.schema,
+      schemas.accepted,
     ),
   ];
 }

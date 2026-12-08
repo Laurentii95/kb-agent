@@ -186,6 +186,9 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>L'agente non può rispondere: il workspace non ha un modello predefinito di un provider con una chiave. Chiedi a un proprietario di impostarli nelle impostazioni dei modelli linguistici.</value>
   </data>
+  <data name="agent.confirmation_not_found" xml:space="preserve">
+    <value>La conferma del costo non è più valida: fai di nuovo la domanda.</value>
+  </data>
   <data name="conversations.question_invalid" xml:space="preserve">
     <value>Inserisci una domanda di al massimo 4000 caratteri.</value>
   </data>

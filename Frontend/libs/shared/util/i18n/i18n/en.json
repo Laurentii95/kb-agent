@@ -321,6 +321,14 @@
         "confirm": "Delete"
       }
     },
+    "costConfirmation": {
+      "title": "Estimated cost",
+      "expensiveRequest": "Answering this question requires going through many documents. It can cost up to {{estimated}}.",
+      "tokenBudgetReached": "Answering this question needs more work than usual. It has cost {{spent}} so far, and can cost up to {{estimated}} in total.",
+      "billing": "The provider of the model charges the cost to the workspace.",
+      "cancel": "Cancel",
+      "confirm": "Continue"
+    },
     "thread": {
       "label": "Messages",
       "empty": "Ask a question about your documents.",

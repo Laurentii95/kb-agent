@@ -1,13 +1,26 @@
 import { signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { ChatFacade } from '#kb-agent/chat/data-access/chat';
+import { of } from 'rxjs';
+import {
+  ChatCostConfirmation,
+  ChatFacade,
+} from '#kb-agent/chat/data-access/chat';
+import { CostConfirmationDialogComponent } from '../cost-confirmation-dialog/cost-confirmation-dialog.component';
 import { QuestionFormComponent } from './question-form.component';
 
 const CONVERSATION_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a01';
 const QUESTION = 'chat.question.label';
 const SEND = { name: 'chat.question.send' };
+
+const CONFIRMATION: ChatCostConfirmation = {
+  agentRequestId: '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a31',
+  reason: 'ExpensiveRequest',
+  spentCostUsd: 0.01,
+  estimatedCostUsd: 1.5,
+};
 
 function fakeChatFacade() {
   const conversationId = signal<string | null>(null);
@@ -16,17 +29,28 @@ function fakeChatFacade() {
     pendingQuestion: signal<string | null>(null).asReadonly(),
     ask: vi.fn<ChatFacade['ask']>(() => {
       conversationId.set(CONVERSATION_ID);
-      return Promise.resolve(CONVERSATION_ID);
+      return Promise.resolve({
+        kind: 'answered',
+        conversationId: CONVERSATION_ID,
+      });
     }),
   };
 }
 
-async function renderForm(chatFacade: ReturnType<typeof fakeChatFacade>) {
+function fakeDialog(confirmed: boolean) {
+  return { open: vi.fn(() => ({ afterClosed: () => of(confirmed) })) };
+}
+
+async function renderForm(
+  chatFacade: ReturnType<typeof fakeChatFacade>,
+  dialog = fakeDialog(true),
+) {
   await render(QuestionFormComponent, {
     providers: [
       provideRouter([]),
       provideTranslateService(),
       { provide: ChatFacade, useValue: chatFacade },
+      { provide: MatDialog, useValue: dialog },
     ],
   });
 }
@@ -53,8 +77,49 @@ describe('QuestionFormComponent', () => {
     await vi.waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(`/chat/${CONVERSATION_ID}`),
     );
-    expect(chatFacade.ask).toHaveBeenCalledWith('Notice period?');
+    expect(chatFacade.ask).toHaveBeenCalledWith('Notice period?', null);
     expect(question().value).toBe('');
+  });
+
+  it('asks again with the confirmed request once the user confirms the cost', async () => {
+    const chatFacade = fakeChatFacade();
+    chatFacade.ask.mockResolvedValueOnce({
+      kind: 'confirmationRequired',
+      confirmation: CONFIRMATION,
+    });
+    const dialog = fakeDialog(true);
+    await renderForm(chatFacade, dialog);
+    vi.spyOn(Router.prototype, 'navigateByUrl').mockResolvedValue(true);
+
+    typeQuestion('Summarize all the documents.');
+    fireEvent.click(screen.getByRole('button', SEND));
+
+    await vi.waitFor(() =>
+      expect(chatFacade.ask).toHaveBeenLastCalledWith(
+        'Summarize all the documents.',
+        CONFIRMATION.agentRequestId,
+      ),
+    );
+    expect(dialog.open).toHaveBeenCalledWith(CostConfirmationDialogComponent, {
+      data: CONFIRMATION,
+    });
+  });
+
+  it('gives the question back when the user does not confirm the cost', async () => {
+    const chatFacade = fakeChatFacade();
+    chatFacade.ask.mockResolvedValueOnce({
+      kind: 'confirmationRequired',
+      confirmation: CONFIRMATION,
+    });
+    await renderForm(chatFacade, fakeDialog(false));
+
+    typeQuestion('Summarize all the documents.');
+    fireEvent.click(screen.getByRole('button', SEND));
+
+    await vi.waitFor(() =>
+      expect(question().value).toBe('Summarize all the documents.'),
+    );
+    expect(chatFacade.ask).toHaveBeenCalledOnce();
   });
 
   it('does not ask on Shift+Enter', async () => {

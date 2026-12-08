@@ -9,12 +9,14 @@ public interface IAgent
     /// <summary>
     /// Answers a question of the current user from the documents they can read, citing them, with the default model of
     /// the active tenant, continuing the conversation of the earlier turns; the tokens used and the documents accessed
-    /// are recorded.
+    /// are recorded. A request that would exceed the token budget, or that is expensive from the start, pauses until the
+    /// user confirms its cost, and then resumes where it stopped.
     /// </summary>
     /// <param name="history">The earlier turns of the conversation, oldest first; only the most recent ones are sent to the model.</param>
     /// <param name="question">The question of the user.</param>
+    /// <param name="confirmedAgentRequestId">The paused request of the same question whose cost the user confirmed; <see langword="null"/> for a new request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The answer, or why the agent cannot answer.</returns>
-    public Task<Result<AgentAnswer>> AskAsync(
-        IReadOnlyList<ConversationTurn> history, string question, CancellationToken cancellationToken);
+    /// <returns>The answer or the cost to confirm, or why the agent cannot answer.</returns>
+    public Task<Result<AgentOutcome>> AskAsync(
+        IReadOnlyList<ConversationTurn> history, string question, Guid? confirmedAgentRequestId, CancellationToken cancellationToken);
 }

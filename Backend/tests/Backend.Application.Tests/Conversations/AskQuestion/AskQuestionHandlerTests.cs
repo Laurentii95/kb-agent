@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Backend.Application.Agent;
 using Backend.Application.Common.Paging;
 using Backend.Application.Conversations.AskQuestion;
 using Backend.Application.Conversations.SearchConversations;
@@ -32,13 +33,13 @@ public sealed class AskQuestionHandlerTests(PostgresFixture postgres) : IAsyncDi
 
         var result = await Caller.SendAsAsync(owner, new AskQuestionCommand(null, $"  {Question}  "));
 
-        result.Value.Should().BeEquivalentTo(new
+        result.Turn().Should().BeEquivalentTo(new
         {
             Title = Question,
             Question = new { Role = ConversationMessageRole.User, Content = Question, Hidden = false },
             Answer = new { Role = ConversationMessageRole.Assistant, Content = "Ninety days.", Hidden = false },
         });
-        (await StoredMessagesAsync(owner, result.Value.ConversationId)).Should().Equal(
+        (await StoredMessagesAsync(owner, result.Turn().ConversationId)).Should().Equal(
             (ConversationMessageRole.User, Question, false),
             (ConversationMessageRole.Assistant, "Ninety days.", true));
     }
@@ -51,7 +52,7 @@ public sealed class AskQuestionHandlerTests(PostgresFixture postgres) : IAsyncDi
 
         var result = await Caller.SendAsAsync(owner, new AskQuestionCommand(null, new string('q', Conversation.TitleMaxLength + 50)));
 
-        result.Value.Title.Should().Be(new string('q', Conversation.TitleMaxLength));
+        result.Turn().Title.Should().Be(new string('q', Conversation.TitleMaxLength));
     }
 
     [Fact]
@@ -68,7 +69,7 @@ public sealed class AskQuestionHandlerTests(PostgresFixture postgres) : IAsyncDi
 
         var result = await Caller.SendAsAsync(owner, new AskQuestionCommand(conversation.Id, Question));
 
-        result.Value.ConversationId.Should().Be(conversation.Id);
+        result.Turn().ConversationId.Should().Be(conversation.Id);
         _host.LlmClient.Requests[0].Messages.Skip(1).Select(message => (message.Role, message.Text)).Should().Equal(
             (ChatRole.User, "Who signed it?"), (ChatRole.Assistant, "Anna."), (ChatRole.User, Question));
         (await StoredMessagesAsync(owner, conversation.Id)).Should().HaveCount(6);
@@ -83,6 +84,35 @@ public sealed class AskQuestionHandlerTests(PostgresFixture postgres) : IAsyncDi
 
         result.Error.Should().Be(AgentErrors.ModelUnavailable);
         (await Caller.SendAsAsync(owner, new SearchConversationsQuery(null, new PageRequest(0, 10)))).Value.TotalCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Stores_nothing_while_the_agent_waits_for_the_confirmation_of_the_cost()
+    {
+        var owner = await CreateOwnerAsync();
+        _host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.ToolCall("flagExpensiveRequest", "{}"));
+
+        var result = await Caller.SendAsAsync(owner, new AskQuestionCommand(null, Question));
+
+        result.Value.Should().BeOfType<AskQuestionOutcome.ConfirmationRequired>()
+            .Which.Confirmation.Reason.Should().Be(AgentConfirmationReason.ExpensiveRequest);
+        (await Caller.SendAsAsync(owner, new SearchConversationsQuery(null, new PageRequest(0, 10)))).Value.TotalCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Stores_the_turn_once_the_confirmed_request_answers()
+    {
+        var owner = await CreateOwnerAsync();
+        _host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.ToolCall("flagExpensiveRequest", "{}"));
+        _host.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("Ninety days."));
+        var paused = await Caller.SendAsAsync(owner, new AskQuestionCommand(null, Question));
+        var agentRequestId = paused.Value.Should().BeOfType<AskQuestionOutcome.ConfirmationRequired>().Which.Confirmation.AgentRequestId;
+
+        var result = await Caller.SendAsAsync(owner, new AskQuestionCommand(null, Question, agentRequestId));
+
+        (await StoredMessagesAsync(owner, result.Turn().ConversationId)).Should().Equal(
+            (ConversationMessageRole.User, Question, false),
+            (ConversationMessageRole.Assistant, "Ninety days.", true));
     }
 
     [Fact]

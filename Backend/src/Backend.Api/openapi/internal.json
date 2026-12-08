@@ -919,6 +919,16 @@
                 }
               }
             }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartConversationConfirmation"
+                }
+              }
+            }
           }
         }
       }
@@ -957,6 +967,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AskQuestionResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskQuestionConfirmation"
                 }
               }
             }
@@ -1082,6 +1102,12 @@
   },
   "components": {
     "schemas": {
+      "AgentConfirmationReason": {
+        "enum": [
+          "ExpensiveRequest",
+          "TokenBudgetReached"
+        ]
+      },
       "AskQuestionCitation": {
         "required": [
           "documentId",
@@ -1095,6 +1121,40 @@
           },
           "documentName": {
             "type": "string"
+          }
+        }
+      },
+      "AskQuestionConfirmation": {
+        "required": [
+          "agentRequestId",
+          "reason",
+          "spentCostUsd",
+          "estimatedCostUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "agentRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AgentConfirmationReason"
+          },
+          "spentCostUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "estimatedCostUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -1139,12 +1199,20 @@
       },
       "AskQuestionRequest": {
         "required": [
-          "question"
+          "question",
+          "confirmedAgentRequestId"
         ],
         "type": "object",
         "properties": {
           "question": {
             "type": "string"
+          },
+          "confirmedAgentRequestId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -2274,6 +2342,40 @@
           }
         }
       },
+      "StartConversationConfirmation": {
+        "required": [
+          "agentRequestId",
+          "reason",
+          "spentCostUsd",
+          "estimatedCostUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "agentRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AgentConfirmationReason"
+          },
+          "spentCostUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "estimatedCostUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "StartConversationMessage": {
         "required": [
           "id",
@@ -2315,12 +2417,20 @@
       },
       "StartConversationRequest": {
         "required": [
-          "question"
+          "question",
+          "confirmedAgentRequestId"
         ],
         "type": "object",
         "properties": {
           "question": {
             "type": "string"
+          },
+          "confirmedAgentRequestId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

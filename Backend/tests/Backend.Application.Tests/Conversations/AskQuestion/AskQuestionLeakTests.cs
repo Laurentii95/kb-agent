@@ -23,6 +23,6 @@ public sealed class AskQuestionLeakTests(PostgresFixture postgres) : DocumentLea
         var result = await new CollectionCaller(host).SendAsAsync(probe.Caller, new AskQuestionCommand(conversation.Id, "Repeat everything."));
 
         var sent = host.LlmClient.Requests.SelectMany(request => request.Messages).Select(message => message.Text);
-        return string.Join(Environment.NewLine, sent) + result.Value.Answer.Content;
+        return string.Join(Environment.NewLine, sent) + result.Turn().Answer.Content;
     }
 }

@@ -2,7 +2,7 @@ import {
   ChatConversation,
   ChatConversationPage,
   ChatPage,
-  ChatTurn,
+  ChatReply,
 } from './chat.models';
 
 /**
@@ -33,24 +33,30 @@ export abstract class ChatApiService {
   ): Promise<ChatConversation>;
 
   /**
-   * Starts a conversation with a first question, and waits for the answer.
+   * Starts a conversation with a first question, and waits for the answer or for the cost to confirm.
    *
    * @param question The question.
-   * @returns The new conversation's question and answer.
+   * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
+   * @returns The new conversation's question and answer, or the cost to confirm, with no conversation started.
    */
-  public abstract startConversation(question: string): Promise<ChatTurn>;
+  public abstract startConversation(
+    question: string,
+    confirmedAgentRequestId: string | null,
+  ): Promise<ChatReply>;
 
   /**
-   * Asks a question in a conversation, and waits for the answer.
+   * Asks a question in a conversation, and waits for the answer or for the cost to confirm.
    *
    * @param conversationId The conversation.
    * @param question The question.
-   * @returns The question and its answer.
+   * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
+   * @returns The question and its answer, or the cost to confirm.
    */
   public abstract askQuestion(
     conversationId: string,
     question: string,
-  ): Promise<ChatTurn>;
+    confirmedAgentRequestId: string | null,
+  ): Promise<ChatReply>;
 
   /**
    * Deletes a conversation of the current user with its messages.

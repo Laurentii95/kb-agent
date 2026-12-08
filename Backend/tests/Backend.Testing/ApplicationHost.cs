@@ -3,6 +3,7 @@ using Backend.Agent;
 using Backend.Application;
 using Backend.Application.Common.Abstractions;
 using Backend.Application.Common.Jobs;
+using Backend.Infrastructure.Agent;
 using Backend.Infrastructure.Identity;
 using Backend.Infrastructure.Ingestion;
 using Backend.Infrastructure.Llm;
@@ -96,6 +97,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         services.AddSingleton<IEmbeddingProvider>(jobEmbeddings ?? new FakeEmbeddingProvider());
         services.AddRetrieval();
         services.AddAgent();
+        services.AddAgentCheckpoints();
         if (seaweedFs is not null)
         {
             services.AddObjectStorage();

@@ -13,7 +13,8 @@ public static class AskQuestion
 {
     /// <summary>The question.</summary>
     /// <param name="Question">The question to the agent.</param>
-    public sealed record Request(string Question);
+    /// <param name="ConfirmedAgentRequestId">The paused request of the same question whose cost the caller confirmed; null for a new question.</param>
+    public sealed record Request(string Question, Guid? ConfirmedAgentRequestId);
 
     /// <summary>The question added to the conversation, with the answer of the agent.</summary>
     /// <param name="ConversationId">The conversation.</param>
@@ -37,6 +38,13 @@ public static class AskQuestion
         IReadOnlyList<Citation> Citations,
         DateTimeOffset CreatedAt);
 
+    /// <summary>A request to the agent paused until the caller confirms its cost; nothing was added to the conversation.</summary>
+    /// <param name="AgentRequestId">The paused request, to send back with the same question to confirm the cost.</param>
+    /// <param name="Reason">Why the agent paused.</param>
+    /// <param name="SpentCostUsd">The cost of the tokens used so far, estimated in US dollars.</param>
+    /// <param name="EstimatedCostUsd">The highest cost of the whole request once confirmed, estimated in US dollars.</param>
+    public sealed record Confirmation(Guid AgentRequestId, AgentConfirmationReason Reason, decimal SpentCostUsd, decimal EstimatedCostUsd);
+
     /// <summary>A document an answer cites.</summary>
     /// <param name="DocumentId">The document.</param>
     /// <param name="DocumentName">The name of the document.</param>
@@ -48,13 +56,29 @@ public static class AskQuestion
     /// <param name="sender">Sends the command.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The new turn; the invalid fields; not found; a failure when the tenant has no usable model.</returns>
-    public static async Task<Results<Ok<Response>, ProblemHttpResult>> HandleAsync(
+    /// <returns>
+    /// The new turn; the cost to confirm before the agent goes on; the invalid fields; not found, also for a confirmed
+    /// request that is not paused; a failure when the tenant has no usable model.
+    /// </returns>
+    public static async Task<Results<Ok<Response>, Accepted<Confirmation>, ProblemHttpResult>> HandleAsync(
         Guid id, Request request, ISender sender, HttpContext httpContext, CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new AskQuestionCommand(id, request.Question), cancellationToken);
-        return result.IsSuccess ? TypedResults.Ok(ToResponse(result.Value)) : ErrorResults.Problem(result.Error, httpContext);
+        var result = await sender.Send(new AskQuestionCommand(id, request.Question, request.ConfirmedAgentRequestId), cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return ErrorResults.Problem(result.Error, httpContext);
+        }
+
+        return result.Value switch
+        {
+            AskQuestionOutcome.Answered answered => TypedResults.Ok(ToResponse(answered.Turn)),
+            AskQuestionOutcome.ConfirmationRequired paused => TypedResults.Accepted((string?)null, ToConfirmation(paused.Confirmation)),
+            _ => throw new InvalidOperationException("The question produced an unknown outcome."),
+        };
     }
+
+    private static Confirmation ToConfirmation(AgentConfirmation confirmation) =>
+        new(confirmation.AgentRequestId, confirmation.Reason, confirmation.SpentCostUsd, confirmation.EstimatedCostUsd);
 
     private static Response ToResponse(ConversationTurnDto turn) =>
         new(turn.ConversationId, turn.Title, ToMessage(turn.Question), ToMessage(turn.Answer));

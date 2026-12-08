@@ -3,6 +3,7 @@ import {
   INTERNAL_API_DOCUMENT,
 } from '#kb-agent/shared/util/api-contract';
 import {
+  ASK_QUESTION_CONFIRMATION_RESPONSE,
   ASK_QUESTION_REQUEST,
   ASK_QUESTION_RESPONSE,
 } from './schemas/ask-question.schema';
@@ -12,6 +13,7 @@ import {
   SEARCH_CONVERSATIONS_RESPONSE,
 } from './schemas/search-conversations.schema';
 import {
+  START_CONVERSATION_CONFIRMATION_RESPONSE,
   START_CONVERSATION_REQUEST,
   START_CONVERSATION_RESPONSE,
 } from './schemas/start-conversation.schema';
@@ -28,10 +30,12 @@ describe('Conversations contract', () => {
         StartConversation: {
           request: START_CONVERSATION_REQUEST,
           response: START_CONVERSATION_RESPONSE,
+          accepted: START_CONVERSATION_CONFIRMATION_RESPONSE,
         },
         AskQuestion: {
           request: ASK_QUESTION_REQUEST,
           response: ASK_QUESTION_RESPONSE,
+          accepted: ASK_QUESTION_CONFIRMATION_RESPONSE,
         },
         DeleteConversation: {},
       }),

@@ -186,6 +186,9 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>El agente no puede responder: el espacio de trabajo no tiene un modelo predeterminado de un proveedor con una clave. Pide a un propietario que los configure en la configuración de los modelos de lenguaje.</value>
   </data>
+  <data name="agent.confirmation_not_found" xml:space="preserve">
+    <value>La confirmación del coste ya no es válida: vuelve a hacer la pregunta.</value>
+  </data>
   <data name="conversations.question_invalid" xml:space="preserve">
     <value>Introduce una pregunta de 4000 caracteres como máximo.</value>
   </data>

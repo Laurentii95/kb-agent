@@ -1,13 +1,18 @@
 import { Injectable } from '@angular/core';
-import { ChatApiService, ChatPage } from '#kb-agent/chat/data-access/chat';
+import * as z from 'zod';
+import {
+  ChatApiService,
+  ChatPage,
+  ChatReply,
+} from '#kb-agent/chat/data-access/chat';
 import {
   BackendHttpService,
   NO_CONTENT,
 } from '#kb-agent/shared/data-access/http';
 import {
+  ASK_QUESTION_CONFIRMATION_RESPONSE,
   ASK_QUESTION_RESPONSE,
   AskQuestionRequest,
-  AskQuestionResponse,
 } from './schemas/ask-question.schema';
 import {
   GET_CONVERSATION_RESPONSE,
@@ -20,13 +25,23 @@ import {
   SearchConversationsResponse,
 } from './schemas/search-conversations.schema';
 import {
+  START_CONVERSATION_CONFIRMATION_RESPONSE,
   START_CONVERSATION_RESPONSE,
   StartConversationRequest,
-  StartConversationResponse,
 } from './schemas/start-conversation.schema';
 
 const CONVERSATIONS_ROUTE_GROUP = '/conversations';
 const MOST_RECENT_FIRST: ConversationSort = 'UpdatedAtDesc';
+
+const START_CONVERSATION_REPLY = z.union([
+  START_CONVERSATION_RESPONSE,
+  START_CONVERSATION_CONFIRMATION_RESPONSE,
+]);
+
+const ASK_QUESTION_REPLY = z.union([
+  ASK_QUESTION_RESPONSE,
+  ASK_QUESTION_CONFIRMATION_RESPONSE,
+]);
 
 /**
  * Calls the endpoints of the backend conversations route group: the backend of the chat over the internal API.
@@ -71,31 +86,42 @@ export class ConversationsApiService
   }
 
   /**
-   * Starts a conversation with a first question, and waits for the answer.
+   * Starts a conversation with a first question, and waits for the answer or for the cost to confirm.
    *
    * @param question The question.
-   * @returns The new conversation's question and answer.
+   * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
+   * @returns The new conversation's question and answer, or the cost to confirm, with no conversation started.
    */
-  public startConversation(
+  public async startConversation(
     question: string,
-  ): Promise<StartConversationResponse> {
-    const request: StartConversationRequest = { question };
-    return this.post('', request, START_CONVERSATION_RESPONSE);
+    confirmedAgentRequestId: string | null,
+  ): Promise<ChatReply> {
+    const request: StartConversationRequest = {
+      question,
+      confirmedAgentRequestId,
+    };
+    return this._replyOf(
+      await this.post('', request, START_CONVERSATION_REPLY),
+    );
   }
 
   /**
-   * Asks a question in a conversation of the signed-in user, and waits for the answer.
+   * Asks a question in a conversation of the signed-in user, and waits for the answer or for the cost to confirm.
    *
    * @param conversationId The conversation.
    * @param question The question.
-   * @returns The question and its answer.
+   * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
+   * @returns The question and its answer, or the cost to confirm.
    */
-  public askQuestion(
+  public async askQuestion(
     conversationId: string,
     question: string,
-  ): Promise<AskQuestionResponse> {
-    const request: AskQuestionRequest = { question };
-    return this.post(`/${conversationId}/ask`, request, ASK_QUESTION_RESPONSE);
+    confirmedAgentRequestId: string | null,
+  ): Promise<ChatReply> {
+    const request: AskQuestionRequest = { question, confirmedAgentRequestId };
+    return this._replyOf(
+      await this.post(`/${conversationId}/ask`, request, ASK_QUESTION_REPLY),
+    );
   }
 
   /**
@@ -106,5 +132,13 @@ export class ConversationsApiService
    */
   public deleteConversation(conversationId: string): Promise<void> {
     return this.delete(`/${conversationId}`, NO_CONTENT);
+  }
+
+  private _replyOf(
+    response: z.output<typeof START_CONVERSATION_REPLY>,
+  ): ChatReply {
+    return 'agentRequestId' in response
+      ? { kind: 'confirmationRequired', confirmation: response }
+      : { kind: 'answered', turn: response };
   }
 }

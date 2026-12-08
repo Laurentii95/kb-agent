@@ -69,3 +69,39 @@ export interface ChatConversationPage {
   offset: number;
   limit: number;
 }
+
+/**
+ * Why the assistant asks to confirm the cost of a question before going on: the question requires going through many
+ * documents, or the answer needs more work than a question may use without confirmation.
+ */
+export const CHAT_CONFIRMATION_REASONS = [
+  'ExpensiveRequest',
+  'TokenBudgetReached',
+] as const;
+export type ChatConfirmationReason = (typeof CHAT_CONFIRMATION_REASONS)[number];
+
+/**
+ * A question the assistant paused on until the user confirms its cost, estimated in US dollars: what it spent so far,
+ * and the most the whole answer can cost once confirmed.
+ */
+export interface ChatCostConfirmation {
+  agentRequestId: string;
+  reason: ChatConfirmationReason;
+  spentCostUsd: number;
+  estimatedCostUsd: number;
+}
+
+/**
+ * What the backend replies to a question: the new turn, or the cost to confirm before the assistant goes on.
+ */
+export type ChatReply =
+  | { kind: 'answered'; turn: ChatTurn }
+  | { kind: 'confirmationRequired'; confirmation: ChatCostConfirmation };
+
+/**
+ * What asking a question produced: the conversation it was answered in, or the cost to confirm before the assistant
+ * goes on.
+ */
+export type ChatAskOutcome =
+  | { kind: 'answered'; conversationId: string }
+  | { kind: 'confirmationRequired'; confirmation: ChatCostConfirmation };

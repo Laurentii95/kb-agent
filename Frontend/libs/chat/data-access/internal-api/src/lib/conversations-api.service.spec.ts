@@ -42,6 +42,17 @@ const TURN = {
   answer: ANSWER,
 };
 
+const AGENT_REQUEST_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a31';
+
+const CONFIRMATION = {
+  agentRequestId: AGENT_REQUEST_ID,
+  reason: 'ExpensiveRequest',
+  spentCostUsd: 0.0123,
+  estimatedCostUsd: 1.5,
+};
+
+const ACCEPTED = { status: 202, statusText: 'Accepted' };
+
 describe('ConversationsApiService', () => {
   let conversationsApiService: ConversationsApiService;
   let http: HttpTestingController;
@@ -107,21 +118,37 @@ describe('ConversationsApiService', () => {
   });
 
   it('starts a conversation with its first question', async () => {
-    const started = conversationsApiService.startConversation('Notice?');
+    const started = conversationsApiService.startConversation('Notice?', null);
     const request = http.expectOne({
       method: 'POST',
       url: '/api/internal/conversations',
     });
     request.flush(TURN);
 
-    expect(request.request.body).toEqual({ question: 'Notice?' });
-    await expect(started).resolves.toEqual(TURN);
+    expect(request.request.body).toEqual({
+      question: 'Notice?',
+      confirmedAgentRequestId: null,
+    });
+    await expect(started).resolves.toEqual({ kind: 'answered', turn: TURN });
+  });
+
+  it('gives the cost to confirm when the assistant pauses on a first question', async () => {
+    const started = conversationsApiService.startConversation('Notice?', null);
+    http
+      .expectOne({ method: 'POST', url: '/api/internal/conversations' })
+      .flush(CONFIRMATION, ACCEPTED);
+
+    await expect(started).resolves.toEqual({
+      kind: 'confirmationRequired',
+      confirmation: CONFIRMATION,
+    });
   });
 
   it('asks a question in a conversation', async () => {
     const asked = conversationsApiService.askQuestion(
       CONVERSATION_ID,
       'Renewal?',
+      null,
     );
     const request = http.expectOne({
       method: 'POST',
@@ -129,14 +156,36 @@ describe('ConversationsApiService', () => {
     });
     request.flush(TURN);
 
-    expect(request.request.body).toEqual({ question: 'Renewal?' });
-    await expect(asked).resolves.toEqual(TURN);
+    expect(request.request.body).toEqual({
+      question: 'Renewal?',
+      confirmedAgentRequestId: null,
+    });
+    await expect(asked).resolves.toEqual({ kind: 'answered', turn: TURN });
+  });
+
+  it('asks again a question whose cost the user confirmed', async () => {
+    const asked = conversationsApiService.askQuestion(
+      CONVERSATION_ID,
+      'Renewal?',
+      AGENT_REQUEST_ID,
+    );
+    const request = http.expectOne(
+      `/api/internal/conversations/${CONVERSATION_ID}/ask`,
+    );
+    request.flush(TURN);
+
+    expect(request.request.body).toEqual({
+      question: 'Renewal?',
+      confirmedAgentRequestId: AGENT_REQUEST_ID,
+    });
+    await expect(asked).resolves.toEqual({ kind: 'answered', turn: TURN });
   });
 
   it('rejects answers that do not match the contract', async () => {
     const asked = conversationsApiService.askQuestion(
       CONVERSATION_ID,
       'Renewal?',
+      null,
     );
     http
       .expectOne(`/api/internal/conversations/${CONVERSATION_ID}/ask`)
