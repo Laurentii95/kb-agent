@@ -28,6 +28,7 @@ public static class PersistenceExtensions
                 npgsql => npgsql.EnableRetryOnFailure().ConfigureDataSource(dataSource => dataSource.UseVector())));
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<ITenantAuditTrail, TenantAuditTrail>();
         services.AddScoped<IJobQueue, JobQueue>();
         services.TryAddSingleton(TimeProvider.System);
 

@@ -255,4 +255,13 @@
   <data name="tenants.owned_limit_reached" xml:space="preserve">
     <value>Ya posees el número máximo de espacios de trabajo permitido.</value>
   </data>
+  <data name="audit.action_filter_invalid" xml:space="preserve">
+    <value>El filtro por acción contiene una acción desconocida.</value>
+  </data>
+  <data name="audit.occurred_range_invalid" xml:space="preserve">
+    <value>El final del intervalo de tiempo debe ser posterior a su inicio.</value>
+  </data>
+  <data name="audit.read_forbidden" xml:space="preserve">
+    <value>Solo los propietarios y los administradores del espacio de trabajo pueden consultar su registro de actividad.</value>
+  </data>
 </root>
