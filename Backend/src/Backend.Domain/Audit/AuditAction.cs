@@ -22,4 +22,7 @@ public enum AuditAction : short
     DefaultLlmModelChanged = 17,
     EnabledLlmModelsChanged = 18,
     UsageLimitChanged = 19,
+    InvitationCreated = 20,
+    InvitationRevoked = 21,
+    InvitationAccepted = 22,
 }

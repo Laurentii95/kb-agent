@@ -33,6 +33,8 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
 
     public DbSet<Membership> Memberships => Set<Membership>();
 
+    public DbSet<TenantInvitation> TenantInvitations => Set<TenantInvitation>();
+
     public DbSet<Collection> Collections => Set<Collection>();
 
     public DbSet<CollectionGrant> CollectionGrants => Set<CollectionGrant>();
@@ -80,6 +82,7 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
 
         modelBuilder.Entity<Tenant>().HasQueryFilter(tenant => tenant.Id == ActiveTenantId);
         modelBuilder.Entity<Membership>().HasQueryFilter(membership => membership.TenantId == ActiveTenantId);
+        modelBuilder.Entity<TenantInvitation>().HasQueryFilter(invitation => invitation.TenantId == ActiveTenantId);
         modelBuilder.Entity<Collection>().HasQueryFilter(collection => collection.TenantId == ActiveTenantId);
         modelBuilder.Entity<CollectionGrant>().HasQueryFilter(grant => grant.TenantId == ActiveTenantId);
         modelBuilder.Entity<Document>().HasQueryFilter(document => document.TenantId == ActiveTenantId);

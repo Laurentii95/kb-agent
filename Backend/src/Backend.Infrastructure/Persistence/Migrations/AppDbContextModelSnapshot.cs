@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208105333_AddConversationLlmModel";
+    public override string LastMigrationId => "20261208123604_AddTenantInvitations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -607,6 +607,62 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("tenants");
             });
 
+        modelBuilder.Entity("Backend.Domain.Tenants.TenantInvitation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset?>("AcceptedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("accepted_at");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)")
+                    .HasColumnName("email");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<Guid>("InvitedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("invited_by");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("revoked_at");
+
+                b.Property<short>("Role")
+                    .HasColumnType("smallint")
+                    .HasColumnName("role");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character(64)")
+                    .HasColumnName("token_hash")
+                    .IsFixedLength();
+
+                b.HasKey("Id")
+                    .HasName("pk_tenant_invitations");
+
+                b.HasIndex("TenantId", "Email")
+                    .HasDatabaseName("ix_tenant_invitations_tenant_id_email");
+
+                b.ToTable("tenant_invitations");
+            });
+
         modelBuilder.Entity("Backend.Domain.Tenants.TenantMonthlyUsage", b =>
             {
                 b.Property<Guid>("Id")
@@ -1002,6 +1058,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_memberships_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Tenants.TenantInvitation", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_tenant_invitations_tenants_tenant_id");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.TenantMonthlyUsage", b =>

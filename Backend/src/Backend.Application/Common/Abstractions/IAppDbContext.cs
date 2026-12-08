@@ -17,6 +17,9 @@ public interface IAppDbContext
     /// <summary>The memberships of the active tenant.</summary>
     public DbSet<Membership> Memberships { get; }
 
+    /// <summary>The invitations to join the active tenant, whatever their state.</summary>
+    public DbSet<TenantInvitation> TenantInvitations { get; }
+
     /// <summary>The collections of the active tenant, whatever the grants of the current user.</summary>
     public DbSet<Collection> Collections { get; }
 
