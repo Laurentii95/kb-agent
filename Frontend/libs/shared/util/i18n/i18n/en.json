@@ -137,6 +137,14 @@
         "createAndJoin": "Create the account and join",
         "joined": "You joined the workspace. Sign in to start.",
         "invalid": "This invitation link is not valid, has expired or was revoked. Ask the administrator of the workspace for a new one."
+      },
+      "noTenant": {
+        "title": "No workspace",
+        "message": "You do not belong to any workspace yet. Create one to start working.",
+        "invitationHint": "Waiting for an invitation? Accept it from the link in the email and this page opens the workspace."
+      },
+      "createTenant": {
+        "submit": "Create workspace"
       }
     },
     "profile": {

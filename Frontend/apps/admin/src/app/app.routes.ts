@@ -3,6 +3,7 @@ import {
   ACCOUNT_SEGMENTS,
   authGuard,
   guestGuard,
+  noTenantGuard,
 } from '#kb-agent/auth/feature/account/routing';
 import { INVITATIONS_SEGMENTS } from '#kb-agent/admin/feature/invitations/routing';
 import { LLM_SETTINGS_SEGMENTS } from '#kb-agent/admin/feature/llm-settings/routing';
@@ -142,6 +143,15 @@ export const routes: Routes = [
           ),
       },
     ],
+      {
+        path: ACCOUNT_SEGMENTS.noTenant,
+        canActivate: [noTenantGuard],
+        title: 'auth.account.noTenant.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.NoTenantComponent,
+          ),
+      },
   },
   { path: ANY_OTHER_PATH, redirectTo: '' },
 ];

@@ -137,6 +137,14 @@
         "createAndJoin": "Konto erstellen und beitreten",
         "joined": "Sie sind dem Arbeitsbereich beigetreten. Melden Sie sich an, um zu beginnen.",
         "invalid": "Dieser Einladungslink ist ungültig, abgelaufen oder wurde widerrufen. Bitten Sie den Administrator des Arbeitsbereichs um einen neuen."
+      },
+      "noTenant": {
+        "title": "Kein Arbeitsbereich",
+        "message": "Sie gehören noch zu keinem Arbeitsbereich. Erstellen Sie einen, um mit der Arbeit zu beginnen.",
+        "invitationHint": "Warten Sie auf eine Einladung? Nehmen Sie sie über den Link in der E-Mail an, und diese Seite öffnet den Arbeitsbereich."
+      },
+      "createTenant": {
+        "submit": "Arbeitsbereich erstellen"
       }
     },
     "profile": {

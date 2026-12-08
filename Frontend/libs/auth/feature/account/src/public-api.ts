@@ -3,6 +3,7 @@ export { ConfirmEmailComponent } from './lib/confirm-email/confirm-email.compone
 export { ForgotPasswordComponent } from './lib/forgot-password/forgot-password.component';
 export { LoginComponent } from './lib/login/login.component';
 export { ResetPasswordComponent } from './lib/reset-password/reset-password.component';
+export { NoTenantComponent } from './lib/no-tenant/no-tenant.component';
 export { SessionComponent } from './lib/session/session.component';
 export { SignUpComponent } from './lib/sign-up/sign-up.component';
 export { TenantSwitcherComponent } from './lib/tenant-switcher/tenant-switcher.component';

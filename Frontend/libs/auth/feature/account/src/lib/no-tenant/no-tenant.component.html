@@ -1,0 +1,19 @@
+<kb-auth-card
+  icon="workspaces"
+  [heading]="'auth.account.noTenant.title' | translate"
+  [failures]="failures()"
+>
+  <p class="m-0 text-body-large">
+    {{ 'auth.account.noTenant.message' | translate }}
+  </p>
+  <kb-create-tenant-form (created)="openHome()" (failed)="countFailure()" />
+  <p class="m-0 text-body-medium text-on-surface-variant">
+    {{ 'auth.account.noTenant.invitationHint' | translate }}
+  </p>
+  <ng-container kbAuthCardLinks>
+    <button matButton type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      {{ 'auth.account.userMenu.logout' | translate }}
+    </button>
+  </ng-container>
+</kb-auth-card>

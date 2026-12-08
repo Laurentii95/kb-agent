@@ -3,6 +3,7 @@ import {
   ACCOUNT_SEGMENTS,
   authGuard,
   guestGuard,
+  noTenantGuard,
 } from '#kb-agent/auth/feature/account/routing';
 import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
 import { CHAT_SEGMENTS } from '#kb-agent/chat/feature/chat/routing';
@@ -122,6 +123,24 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/auth/feature/account').then(
             (module) => module.ResetPasswordComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: '',
+    loadComponent: () =>
+      import('#kb-agent/shared/feature/shell').then(
+        (module) => module.AuthLayoutComponent,
+      ),
+    children: [
+      {
+        path: ACCOUNT_SEGMENTS.noTenant,
+        canActivate: [noTenantGuard],
+        title: 'auth.account.noTenant.title',
+        loadComponent: () =>
+          import('#kb-agent/auth/feature/account').then(
+            (module) => module.NoTenantComponent,
           ),
       },
     ],

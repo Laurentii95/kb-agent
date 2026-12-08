@@ -1,0 +1,27 @@
+<form class="flex flex-col gap-2" novalidate (submit)="create($event)">
+  <mat-form-field>
+    <mat-icon matPrefix>workspaces</mat-icon>
+    <mat-label>{{ 'auth.account.fields.workspaceName' | translate }}</mat-label>
+    <input
+      matInput
+      type="text"
+      autocomplete="organization"
+      [formField]="tenantForm.name"
+    />
+    @let nameError = tenantForm.name().errors()[0];
+    @if (nameError) {
+      <mat-error>{{
+        nameError.kind === serverError
+          ? nameError.message
+          : (nameError.message ?? '' | translate)
+      }}</mat-error>
+    }
+  </mat-form-field>
+  <button
+    matButton="filled"
+    type="submit"
+    [disabled]="tenantForm().submitting()"
+  >
+    {{ 'auth.account.createTenant.submit' | translate }}
+  </button>
+</form>
