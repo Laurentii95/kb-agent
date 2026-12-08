@@ -249,4 +249,10 @@
   <data name="tenants.not_found" xml:space="preserve">
     <value>El espacio de trabajo no existe.</value>
   </data>
+  <data name="tenants.name_invalid" xml:space="preserve">
+    <value>Introduce un nombre para el espacio de trabajo de 200 caracteres como máximo.</value>
+  </data>
+  <data name="tenants.owned_limit_reached" xml:space="preserve">
+    <value>Ya posees el número máximo de espacios de trabajo permitido.</value>
+  </data>
 </root>

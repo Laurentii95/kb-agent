@@ -249,4 +249,10 @@
   <data name="tenants.not_found" xml:space="preserve">
     <value>The workspace does not exist.</value>
   </data>
+  <data name="tenants.name_invalid" xml:space="preserve">
+    <value>Enter a workspace name of at most 200 characters.</value>
+  </data>
+  <data name="tenants.owned_limit_reached" xml:space="preserve">
+    <value>You already own as many workspaces as allowed.</value>
+  </data>
 </root>

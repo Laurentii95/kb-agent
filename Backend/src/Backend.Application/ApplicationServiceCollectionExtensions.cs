@@ -7,6 +7,7 @@ using Backend.Application.Documents.Ingestion;
 using Backend.Application.Invitations;
 using Backend.Application.Llm;
 using Backend.Application.Profile;
+using Backend.Application.Tenants;
 using System.ComponentModel.DataAnnotations;
 using FluentValidation;
 using MediatR;
@@ -54,6 +55,10 @@ public static class ApplicationServiceCollectionExtensions
             services.AddScoped<AccountSignIn>();
             services.AddScoped<ProfilePassword>();
             services.AddScoped<InvitationLinks>();
+            services.AddOptions<TenantOptions>()
+                .BindConfiguration(TenantOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
             services.AddOptions<InvitationOptions>()
                 .BindConfiguration(InvitationOptions.SectionName)
                 .ValidateDataAnnotations()

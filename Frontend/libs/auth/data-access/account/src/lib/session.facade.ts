@@ -2,9 +2,11 @@ import { Injectable, Signal, signal } from '@angular/core';
 import { ApiProblemError } from '#kb-agent/shared/data-access/http';
 import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { AccountApiService } from './account-api.service';
+import { TenantsApiService } from './tenants-api.service';
 import { toUiLanguage } from './languages';
 import { toUiTheme } from './themes';
 import { GetSessionResponse } from './schemas/get-session.schema';
+import { CreateTenantRequest } from './schemas/create-tenant.schema';
 import { LoginRequest } from './schemas/login.schema';
 import { LoginWithAuthenticatorCodeRequest } from './schemas/login-with-authenticator-code.schema';
 import { LoginWithRecoveryCodeRequest } from './schemas/login-with-recovery-code.schema';
@@ -30,6 +32,7 @@ export class SessionFacade {
 
   constructor(
     private readonly _accountApiService: AccountApiService,
+    private readonly _tenantsApiService: TenantsApiService,
     private readonly _preferencesFacade: PreferencesFacade,
   ) {
     this.session = this._session.asReadonly();
@@ -97,6 +100,18 @@ export class SessionFacade {
    */
   public async switchTenant(tenantId: string): Promise<void> {
     await this._accountApiService.switchTenant(tenantId);
+    await this._reload();
+  }
+
+  /**
+   * Creates a workspace owned by the user, makes it the current one and reads the new session.
+   *
+   * @param request The name of the workspace.
+   * @returns Resolves when the session works in the new workspace; rejects with an `ApiProblemError` when the name is
+   * refused or the user already owns as many workspaces as allowed.
+   */
+  public async createTenant(request: CreateTenantRequest): Promise<void> {
+    await this._tenantsApiService.createTenant(request);
     await this._reload();
   }
 

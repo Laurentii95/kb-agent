@@ -4,8 +4,10 @@ import { DOCUMENT } from '@angular/core';
 import { ApiProblemError } from '#kb-agent/shared/data-access/http';
 import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { AccountApiService } from './account-api.service';
+import { CreateTenantResponse } from './schemas/create-tenant.schema';
 import { GetSessionResponse } from './schemas/get-session.schema';
 import { SessionFacade } from './session.facade';
+import { TenantsApiService } from './tenants-api.service';
 
 const SESSION: GetSessionResponse = {
   userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
@@ -29,11 +31,17 @@ type AccountApi = Pick<
   | 'switchTenant'
 >;
 
-function createFacade(accountApiService: AccountApi): SessionFacade {
+type TenantsApi = Pick<TenantsApiService, 'createTenant'>;
+
+function createFacade(
+  accountApiService: AccountApi,
+  tenantsApiService: TenantsApi = fakeTenantsApi(),
+): SessionFacade {
   TestBed.configureTestingModule({
     providers: [
       provideTranslateService(),
       { provide: AccountApiService, useValue: accountApiService },
+      { provide: TenantsApiService, useValue: tenantsApiService },
     ],
   });
   return TestBed.inject(SessionFacade);
@@ -52,6 +60,18 @@ function fakeApi(sessions: (GetSessionResponse | null | Error)[]): AccountApi {
         ? Promise.reject(next)
         : Promise.resolve(next);
     }),
+  };
+}
+
+const CREATED_TENANT: CreateTenantResponse = {
+  id: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c40',
+  name: 'Bianchi Studio',
+  role: 'Owner',
+};
+
+function fakeTenantsApi(): TenantsApi {
+  return {
+    createTenant: vi.fn(() => Promise.resolve(CREATED_TENANT)),
   };
 }
 
@@ -137,6 +157,7 @@ describe('SessionFacade', () => {
   });
 
   it('reads the new session after switching workspace', async () => {
+    const switchedTenantId = '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3f';
     const switched: GetSessionResponse = {
       ...SESSION,
       tenant: {
@@ -155,11 +176,24 @@ describe('SessionFacade', () => {
     expect(facade.session()).toEqual(switched);
   });
 
+  it('reads the new session after creating a workspace', async () => {
+    const created: GetSessionResponse = { ...SESSION, tenant: CREATED_TENANT };
+    const tenantsApi = fakeTenantsApi();
+    const facade = createFacade(fakeApi([SESSION, created]), tenantsApi);
+    await facade.load();
+
+    await facade.createTenant({ name: 'Bianchi Studio' });
+
+    expect(tenantsApi.createTenant).toHaveBeenCalledWith({
+      name: 'Bianchi Studio',
+    });
+    expect(facade.session()).toEqual(created);
+  });
+
   it('forgets the session after signing out', async () => {
     const api = fakeApi([SESSION, null]);
     const facade = createFacade(api);
     await facade.load();
-    const switchedTenantId = '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3f';
 
     await facade.logout();
 
