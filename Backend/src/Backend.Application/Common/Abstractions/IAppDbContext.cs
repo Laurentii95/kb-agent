@@ -35,6 +35,12 @@ public interface IAppDbContext
     /// <summary>The estimated cost of the models the active tenant spent in each calendar month.</summary>
     public DbSet<TenantMonthlyUsage> TenantMonthlyUsages { get; }
 
+    /// <summary>The models the members of the active tenant can use, and their usage limits; none for a member without restrictions.</summary>
+    public DbSet<MemberLlmAccess> MemberLlmAccesses { get; }
+
+    /// <summary>The estimated cost of the models each member of the active tenant spent in each calendar month.</summary>
+    public DbSet<MemberMonthlyUsage> MemberMonthlyUsages { get; }
+
     /// <summary>The requests to the agent in the active tenant, with their steps and the documents they used.</summary>
     public DbSet<AgentRequest> AgentRequests { get; }
 

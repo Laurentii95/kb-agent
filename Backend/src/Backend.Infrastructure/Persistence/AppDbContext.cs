@@ -45,6 +45,10 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
 
     public DbSet<TenantMonthlyUsage> TenantMonthlyUsages => Set<TenantMonthlyUsage>();
 
+    public DbSet<MemberLlmAccess> MemberLlmAccesses => Set<MemberLlmAccess>();
+
+    public DbSet<MemberMonthlyUsage> MemberMonthlyUsages => Set<MemberMonthlyUsage>();
+
     public DbSet<AgentRequest> AgentRequests => Set<AgentRequest>();
 
     /// <summary>The encrypted state of the paused requests to the agent; reached only through the checkpoint store.</summary>
@@ -88,6 +92,8 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
         modelBuilder.Entity<Document>().HasQueryFilter(document => document.TenantId == ActiveTenantId);
         modelBuilder.Entity<TenantLlmKey>().HasQueryFilter(key => key.TenantId == ActiveTenantId);
         modelBuilder.Entity<TenantMonthlyUsage>().HasQueryFilter(usage => usage.TenantId == ActiveTenantId);
+        modelBuilder.Entity<MemberLlmAccess>().HasQueryFilter(access => access.TenantId == ActiveTenantId);
+        modelBuilder.Entity<MemberMonthlyUsage>().HasQueryFilter(usage => usage.TenantId == ActiveTenantId);
         modelBuilder.Entity<AuditEvent>().HasQueryFilter(auditEvent => auditEvent.TenantId == ActiveTenantId);
         modelBuilder.Entity<AgentRequest>().HasQueryFilter(request => request.TenantId == ActiveTenantId);
         modelBuilder.Entity<AgentRequestStep>().HasQueryFilter(step => step.TenantId == ActiveTenantId);

@@ -331,7 +331,9 @@
         "InvitationAccepted": "Invitation accepted",
         "MembershipRoleChanged": "Member role changed",
         "MembershipRemoved": "Member removed",
-        "OwnershipTransferred": "Ownership transferred"
+        "OwnershipTransferred": "Ownership transferred",
+        "MemberLlmAccessChanged": "Model access of a member changed",
+        "MemberUsageLimitChanged": "Usage limit of a member changed"
       }
     },
     "members": {

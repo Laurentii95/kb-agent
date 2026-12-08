@@ -27,6 +27,8 @@ export const AUDIT_ACTIONS = [
   'MembershipRoleChanged',
   'MembershipRemoved',
   'OwnershipTransferred',
+  'MemberLlmAccessChanged',
+  'MemberUsageLimitChanged',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
