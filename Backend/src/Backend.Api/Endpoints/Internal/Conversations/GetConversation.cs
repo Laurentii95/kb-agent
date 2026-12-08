@@ -16,9 +16,13 @@ public static class GetConversation
     /// <param name="Title">The beginning of its first question.</param>
     /// <param name="CreatedAt">When the conversation started.</param>
     /// <param name="UpdatedAt">When its last turn was added.</param>
+    /// <param name="ModelId">
+    /// The catalog id of the model the conversation continues with: its own while usable, or else the default model;
+    /// null when no model is usable.
+    /// </param>
     /// <param name="Messages">Its messages, in the order they were written.</param>
     public sealed record Response(
-        Guid Id, string Title, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, IReadOnlyList<Message> Messages);
+        Guid Id, string Title, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? ModelId, IReadOnlyList<Message> Messages);
 
     /// <summary>A message of the conversation.</summary>
     /// <param name="Id">The identifier of the message.</param>
@@ -55,7 +59,7 @@ public static class GetConversation
 
     private static Response ToResponse(ConversationDetailsDto details) =>
         new(details.Conversation.Id, details.Conversation.Title, details.Conversation.CreatedAt, details.Conversation.UpdatedAt,
-            details.Messages.Select(ToMessage).ToList());
+            details.ModelId, details.Messages.Select(ToMessage).ToList());
 
     private static Message ToMessage(ConversationMessageDto message) =>
         new(message.Id, message.Role, message.Content, message.Hidden, message.Citations.Select(ToCitation).ToList(), message.CreatedAt);

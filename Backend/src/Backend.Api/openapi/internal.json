@@ -1297,7 +1297,8 @@
       "AskQuestionRequest": {
         "required": [
           "question",
-          "confirmedAgentRequestId"
+          "confirmedAgentRequestId",
+          "modelId"
         ],
         "type": "object",
         "properties": {
@@ -1310,6 +1311,12 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "modelId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1317,6 +1324,7 @@
         "required": [
           "conversationId",
           "title",
+          "modelId",
           "question",
           "answer"
         ],
@@ -1327,6 +1335,9 @@
             "format": "uuid"
           },
           "title": {
+            "type": "string"
+          },
+          "modelId": {
             "type": "string"
           },
           "question": {
@@ -1619,6 +1630,7 @@
           "title",
           "createdAt",
           "updatedAt",
+          "modelId",
           "messages"
         ],
         "type": "object",
@@ -1637,6 +1649,12 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "modelId": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "messages": {
             "type": "array",
@@ -2620,7 +2638,8 @@
       "StartConversationRequest": {
         "required": [
           "question",
-          "confirmedAgentRequestId"
+          "confirmedAgentRequestId",
+          "modelId"
         ],
         "type": "object",
         "properties": {
@@ -2633,6 +2652,12 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "modelId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2640,6 +2665,7 @@
         "required": [
           "conversationId",
           "title",
+          "modelId",
           "question",
           "answer"
         ],
@@ -2650,6 +2676,9 @@
             "format": "uuid"
           },
           "title": {
+            "type": "string"
+          },
+          "modelId": {
             "type": "string"
           },
           "question": {

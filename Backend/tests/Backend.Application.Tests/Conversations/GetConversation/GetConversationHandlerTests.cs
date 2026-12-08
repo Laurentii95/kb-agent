@@ -44,6 +44,37 @@ public sealed class GetConversationHandlerTests(PostgresFixture postgres) : IAsy
         });
     }
 
+    [Theory]
+    [InlineData(new[] { TestLlmModels.Fast, TestLlmModels.Advanced }, TestLlmModels.Fast)]
+    [InlineData(new[] { TestLlmModels.Advanced }, TestLlmModels.Advanced)]
+    public async Task Returns_the_model_of_the_conversation_while_usable_or_else_the_default_model(
+        string[] enabledModelIds, string expectedModelId)
+    {
+        var (owner, document) = await CreateOwnerWithDocumentAsync();
+        var conversation = await CreateConversationAsync(owner, document);
+        await AgentHost.ConfigureModelAsync(postgres, owner, TestLlmModels.Advanced);
+        await using (var context = postgres.CreateDbContext(owner))
+        {
+            (await context.Tenants.SingleAsync(TestContext.Current.CancellationToken)).ChangeLlmModels(enabledModelIds, TestLlmModels.Advanced);
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        var result = await Caller.SendAsAsync(owner, new GetConversationQuery(conversation.Id));
+
+        result.Value.ModelId.Should().Be(expectedModelId);
+    }
+
+    [Fact]
+    public async Task Returns_no_model_when_the_tenant_has_no_usable_model()
+    {
+        var (owner, document) = await CreateOwnerWithDocumentAsync();
+        var conversation = await CreateConversationAsync(owner, document);
+
+        var result = await Caller.SendAsAsync(owner, new GetConversationQuery(conversation.Id));
+
+        result.Value.ModelId.Should().BeNull();
+    }
+
     [Fact]
     public async Task Hides_an_answer_that_used_a_deleted_document_but_not_its_question()
     {

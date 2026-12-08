@@ -1,16 +1,19 @@
 using Backend.Application.Agent;
 using Backend.Application.Common.Abstractions;
+using Backend.Application.Llm;
 using Backend.Domain.Accounts;
 using Backend.Domain.Common;
 using Backend.Domain.Conversations;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Backend.Application.Conversations.AskQuestion;
 
 /// <summary>
-/// Asks the agent a question with the turns of the conversation its owner may still see, and stores the question with
-/// the answer only once the agent has answered; a request paused until the user confirms its cost stores nothing.
+/// Asks the agent a question with the turns of the conversation its owner may still see, with the model the user chose,
+/// or else the model of the conversation while usable, or the default model; stores the question with the answer and the
+/// model that answered only once the agent has answered; a request paused until the user confirms its cost stores nothing.
 /// </summary>
 public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Result<AskQuestionOutcome>>
 {
@@ -22,12 +25,20 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
 
     private readonly TimeProvider _timeProvider;
 
-    public AskQuestionHandler(ICurrentUser currentUser, IAppDbContext dbContext, IAgent agent, TimeProvider timeProvider)
+    private readonly LlmModelCatalogOptions _catalog;
+
+    public AskQuestionHandler(
+        ICurrentUser currentUser,
+        IAppDbContext dbContext,
+        IAgent agent,
+        TimeProvider timeProvider,
+        IOptions<LlmModelCatalogOptions> catalog)
     {
         _currentUser = currentUser;
         _dbContext = dbContext;
         _agent = agent;
         _timeProvider = timeProvider;
+        _catalog = catalog.Value;
     }
 
     public async Task<Result<AskQuestionOutcome>> Handle(AskQuestionCommand request, CancellationToken cancellationToken)
@@ -45,7 +56,8 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
 
         var question = ConversationRules.NormalizeQuestion(request.Question);
         var askedAt = _timeProvider.GetUtcNow();
-        var outcome = await _agent.AskAsync(history, question, request.ConfirmedAgentRequestId, cancellationToken);
+        var modelId = request.ModelId ?? await ContinuingModelIdAsync(conversation, cancellationToken);
+        var outcome = await _agent.AskAsync(history, question, modelId, request.ConfirmedAgentRequestId, cancellationToken);
         if (!outcome.IsSuccess)
         {
             return outcome.Error;
@@ -69,8 +81,15 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
         return new ConversationTurnDto(
             conversation.Id,
             conversation.Title,
+            answer.ModelId,
             ConversationMessageDto.Visible(asked, []),
             ConversationMessageDto.Visible(answered, answer.Citations));
+    }
+
+    private async Task<string?> ContinuingModelIdAsync(Conversation? conversation, CancellationToken cancellationToken)
+    {
+        var models = await _dbContext.UsableLlmModelsAsync(_catalog.Models, cancellationToken);
+        return models.Continuing(conversation?.LlmModelId);
     }
 
     private async Task<(Conversation? Conversation, IReadOnlyList<ConversationTurn> History)> ContinuedAsync(
