@@ -929,6 +929,59 @@
           }
         }
       }
+    },
+    "admin-data-access-invitations": {
+      "projectType": "library",
+      "root": "libs/admin/data-access/invitations",
+      "sourceRoot": "libs/admin/data-access/invitations/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/data-access/invitations/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/data-access/invitations/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/data-access/invitations/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "admin-feature-invitations": {
+      "projectType": "library",
+      "root": "libs/admin/feature/invitations",
+      "sourceRoot": "libs/admin/feature/invitations/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/feature/invitations/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/feature/invitations/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/feature/invitations/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
+          }
+        }
+      }
     }
   }
 }

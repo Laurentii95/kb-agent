@@ -214,6 +214,47 @@
         "defaultModelNotEnabled": "Choose a default model that is enabled.",
         "usageLimitInvalid": "Enter an amount between 0 and 1,000,000 with at most two decimals."
       }
+    },
+    "invitations": {
+      "title": "Invitations",
+      "invite": "Invite",
+      "search": "Search by email",
+      "empty": "No invitations yet. Invite someone to join the workspace.",
+      "noResults": "No invitation matches the search.",
+      "actions": "Actions",
+      "fields": {
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "created": "Sent",
+        "expires": "Expires"
+      },
+      "roles": {
+        "Owner": "Owner",
+        "Admin": "Administrator",
+        "Member": "Member"
+      },
+      "statuses": {
+        "Pending": "Pending",
+        "Accepted": "Accepted",
+        "Revoked": "Revoked",
+        "Expired": "Expired"
+      },
+      "dialog": {
+        "title": "New invitation",
+        "intro": "We will email a link to join the workspace. The link works once and expires after a few days.",
+        "cancel": "Cancel",
+        "send": "Send invitation"
+      },
+      "revoke": {
+        "action": "Revoke",
+        "title": "Invitation revocation",
+        "message": "Revoke the invitation sent to {{email}}? The link in the email will stop working.",
+        "confirm": "Revoke"
+      },
+      "validation": {
+        "emailInvalid": "Enter a valid email address."
+      }
     }
   },
   "documents": {

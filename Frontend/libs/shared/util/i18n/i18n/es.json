@@ -214,6 +214,47 @@
         "defaultModelNotEnabled": "Elige un modelo predeterminado que esté habilitado.",
         "usageLimitInvalid": "Introduce un importe entre 0 y 1.000.000 con dos decimales como máximo."
       }
+    },
+    "invitations": {
+      "title": "Invitaciones",
+      "invite": "Invitar",
+      "search": "Buscar por correo",
+      "empty": "Aún no hay invitaciones. Invita a alguien a unirse al espacio de trabajo.",
+      "noResults": "Ninguna invitación coincide con la búsqueda.",
+      "actions": "Acciones",
+      "fields": {
+        "email": "Correo electrónico",
+        "role": "Rol",
+        "status": "Estado",
+        "created": "Enviada",
+        "expires": "Caduca"
+      },
+      "roles": {
+        "Owner": "Propietario",
+        "Admin": "Administrador",
+        "Member": "Miembro"
+      },
+      "statuses": {
+        "Pending": "Pendiente",
+        "Accepted": "Aceptada",
+        "Revoked": "Revocada",
+        "Expired": "Caducada"
+      },
+      "dialog": {
+        "title": "Nueva invitación",
+        "intro": "Enviaremos por correo un enlace para unirse al espacio de trabajo. El enlace funciona una sola vez y caduca a los pocos días.",
+        "cancel": "Cancelar",
+        "send": "Enviar invitación"
+      },
+      "revoke": {
+        "action": "Revocar",
+        "title": "Revocación de la invitación",
+        "message": "¿Revocar la invitación enviada a {{email}}? El enlace del correo dejará de funcionar.",
+        "confirm": "Revocar"
+      },
+      "validation": {
+        "emailInvalid": "Introduce una dirección de correo válida."
+      }
     }
   },
   "documents": {

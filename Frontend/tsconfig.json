@@ -199,6 +199,18 @@
     },
     {
       "path": "./libs/chat/feature/chat/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/data-access/invitations/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/data-access/invitations/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/feature/invitations/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/feature/invitations/tsconfig.spec.json"
     }
   ]
 }
