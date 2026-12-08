@@ -31,6 +31,19 @@ public sealed class SearchCollectionsHandlerTests(PostgresFixture postgres) : IA
     }
 
     [Fact]
+    public async Task Returns_no_collection_when_the_caller_is_no_longer_a_member()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.CreateCollectionAsync(owner, [(member, GrantLevel.Manager)]);
+        await postgres.RemoveMembershipsAsync(member.Id);
+
+        var result = await Caller.SendAsAsync(member, new SearchCollectionsQuery(null, FirstPage));
+
+        result.Value.Should().BeEquivalentTo(new { Items = Array.Empty<CollectionDto>(), TotalCount = 0 });
+    }
+
+    [Fact]
     public async Task Filters_by_a_text_the_name_contains_ignoring_case()
     {
         var owner = await postgres.CreateTenantAsync();
