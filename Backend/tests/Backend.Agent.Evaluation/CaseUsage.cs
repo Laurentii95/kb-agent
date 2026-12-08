@@ -14,8 +14,6 @@ namespace Backend.Agent.Evaluation;
 internal sealed record CaseUsage(
     int Steps, long InputTokens, long OutputTokens, long CacheWriteTokens, long CacheReadTokens, decimal CostUsd)
 {
-    private const decimal TokensPerPrice = 1_000_000m;
-
     /// <summary>The tokens of the input and of the output.</summary>
     [JsonIgnore]
     public long TotalTokens => InputTokens + OutputTokens;
@@ -26,14 +24,13 @@ internal sealed record CaseUsage(
     /// <returns>The usage of the request.</returns>
     public static CaseUsage Of(AgentRequest request, LlmModelOptions model)
     {
-        var input = request.Steps.Sum(step => step.InputTokens);
-        var output = request.Steps.Sum(step => step.OutputTokens);
-        var cacheWrite = request.Steps.Sum(step => step.CacheWriteTokens);
-        var cacheRead = request.Steps.Sum(step => step.CacheReadTokens);
-        var cost = ((input - cacheWrite - cacheRead) * model.InputPricePerMillionTokens
-            + output * model.OutputPricePerMillionTokens
-            + cacheWrite * model.CacheWritePricePerMillionTokens
-            + cacheRead * model.CacheReadPricePerMillionTokens) / TokensPerPrice;
-        return new CaseUsage(request.Steps.Count, input, output, cacheWrite, cacheRead, cost);
+        var usage = request.Usage;
+        return new CaseUsage(
+            request.Steps.Count,
+            usage.InputTokens,
+            usage.OutputTokens,
+            usage.CacheWriteTokens,
+            usage.CacheReadTokens,
+            LlmCosts.EstimateUsd(model, usage));
     }
 }
