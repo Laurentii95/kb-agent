@@ -144,6 +144,8 @@
         "invitationHint": "¿Esperas una invitación? Acéptala desde el enlace del correo y esta página abrirá el espacio de trabajo."
       },
       "createTenant": {
+        "title": "Nuevo espacio de trabajo",
+        "message": "Crea un espacio de trabajo del que eres propietario: pasará a ser tu espacio de trabajo actual.",
         "submit": "Crear el espacio de trabajo"
       }
     },

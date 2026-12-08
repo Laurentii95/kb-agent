@@ -1,9 +1,10 @@
 export { AcceptInvitationComponent } from './lib/accept-invitation/accept-invitation.component';
 export { ConfirmEmailComponent } from './lib/confirm-email/confirm-email.component';
+export { CreateTenantComponent } from './lib/create-tenant/create-tenant.component';
 export { ForgotPasswordComponent } from './lib/forgot-password/forgot-password.component';
 export { LoginComponent } from './lib/login/login.component';
-export { ResetPasswordComponent } from './lib/reset-password/reset-password.component';
 export { NoTenantComponent } from './lib/no-tenant/no-tenant.component';
+export { ResetPasswordComponent } from './lib/reset-password/reset-password.component';
 export { SessionComponent } from './lib/session/session.component';
 export { SignUpComponent } from './lib/sign-up/sign-up.component';
 export { TenantSwitcherComponent } from './lib/tenant-switcher/tenant-switcher.component';

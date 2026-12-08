@@ -1,0 +1,9 @@
+<kb-page-header [heading]="'auth.account.createTenant.title' | translate" />
+<mat-card appearance="outlined">
+  <mat-card-content class="p-2 flex flex-col gap-4">
+    <p class="m-0 text-body-large">
+      {{ 'auth.account.createTenant.message' | translate }}
+    </p>
+    <kb-create-tenant-form (created)="openHome()" />
+  </mat-card-content>
+</mat-card>
