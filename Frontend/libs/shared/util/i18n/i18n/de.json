@@ -197,12 +197,22 @@
         "defaultModel": "Standardmodell",
         "save": "Speichern"
       },
+      "usageLimit": {
+        "title": "Monatliches Ausgabenlimit",
+        "intro": "Die geschätzten Kosten der Modelle, die der Arbeitsbereich in einem Kalendermonat (UTC) ausgeben darf, berechnet mit den Preisen des Katalogs. Sobald es erreicht ist, lehnt der Agent neue Fragen bis zum nächsten Monat ab.",
+        "spent": "Ausgegeben im {{month}}: {{spent}}",
+        "reached": "Das Limit ist erreicht: Der Agent lehnt Fragen bis zum nächsten Monat ab, sofern du es nicht erhöhst.",
+        "monthlyLimit": "Monatliches Limit",
+        "hint": "Leer lassen für kein Limit.",
+        "save": "Speichern"
+      },
       "validation": {
         "apiKeyRequired": "Gib den API-Schlüssel ein.",
         "apiKeyTooLong": "Verwende höchstens 500 Zeichen.",
         "paidTierRequired": "Bestätige, dass der Schlüssel zu einem Projekt mit aktivierter Abrechnung gehört.",
         "defaultModelRequired": "Wähle das Standardmodell unter den aktivierten Modellen.",
-        "defaultModelNotEnabled": "Wähle ein aktiviertes Standardmodell."
+        "defaultModelNotEnabled": "Wähle ein aktiviertes Standardmodell.",
+        "usageLimitInvalid": "Gib einen Betrag zwischen 0 und 1.000.000 mit höchstens zwei Dezimalstellen ein."
       }
     }
   },

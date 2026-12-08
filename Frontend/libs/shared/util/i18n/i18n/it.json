@@ -197,12 +197,22 @@
         "defaultModel": "Modello predefinito",
         "save": "Salva"
       },
+      "usageLimit": {
+        "title": "Limite di spesa mensile",
+        "intro": "Il costo stimato dei modelli che il workspace può spendere in un mese solare (UTC), calcolato con i prezzi del catalogo. Una volta raggiunto, l'agente rifiuta le nuove domande fino al mese successivo.",
+        "spent": "Speso a {{month}}: {{spent}}",
+        "reached": "Il limite è raggiunto: l'agente rifiuta le domande fino al mese successivo, a meno che tu non lo aumenti.",
+        "monthlyLimit": "Limite mensile",
+        "hint": "Lascia vuoto per non avere limiti.",
+        "save": "Salva"
+      },
       "validation": {
         "apiKeyRequired": "Inserisci la chiave API.",
         "apiKeyTooLong": "Usa al massimo 500 caratteri.",
         "paidTierRequired": "Conferma che la chiave appartiene a un progetto con fatturazione attiva.",
         "defaultModelRequired": "Scegli il modello predefinito tra quelli abilitati.",
-        "defaultModelNotEnabled": "Scegli un modello predefinito abilitato."
+        "defaultModelNotEnabled": "Scegli un modello predefinito abilitato.",
+        "usageLimitInvalid": "Inserisci un importo tra 0 e 1.000.000 con al massimo due decimali."
       }
     }
   },
