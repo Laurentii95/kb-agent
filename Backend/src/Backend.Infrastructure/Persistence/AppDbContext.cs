@@ -43,6 +43,9 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
 
     public DbSet<AgentRequest> AgentRequests => Set<AgentRequest>();
 
+    /// <summary>The encrypted state of the paused requests to the agent; reached only through the checkpoint store.</summary>
+    public DbSet<AgentRequestCheckpoint> AgentRequestCheckpoints => Set<AgentRequestCheckpoint>();
+
     public DbSet<Conversation> Conversations => Set<Conversation>();
 
     public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
@@ -83,6 +86,7 @@ public sealed class AppDbContext : IdentityUserContext<User, Guid>, IAppDbContex
         modelBuilder.Entity<AgentRequest>().HasQueryFilter(request => request.TenantId == ActiveTenantId);
         modelBuilder.Entity<AgentRequestStep>().HasQueryFilter(step => step.TenantId == ActiveTenantId);
         modelBuilder.Entity<AgentRequestDocument>().HasQueryFilter(document => document.TenantId == ActiveTenantId);
+        modelBuilder.Entity<AgentRequestCheckpoint>().HasQueryFilter(checkpoint => checkpoint.TenantId == ActiveTenantId);
         modelBuilder.Entity<Conversation>().HasQueryFilter(conversation => conversation.TenantId == ActiveTenantId);
         modelBuilder.Entity<ConversationMessage>().HasQueryFilter(message => message.TenantId == ActiveTenantId);
     }

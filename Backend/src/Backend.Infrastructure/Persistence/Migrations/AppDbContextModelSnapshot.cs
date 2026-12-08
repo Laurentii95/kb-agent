@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206224802_AddEnabledLlmModels";
+    public override string LastMigrationId => "20261208091709_AddAgentRequestCheckpoints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -74,6 +74,42 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_agent_requests_tenant_id_actor_type_actor_id_started_at");
 
                 b.ToTable("agent_requests");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequestCheckpoint", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AgentRequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("agent_request_id");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<string>("ProtectedState")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("protected_state");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_agent_request_checkpoints");
+
+                b.HasIndex("AgentRequestId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_agent_request_checkpoints_agent_request_id");
+
+                b.HasIndex("TenantId", "ExpiresAt")
+                    .HasDatabaseName("ix_agent_request_checkpoints_tenant_id_expires_at");
+
+                b.ToTable("agent_request_checkpoints");
             });
 
         modelBuilder.Entity("Backend.Domain.Agent.AgentRequestDocument", b =>
@@ -814,6 +850,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_agent_requests_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Agent.AgentRequestCheckpoint", b =>
+            {
+                b.HasOne("Backend.Domain.Agent.AgentRequest", null)
+                    .WithOne()
+                    .HasForeignKey("Backend.Domain.Agent.AgentRequestCheckpoint", "AgentRequestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_agent_request_checkpoints_agent_requests_agent_request_id");
             });
 
         modelBuilder.Entity("Backend.Domain.Agent.AgentRequestDocument", b =>

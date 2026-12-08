@@ -11,4 +11,10 @@ public enum AgentRequestStatus : short
 
     /// <summary>The agent stopped without an answer, after an unexpected failure.</summary>
     Failed = 3,
+
+    /// <summary>The agent paused before an expensive step, until the user confirms the cost.</summary>
+    AwaitingConfirmation = 4,
+
+    /// <summary>The user confirmed the cost, but the paused request could no longer be resumed, so a new one answered.</summary>
+    Abandoned = 5,
 }
