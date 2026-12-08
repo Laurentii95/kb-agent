@@ -201,4 +201,28 @@
   <data name="conversations.not_found" xml:space="preserve">
     <value>The conversation does not exist or it is not yours.</value>
   </data>
+  <data name="invitations.role_invalid" xml:space="preserve">
+    <value>The role must be administrator or member.</value>
+  </data>
+  <data name="invitations.status_invalid" xml:space="preserve">
+    <value>The status filter contains an unknown status.</value>
+  </data>
+  <data name="invitations.manage_forbidden" xml:space="preserve">
+    <value>Only the owners and the administrators of the workspace can invite users and manage the invitations.</value>
+  </data>
+  <data name="invitations.not_found" xml:space="preserve">
+    <value>The invitation does not exist.</value>
+  </data>
+  <data name="invitations.not_pending" xml:space="preserve">
+    <value>The invitation was already accepted, revoked or expired.</value>
+  </data>
+  <data name="invitations.already_member" xml:space="preserve">
+    <value>This address already belongs to a member of the workspace.</value>
+  </data>
+  <data name="invitations.already_invited" xml:space="preserve">
+    <value>This address already has a pending invitation. Revoke it to send a new one.</value>
+  </data>
+  <data name="invitations.link_invalid" xml:space="preserve">
+    <value>The invitation link is not valid: it may have expired, been revoked or already been used.</value>
+  </data>
 </root>

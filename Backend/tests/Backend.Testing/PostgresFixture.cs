@@ -115,6 +115,19 @@ public sealed class PostgresFixture : IAsyncLifetime
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Moves the expiry of an invitation to the past, as if its validity had run out.</summary>
+    /// <param name="invitationId">The invitation.</param>
+    /// <returns>A task completed once the invitation is expired.</returns>
+    public async Task ExpireInvitationAsync(Guid invitationId)
+    {
+        await using var connection = new NpgsqlConnection(MigrationsConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(
+            "UPDATE tenant_invitations SET expires_at = now() - interval '1 second' WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", invitationId);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Creates a collection in the tenant of an owner, with the given grants and no other.</summary>
     /// <param name="owner">The owner of the tenant, acting in it.</param>
     /// <param name="grants">The users who receive a grant on the collection, with its level.</param>
