@@ -1512,6 +1512,40 @@
           }
         }
       }
+    },
+    "/api/internal/admin/members/{id}/transfer-ownership": {
+      "post": {
+        "tags": [
+          "Members"
+        ],
+        "operationId": "TransferOwnership",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferOwnershipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3375,6 +3409,17 @@
           "Light",
           "Dark"
         ]
+      },
+      "TransferOwnershipRequest": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        }
       },
       "UpdateCollectionRequest": {
         "required": [

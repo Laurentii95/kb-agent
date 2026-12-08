@@ -20,4 +20,7 @@ public static class MembershipErrors
 
     /// <summary>Nobody changes their own role or removes themselves from the tenant.</summary>
     public static readonly Error OwnMembership = Error.Conflict("members.own_membership");
+
+    /// <summary>Only the owner of the tenant transfers its ownership.</summary>
+    public static readonly Error TransferForbidden = Error.Forbidden("members.transfer_forbidden");
 }

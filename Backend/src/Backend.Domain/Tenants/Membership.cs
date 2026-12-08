@@ -52,5 +52,19 @@ public sealed class Membership
         _role = role;
     }
 
+    /// <summary>Transfers the ownership of the tenant from this member, its owner, to another member, who becomes the owner.</summary>
+    /// <param name="newOwner">The membership of the new owner, in the same tenant; this member becomes an administrator.</param>
+    /// <exception cref="InvalidOperationException">This member is not the owner, or the other member already is.</exception>
+    public void TransferOwnershipTo(Membership newOwner)
+    {
+        if (_role != TenantRole.Owner || newOwner._role == TenantRole.Owner)
+        {
+            throw new InvalidOperationException("Only the owner transfers the ownership, to a member who is not the owner.");
+        }
+
+        _role = TenantRole.Admin;
+        newOwner._role = TenantRole.Owner;
+    }
+
     private static bool IsAssignable(TenantRole role) => role is TenantRole.Admin or TenantRole.Member;
 }

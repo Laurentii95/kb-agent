@@ -243,4 +243,7 @@
   <data name="members.own_membership" xml:space="preserve">
     <value>Non puoi cambiare il tuo ruolo né rimuovere te stesso.</value>
   </data>
+  <data name="members.transfer_forbidden" xml:space="preserve">
+    <value>Solo il proprietario dello spazio di lavoro può trasferirne la proprietà.</value>
+  </data>
 </root>

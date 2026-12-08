@@ -27,4 +27,5 @@ public enum AuditAction : short
     InvitationAccepted = 22,
     MembershipRoleChanged = 23,
     MembershipRemoved = 24,
+    OwnershipTransferred = 25,
 }
