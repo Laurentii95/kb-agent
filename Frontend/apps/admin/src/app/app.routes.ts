@@ -5,6 +5,7 @@ import {
   guestGuard,
   noTenantGuard,
 } from '#kb-agent/auth/feature/account/routing';
+import { AUDIT_SEGMENTS } from '#kb-agent/admin/feature/audit/routing';
 import { INVITATIONS_SEGMENTS } from '#kb-agent/admin/feature/invitations/routing';
 import { LLM_SETTINGS_SEGMENTS } from '#kb-agent/admin/feature/llm-settings/routing';
 import { MEMBERS_SEGMENTS } from '#kb-agent/admin/feature/members/routing';
@@ -74,6 +75,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/admin/feature/invitations').then(
             (module) => module.InvitationsComponent,
+          ),
+      },
+      {
+        path: AUDIT_SEGMENTS.audit,
+        title: 'admin.audit.title',
+        data: { breadcrumb: 'admin.audit.title' },
+        loadComponent: () =>
+          import('#kb-agent/admin/feature/audit').then(
+            (module) => module.AuditComponent,
           ),
       },
     ],

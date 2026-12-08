@@ -1061,6 +1061,59 @@
           }
         }
       }
+    },
+    "admin-data-access-audit": {
+      "projectType": "library",
+      "root": "libs/admin/data-access/audit",
+      "sourceRoot": "libs/admin/data-access/audit/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/data-access/audit/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/data-access/audit/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/data-access/audit/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "admin-feature-audit": {
+      "projectType": "library",
+      "root": "libs/admin/feature/audit",
+      "sourceRoot": "libs/admin/feature/audit/src",
+      "prefix": "kb",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "libs/admin/feature/audit/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "libs/admin/feature/audit/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "libs/admin/feature/audit/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../routing/src/**/*.spec.ts"]
+          }
+        }
+      }
     }
   }
 }

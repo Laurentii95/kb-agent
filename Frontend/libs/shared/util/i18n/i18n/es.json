@@ -276,6 +276,64 @@
         "emailInvalid": "Introduce una dirección de correo válida."
       }
     },
+    "audit": {
+      "title": "Registro de actividad",
+      "search": "Buscar por correo del autor",
+      "empty": "Todavía no se ha registrado ninguna actividad.",
+      "noResults": "Ningún evento coincide con la búsqueda.",
+      "firstDay": "Primer día",
+      "lastDay": "Último día",
+      "fields": {
+        "action": "Acción",
+        "actor": "Autor",
+        "entity": "Elemento",
+        "occurred": "Fecha",
+        "period": "Periodo"
+      },
+      "actorNames": {
+        "DeletedUser": "Usuario eliminado",
+        "Integration": "Integración",
+        "ExternalPrincipal": "Usuario de una integración",
+        "System": "Sistema"
+      },
+      "entityNames": {
+        "Tenant": "Espacio de trabajo",
+        "Membership": "Membresía",
+        "User": "Usuario",
+        "Collection": "Colección",
+        "CollectionGrant": "Acceso a una colección",
+        "Document": "Documento",
+        "LlmProviderKey": "Clave del proveedor",
+        "Invitation": "Invitación"
+      },
+      "actionNames": {
+        "TenantCreated": "Espacio de trabajo creado",
+        "MembershipCreated": "Miembro añadido",
+        "AccountLockedOut": "Cuenta bloqueada",
+        "PasswordReset": "Contraseña restablecida",
+        "TwoFactorEnabled": "Autenticación en dos pasos activada",
+        "TwoFactorDisabled": "Autenticación en dos pasos desactivada",
+        "RecoveryCodesRenewed": "Códigos de recuperación renovados",
+        "CollectionCreated": "Colección creada",
+        "CollectionUpdated": "Colección modificada",
+        "CollectionDeleted": "Colección eliminada",
+        "GrantCreated": "Acceso a la colección concedido",
+        "DocumentUploaded": "Documento subido",
+        "DocumentRenamed": "Documento renombrado",
+        "DocumentDeleted": "Documento eliminado",
+        "LlmProviderKeySet": "Clave del proveedor establecida",
+        "LlmProviderKeyRemoved": "Clave del proveedor eliminada",
+        "DefaultLlmModelChanged": "Modelo predeterminado cambiado",
+        "EnabledLlmModelsChanged": "Modelos habilitados cambiados",
+        "UsageLimitChanged": "Límite de uso cambiado",
+        "InvitationCreated": "Invitación enviada",
+        "InvitationRevoked": "Invitación revocada",
+        "InvitationAccepted": "Invitación aceptada",
+        "MembershipRoleChanged": "Rol del miembro cambiado",
+        "MembershipRemoved": "Miembro eliminado",
+        "OwnershipTransferred": "Propiedad transferida"
+      }
+    },
     "members": {
       "title": "Miembros",
       "search": "Buscar por correo",
