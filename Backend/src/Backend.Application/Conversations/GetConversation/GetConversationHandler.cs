@@ -47,7 +47,7 @@ public sealed class GetConversationHandler : IRequestHandler<GetConversationQuer
 
         var messages = await _dbContext.CheckedMessagesOf(userId, request.Id).AsNoTracking().ToListAsync(cancellationToken);
         var citations = await CitationsAsync(userId, messages, cancellationToken);
-        var models = await _dbContext.UsableLlmModelsAsync(_catalog.Models, cancellationToken);
+        var models = await _dbContext.AccessibleLlmModelsAsync(userId, _catalog.Models, cancellationToken);
         return new ConversationDetailsDto(
             ConversationDto.From(conversation),
             models.Continuing(conversation.LlmModelId),

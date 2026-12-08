@@ -56,7 +56,7 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
 
         var question = ConversationRules.NormalizeQuestion(request.Question);
         var askedAt = _timeProvider.GetUtcNow();
-        var modelId = request.ModelId ?? await ContinuingModelIdAsync(conversation, cancellationToken);
+        var modelId = request.ModelId ?? await ContinuingModelIdAsync(userId, conversation, cancellationToken);
         var outcome = await _agent.AskAsync(history, question, modelId, request.ConfirmedAgentRequestId, cancellationToken);
         if (!outcome.IsSuccess)
         {
@@ -86,9 +86,9 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
             ConversationMessageDto.Visible(answered, answer.Citations));
     }
 
-    private async Task<string?> ContinuingModelIdAsync(Conversation? conversation, CancellationToken cancellationToken)
+    private async Task<string?> ContinuingModelIdAsync(Guid userId, Conversation? conversation, CancellationToken cancellationToken)
     {
-        var models = await _dbContext.UsableLlmModelsAsync(_catalog.Models, cancellationToken);
+        var models = await _dbContext.AccessibleLlmModelsAsync(userId, _catalog.Models, cancellationToken);
         return models.Continuing(conversation?.LlmModelId);
     }
 

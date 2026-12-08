@@ -1,5 +1,6 @@
 using Backend.Domain.Collections;
 using Backend.Domain.Documents;
+using Backend.Domain.Llm;
 using Backend.Domain.Tenants;
 using Backend.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -110,6 +111,24 @@ public sealed class PostgresFixture : IAsyncLifetime
     {
         await using var context = CreateContext(ApplicationConnectionString, owner);
         context.Memberships.Add(Membership.Create(owner.ActiveTenantId, userId, role, DateTimeOffset.UnixEpoch));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Gives a member of the tenant of an owner their own model access, as if an administrator had saved it.</summary>
+    /// <param name="owner">The owner of the tenant, acting in it.</param>
+    /// <param name="userId">The member.</param>
+    /// <param name="change">Changes the access, created for every model and without a limit.</param>
+    /// <returns>A task completed once the access is stored.</returns>
+    public async Task SetMemberLlmAccessAsync(TestUser owner, Guid userId, Action<MemberLlmAccess> change)
+    {
+        await using var context = CreateContext(ApplicationConnectionString, owner);
+        var membershipId = await context.Memberships
+            .Where(membership => membership.UserId == userId)
+            .Select(membership => membership.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var access = MemberLlmAccess.Create(owner.ActiveTenantId, membershipId);
+        change(access);
+        context.MemberLlmAccesses.Add(access);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 

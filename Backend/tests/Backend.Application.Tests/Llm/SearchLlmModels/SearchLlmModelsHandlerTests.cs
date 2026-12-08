@@ -4,6 +4,7 @@ using Backend.Application.Llm.SearchLlmModels;
 using Backend.Application.Llm.UpdateLlmSettings;
 using Backend.Domain.Common;
 using Backend.Domain.Llm;
+using Backend.Domain.Tenants;
 using Backend.Testing;
 using Xunit;
 
@@ -35,6 +36,48 @@ public sealed class SearchLlmModelsHandlerTests(PostgresFixture postgres) : IAsy
             TotalCount: 2,
             Offset: 0,
             Limit: 10));
+    }
+
+    [Fact]
+    public async Task Returns_to_a_restricted_member_only_the_models_they_can_use_with_their_own_default()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await Caller.SetUpAsync(owner);
+        await Caller.SendAsAsync(owner, new UpdateLlmSettingsCommand([TestLlmModels.Advanced, TestLlmModels.Fast], TestLlmModels.Advanced));
+        var member = await postgres.CreateMemberAsync(owner);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeModels(false, [], [LlmModelCategory.Fast], []));
+
+        var result = await Caller.SendAsAsync(member, new SearchLlmModelsQuery(new PageRequest(0, 10)));
+
+        result.Value.Items.Should().BeEquivalentTo(
+            [new UsableLlmModelDto(TestLlmModels.Fast, LlmProvider.Anthropic, "Test Fast", LlmModelCategory.Fast, IsDefault: true)]);
+    }
+
+    [Fact]
+    public async Task Returns_a_single_model_allowed_to_a_member()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await Caller.SetUpAsync(owner);
+        await Caller.SendAsAsync(owner, new UpdateLlmSettingsCommand([TestLlmModels.Advanced, TestLlmModels.Fast], TestLlmModels.Fast));
+        var member = await postgres.CreateMemberAsync(owner, TenantRole.Admin);
+        await postgres.SetMemberLlmAccessAsync(owner, member.Id, access => access.ChangeModels(false, [], [], [TestLlmModels.Advanced]));
+
+        var result = await Caller.SendAsAsync(member, new SearchLlmModelsQuery(new PageRequest(0, 10)));
+
+        result.Value.Items.Select(model => (model.Id, model.IsDefault)).Should().Equal((TestLlmModels.Advanced, true));
+    }
+
+    [Fact]
+    public async Task Ignores_the_restrictions_of_the_owner()
+    {
+        var owner = await postgres.CreateTenantAsync();
+        await Caller.SetUpAsync(owner);
+        await Caller.SendAsAsync(owner, new UpdateLlmSettingsCommand([TestLlmModels.Advanced, TestLlmModels.Fast], TestLlmModels.Fast));
+        await postgres.SetMemberLlmAccessAsync(owner, owner.Id, access => access.ChangeModels(false, [], [], []));
+
+        var result = await Caller.SendAsAsync(owner, new SearchLlmModelsQuery(new PageRequest(0, 10)));
+
+        result.Value.TotalCount.Should().Be(2);
     }
 
     [Fact]
