@@ -112,15 +112,8 @@ public sealed class AgentLoop : IAgent
 
     private async Task<LlmModelOptions?> AvailableModelAsync(CancellationToken cancellationToken)
     {
-        var tenant = await _dbContext.Tenants.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
-        if (tenant?.DefaultLlmModelId is not { } defaultModelId)
-        {
-            return null;
-        }
-
-        var keyProviders = await _dbContext.TenantLlmKeys.Select(key => key.Provider).ToListAsync(cancellationToken);
-        var usable = UsableLlmModels.Usable(_catalog.Models, keyProviders, tenant.EnabledLlmModelIds);
-        return usable.FirstOrDefault(model => model.Id == defaultModelId);
+        var models = await _dbContext.UsableLlmModelsAsync(_catalog.Models, cancellationToken);
+        return models.DefaultModelId is { } defaultModelId ? models.Find(defaultModelId) : null;
     }
 
     private List<ChatMessage> ConversationOf(IReadOnlyList<ConversationTurn> history, string question)

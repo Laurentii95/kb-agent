@@ -984,6 +984,62 @@
         }
       }
     },
+    "/api/internal/llm-models/search": {
+      "post": {
+        "tags": [
+          "LlmModels"
+        ],
+        "operationId": "SearchLlmModels",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "default": "CategoryAsc",
+              "$ref": "#/components/schemas/LlmModelSort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchLlmModelsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/internal/info": {
       "get": {
         "tags": [
@@ -1891,6 +1947,12 @@
           "Advanced"
         ]
       },
+      "LlmModelSort": {
+        "enum": [
+          "CategoryAsc",
+          "DisplayNameAsc"
+        ]
+      },
       "LlmProvider": {
         "enum": [
           "Anthropic",
@@ -2317,6 +2379,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SearchDocumentsItem"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "offset": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SearchLlmModelsItem": {
+        "required": [
+          "id",
+          "provider",
+          "displayName",
+          "category",
+          "isDefault"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/LlmProvider"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LlmModelCategory"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SearchLlmModelsResponse": {
+        "required": [
+          "items",
+          "totalCount",
+          "offset",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchLlmModelsItem"
             }
           },
           "totalCount": {
@@ -2851,6 +2981,9 @@
     },
     {
       "name": "Info"
+    },
+    {
+      "name": "LlmModels"
     },
     {
       "name": "LlmSettings"
