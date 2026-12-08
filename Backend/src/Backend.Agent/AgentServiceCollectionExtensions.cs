@@ -24,6 +24,7 @@ public static class AgentServiceCollectionExtensions
         services.AddScoped<IAgentTool, ReadDocumentTool>();
         services.AddScoped<IAgentTool, ListDocumentsTool>();
         services.AddScoped<AgentToolCaller>();
+        services.AddScoped<AgentModelCaller>();
         services.AddScoped<AgentRuns>();
         services.AddScoped<IAgent, AgentLoop>();
         return services;

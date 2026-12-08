@@ -14,11 +14,14 @@ namespace Backend.Agent;
 /// <summary>
 /// Answers the questions of the current user with the default model of the tenant, when it is usable, which calls the
 /// tools in a loop until it answers or the step limit is reached. Before a step that would exceed the token budget, or
-/// when the model flags the request as expensive, the loop pauses until the user confirms the cost.
+/// when the model flags the request as expensive, the loop pauses until the user confirms the cost. A request is refused
+/// once the tenant reached its usage limit, before it starts or before a step that would exceed it.
 /// </summary>
 public sealed class AgentLoop : IAgent
 {
-    private readonly ILlmClient _llmClient;
+    private readonly AgentModelCaller _modelCaller;
+
+    private readonly ITenantUsageMeter _usageMeter;
 
     private readonly IAppDbContext _dbContext;
 
@@ -43,7 +46,8 @@ public sealed class AgentLoop : IAgent
     private readonly ChatOptions _answerOptions;
 
     public AgentLoop(
-        ILlmClient llmClient,
+        AgentModelCaller modelCaller,
+        ITenantUsageMeter usageMeter,
         IAppDbContext dbContext,
         ICurrentUser currentUser,
         IAgentCheckpoints checkpoints,
@@ -54,7 +58,8 @@ public sealed class AgentLoop : IAgent
         TimeProvider timeProvider,
         ILogger<AgentLoop> logger)
     {
-        _llmClient = llmClient;
+        _modelCaller = modelCaller;
+        _usageMeter = usageMeter;
         _dbContext = dbContext;
         _currentUser = currentUser;
         _checkpoints = checkpoints;
@@ -85,6 +90,11 @@ public sealed class AgentLoop : IAgent
         if (await AvailableModelAsync(cancellationToken) is not { } model)
         {
             return AgentErrors.ModelUnavailable;
+        }
+
+        if (!await _usageMeter.HasRemainingAsync(cancellationToken))
+        {
+            return AgentErrors.UsageLimitReached;
         }
 
         await _checkpoints.DeleteExpiredAsync(_timeProvider.GetUtcNow(), cancellationToken);
@@ -126,13 +136,18 @@ public sealed class AgentLoop : IAgent
         return messages;
     }
 
-    private async Task<AgentOutcome> RunAsync(AgentRun run, LlmModelOptions model, CancellationToken cancellationToken)
+    private async Task<Result<AgentOutcome>> RunAsync(AgentRun run, LlmModelOptions model, CancellationToken cancellationToken)
     {
         var request = run.Request;
         using var activity = AgentTelemetry.StartRequest(request);
         try
         {
             var outcome = await LoopAsync(run, model, cancellationToken);
+            if (!outcome.IsSuccess)
+            {
+                request.Fail(_timeProvider.GetUtcNow());
+            }
+
             await _dbContext.SaveChangesAsync(cancellationToken);
             LogOutcome(request);
             return outcome;
@@ -149,7 +164,7 @@ public sealed class AgentLoop : IAgent
         }
     }
 
-    private async Task<AgentOutcome> LoopAsync(AgentRun run, LlmModelOptions model, CancellationToken cancellationToken)
+    private async Task<Result<AgentOutcome>> LoopAsync(AgentRun run, LlmModelOptions model, CancellationToken cancellationToken)
     {
         if (PendingCalls(run.Messages) is { Count: > 0 } pending)
         {
@@ -167,7 +182,13 @@ public sealed class AgentLoop : IAgent
             }
 
             var answerNow = run.Request.Steps.Count >= _options.MaxSteps - 1 || projected > _options.MaxTokenBudget;
-            var response = await CallModelAsync(run.Request, run.Messages, answerNow ? _answerOptions : _toolOptions, cancellationToken);
+            var response = await _modelCaller.CallAsync(
+                run.Request, run.Messages, model, answerNow ? _answerOptions : _toolOptions, cancellationToken);
+            if (response is null)
+            {
+                return AgentErrors.UsageLimitReached;
+            }
+
             var calls = response.Messages.SelectMany(message => message.Contents).OfType<FunctionCallContent>().ToList();
             if (answerNow || calls.Count == 0)
             {
@@ -193,17 +214,6 @@ public sealed class AgentLoop : IAgent
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task<ChatResponse> CallModelAsync(
-        AgentRequest request, List<ChatMessage> messages, ChatOptions options, CancellationToken cancellationToken)
-    {
-        using var activity = AgentTelemetry.StartStep(request.Steps.Count);
-        var response = await _llmClient.GetResponseAsync(request.ModelId, messages, options, cancellationToken);
-        var usage = UsageOf(response.Usage);
-        request.RecordStep(usage);
-        AgentTelemetry.RecordStep(activity, request.ModelId, usage);
-        return response;
-    }
-
     private AgentOutcome.ConfirmationRequired Pause(AgentRun run, LlmModelOptions model, AgentConfirmationReason reason)
     {
         run.Request.AwaitConfirmation();
@@ -222,14 +232,6 @@ public sealed class AgentLoop : IAgent
             Text = kept,
             Citations = cited.Select(documentId => new AgentCitation(documentId, run.Retrieved[documentId])).ToList(),
         };
-    }
-
-    private static AgentTokenUsage UsageOf(UsageDetails? usage)
-    {
-        long cacheWriteTokens = 0;
-        usage?.AdditionalCounts?.TryGetValue(LlmUsageCounts.CacheWriteInputTokens, out cacheWriteTokens);
-        return new AgentTokenUsage(
-            usage?.InputTokenCount ?? 0, usage?.OutputTokenCount ?? 0, cacheWriteTokens, usage?.CachedInputTokenCount ?? 0);
     }
 
     private void LogOutcome(AgentRequest request) =>
