@@ -1,7 +1,7 @@
 {
   "name": "kb-agent",
-  "version": "0.1.0",
-  "releaseDate": "2026-12-06",
+  "version": "0.2.0",
+  "releaseDate": "2026-12-08",
   "private": true,
   "scripts": {
     "ng": "ng",

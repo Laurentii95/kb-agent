@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 (2026-12-08)
+
+### Features
+- add openai adapter
+- add the gemini adapter
+- require the paid tier confirmation for gemini keys
+- store the enabled llm models of each tenant
+- use only enabled models as the agent default model
+- save the enabled llm models together with the default model
+- return the enabled llm models in the llm settings
+- choose the enabled llm models in admin
+- store encrypted checkpoints of paused agent requests
+- confirm the estimated cost of expensive questions in the chat
+- store the monthly usage limit and spend of each tenant
+- refuse agent requests above the tenant usage limit
+- manage the tenant usage limit in the admin api
+- set the tenant usage limit in admin
+- store the model of each conversation
+- list the llm models the user can use
+- answer with the model chosen in the conversation
+- load the models of the chat from the internal api
+- choose the model in the chat
+
 ## 0.1.0 (2026-12-06)
 
 ### Features
