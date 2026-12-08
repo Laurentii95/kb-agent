@@ -201,4 +201,28 @@
   <data name="conversations.not_found" xml:space="preserve">
     <value>Die Unterhaltung existiert nicht oder gehört nicht Ihnen.</value>
   </data>
+  <data name="invitations.role_invalid" xml:space="preserve">
+    <value>Die Rolle muss Administrator oder Mitglied sein.</value>
+  </data>
+  <data name="invitations.status_invalid" xml:space="preserve">
+    <value>Der Statusfilter enthält einen unbekannten Status.</value>
+  </data>
+  <data name="invitations.manage_forbidden" xml:space="preserve">
+    <value>Nur Eigentümer und Administratoren des Arbeitsbereichs können Benutzer einladen und Einladungen verwalten.</value>
+  </data>
+  <data name="invitations.not_found" xml:space="preserve">
+    <value>Die Einladung existiert nicht.</value>
+  </data>
+  <data name="invitations.not_pending" xml:space="preserve">
+    <value>Die Einladung wurde bereits angenommen, widerrufen oder ist abgelaufen.</value>
+  </data>
+  <data name="invitations.already_member" xml:space="preserve">
+    <value>Diese Adresse gehört bereits einem Mitglied des Arbeitsbereichs.</value>
+  </data>
+  <data name="invitations.already_invited" xml:space="preserve">
+    <value>Für diese Adresse gibt es bereits eine offene Einladung. Widerrufen Sie sie, um eine neue zu senden.</value>
+  </data>
+  <data name="invitations.link_invalid" xml:space="preserve">
+    <value>Der Einladungslink ist ungültig: Er ist möglicherweise abgelaufen, widerrufen oder bereits verwendet.</value>
+  </data>
 </root>

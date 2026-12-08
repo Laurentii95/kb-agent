@@ -28,6 +28,17 @@ public sealed class DatabaseRecords
             userId,
             reader => (reader.GetGuid(0), reader.GetString(1), (TenantRole)reader.GetInt16(2)));
 
+    /// <summary>Reads an invitation, whoever can see it.</summary>
+    /// <param name="invitationId">The invitation.</param>
+    /// <returns>The address, the role, the stored token hash and the acceptance and revocation times, or nothing when the invitation does not exist.</returns>
+    public Task<List<(string Email, TenantRole Role, string TokenHash, DateTimeOffset? AcceptedAt, DateTimeOffset? RevokedAt)>> InvitationAsync(Guid invitationId) =>
+        ReadAsync(
+            "SELECT email, role, token_hash, accepted_at, revoked_at FROM tenant_invitations WHERE id = @id",
+            invitationId,
+            reader => (reader.GetString(0), (TenantRole)reader.GetInt16(1), reader.GetString(2),
+                reader.IsDBNull(3) ? (DateTimeOffset?)null : reader.GetFieldValue<DateTimeOffset>(3),
+                reader.IsDBNull(4) ? (DateTimeOffset?)null : reader.GetFieldValue<DateTimeOffset>(4)));
+
     /// <summary>Reads the audit trail of a tenant.</summary>
     /// <param name="tenantId">The tenant.</param>
     /// <returns>The action and actor of every event, oldest first.</returns>

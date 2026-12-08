@@ -201,4 +201,28 @@
   <data name="conversations.not_found" xml:space="preserve">
     <value>La conversación no existe o no es tuya.</value>
   </data>
+  <data name="invitations.role_invalid" xml:space="preserve">
+    <value>El rol debe ser administrador o miembro.</value>
+  </data>
+  <data name="invitations.status_invalid" xml:space="preserve">
+    <value>El filtro de estado contiene un estado desconocido.</value>
+  </data>
+  <data name="invitations.manage_forbidden" xml:space="preserve">
+    <value>Solo los propietarios y los administradores del espacio de trabajo pueden invitar usuarios y gestionar las invitaciones.</value>
+  </data>
+  <data name="invitations.not_found" xml:space="preserve">
+    <value>La invitación no existe.</value>
+  </data>
+  <data name="invitations.not_pending" xml:space="preserve">
+    <value>La invitación ya fue aceptada, revocada o ha caducado.</value>
+  </data>
+  <data name="invitations.already_member" xml:space="preserve">
+    <value>Esta dirección ya pertenece a un miembro del espacio de trabajo.</value>
+  </data>
+  <data name="invitations.already_invited" xml:space="preserve">
+    <value>Esta dirección ya tiene una invitación pendiente. Revócala para enviar una nueva.</value>
+  </data>
+  <data name="invitations.link_invalid" xml:space="preserve">
+    <value>El enlace de invitación no es válido: puede haber caducado, haber sido revocado o ya se ha usado.</value>
+  </data>
 </root>

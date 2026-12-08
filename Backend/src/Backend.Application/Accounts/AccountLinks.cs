@@ -13,6 +13,8 @@ public sealed class AccountLinks
 
     private const string PasswordResetPage = "reset-password";
 
+    private const string InvitationPage = "accept-invitation";
+
     private readonly Uri _webBaseUrl;
 
     private readonly Uri _adminBaseUrl;
@@ -36,6 +38,14 @@ public sealed class AccountLinks
     /// <param name="token">The password reset token.</param>
     /// <returns>The link to the password reset page of the app.</returns>
     public Uri PasswordReset(ClientApp app, Guid userId, string token) => Link(app, PasswordResetPage, userId, token);
+
+    /// <summary>Builds the link that accepts an invitation to join a tenant, leading to the admin app.</summary>
+    /// <param name="tenantId">The tenant of the invitation.</param>
+    /// <param name="invitationId">The invitation.</param>
+    /// <param name="token">The secret token of the invitation.</param>
+    /// <returns>The link to the invitation page of the admin app.</returns>
+    public Uri Invitation(Guid tenantId, Guid invitationId, string token) =>
+        new(_adminBaseUrl, $"{InvitationPage}#tenantId={tenantId}&invitationId={invitationId}&token={Uri.EscapeDataString(token)}");
 
     private Uri Link(ClientApp app, string page, Guid userId, string token) =>
         new(BaseUrlOf(app), $"{page}#userId={userId}&token={Uri.EscapeDataString(token)}");

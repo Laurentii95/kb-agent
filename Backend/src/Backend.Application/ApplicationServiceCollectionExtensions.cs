@@ -4,6 +4,7 @@ using Backend.Application.Common.Behaviors;
 using Backend.Application.Common.Jobs;
 using Backend.Application.Documents;
 using Backend.Application.Documents.Ingestion;
+using Backend.Application.Invitations;
 using Backend.Application.Llm;
 using Backend.Application.Profile;
 using System.ComponentModel.DataAnnotations;
@@ -52,6 +53,10 @@ public static class ApplicationServiceCollectionExtensions
         {
             services.AddScoped<AccountSignIn>();
             services.AddScoped<ProfilePassword>();
+            services.AddOptions<InvitationOptions>()
+                .BindConfiguration(InvitationOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
             services.AddOptions<DocumentUploadOptions>()
                 .BindConfiguration(DocumentUploadOptions.SectionName)
                 .ValidateDataAnnotations()

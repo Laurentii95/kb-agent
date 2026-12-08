@@ -57,4 +57,19 @@
   <data name="PasswordReset.Action" xml:space="preserve">
     <value>Scegli una nuova password</value>
   </data>
+  <data name="Invitation.Subject" xml:space="preserve">
+    <value>Sei stato invitato in {0} su kb-agent</value>
+  </data>
+  <data name="Invitation.Heading" xml:space="preserve">
+    <value>Unisciti a {0}</value>
+  </data>
+  <data name="Invitation.Paragraph1" xml:space="preserve">
+    <value>Sei stato invitato a unirti allo spazio di lavoro “{0}” su kb-agent.</value>
+  </data>
+  <data name="Invitation.Paragraph2" xml:space="preserve">
+    <value>Accetta l'invito con il pulsante qui sotto entro {1} giorni. Se non te lo aspettavi, ignora questa email.</value>
+  </data>
+  <data name="Invitation.Action" xml:space="preserve">
+    <value>Accetta l'invito</value>
+  </data>
 </root>
