@@ -10,6 +10,11 @@
       <kb-llm-provider-keys [settings]="current" (failed)="shake()" />
       <mat-divider />
       <kb-llm-models [settings]="current" (failed)="shake()" />
+      @let currentUsageLimit = usageLimit();
+      @if (currentUsageLimit) {
+        <mat-divider />
+        <kb-usage-limit [usageLimit]="currentUsageLimit" (failed)="shake()" />
+      }
     </mat-card-content>
   </mat-card>
 }

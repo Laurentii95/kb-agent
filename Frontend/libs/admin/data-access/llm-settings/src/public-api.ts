@@ -10,3 +10,4 @@ export {
   type LlmModelCategory,
   type LlmProvider,
 } from './lib/schemas/get-llm-settings.schema';
+export { type UsageLimit, UsageLimitFacade } from './lib/usage-limit.facade';

@@ -1,0 +1,65 @@
+@let current = usageLimit();
+<section class="flex flex-col gap-4">
+  <h2 class="text-title-medium m-0">
+    {{ 'admin.llmSettings.usageLimit.title' | translate }}
+  </h2>
+  <p class="m-0 text-body-medium">
+    {{ 'admin.llmSettings.usageLimit.intro' | translate }}
+  </p>
+  <p class="m-0 text-body-medium">
+    {{
+      'admin.llmSettings.usageLimit.spent'
+        | translate
+          : {
+              month: current.month | date: 'MMMM y' : undefined : language(),
+              spent:
+                current.spentUsd
+                | currency: 'USD' : 'symbol' : '1.2-4' : language(),
+            }
+    }}
+  </p>
+  @if (
+    current.monthlyLimitUsd !== null &&
+    current.spentUsd >= current.monthlyLimitUsd
+  ) {
+    <div
+      class="flex items-start gap-2 p-3 rounded-lg warning-container"
+      role="status"
+    >
+      <mat-icon class="shrink-0">warning</mat-icon>
+      <p class="m-0 text-body-medium">
+        {{ 'admin.llmSettings.usageLimit.reached' | translate }}
+      </p>
+    </div>
+  }
+  <form class="flex flex-col gap-4" novalidate (submit)="save($event)">
+    <mat-form-field>
+      <mat-icon matPrefix>payments</mat-icon>
+      <mat-label>{{
+        'admin.llmSettings.usageLimit.monthlyLimit' | translate
+      }}</mat-label>
+      <input
+        matInput
+        inputmode="decimal"
+        autocomplete="off"
+        [formField]="limitForm.monthlyLimitUsd"
+      />
+      <span matTextSuffix>USD</span>
+      <mat-hint>{{ 'admin.llmSettings.usageLimit.hint' | translate }}</mat-hint>
+      @let limitError = limitForm.monthlyLimitUsd().errors()[0];
+      @if (limitError) {
+        <mat-error>{{ limitError.message ?? '' | translate }}</mat-error>
+      }
+    </mat-form-field>
+    <div class="flex justify-end">
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="limitForm().submitting()"
+      >
+        <mat-icon>save</mat-icon>
+        {{ 'admin.llmSettings.usageLimit.save' | translate }}
+      </button>
+    </div>
+  </form>
+</section>

@@ -197,12 +197,22 @@
         "defaultModel": "Default model",
         "save": "Save"
       },
+      "usageLimit": {
+        "title": "Monthly spending limit",
+        "intro": "The estimated cost of the models the workspace may spend in a calendar month (UTC), computed with the prices of the catalog. Once it is reached, the agent refuses new questions until the next month.",
+        "spent": "Spent in {{month}}: {{spent}}",
+        "reached": "The limit is reached: the agent refuses questions until the next month, unless you raise it.",
+        "monthlyLimit": "Monthly limit",
+        "hint": "Leave empty for no limit.",
+        "save": "Save"
+      },
       "validation": {
         "apiKeyRequired": "Enter the API key.",
         "apiKeyTooLong": "Use at most 500 characters.",
         "paidTierRequired": "Confirm that the key belongs to a project with billing enabled.",
         "defaultModelRequired": "Choose the default model among the enabled ones.",
-        "defaultModelNotEnabled": "Choose a default model that is enabled."
+        "defaultModelNotEnabled": "Choose a default model that is enabled.",
+        "usageLimitInvalid": "Enter an amount between 0 and 1,000,000 with at most two decimals."
       }
     }
   },

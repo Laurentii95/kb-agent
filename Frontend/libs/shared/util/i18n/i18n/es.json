@@ -197,12 +197,22 @@
         "defaultModel": "Modelo predeterminado",
         "save": "Guardar"
       },
+      "usageLimit": {
+        "title": "Límite de gasto mensual",
+        "intro": "El coste estimado de los modelos que el espacio de trabajo puede gastar en un mes natural (UTC), calculado con los precios del catálogo. Una vez alcanzado, el agente rechaza las nuevas preguntas hasta el mes siguiente.",
+        "spent": "Gastado en {{month}}: {{spent}}",
+        "reached": "Se alcanzó el límite: el agente rechaza las preguntas hasta el mes siguiente, salvo que lo aumentes.",
+        "monthlyLimit": "Límite mensual",
+        "hint": "Déjalo vacío para no tener límite.",
+        "save": "Guardar"
+      },
       "validation": {
         "apiKeyRequired": "Introduce la clave API.",
         "apiKeyTooLong": "Usa como máximo 500 caracteres.",
         "paidTierRequired": "Confirma que la clave pertenece a un proyecto con la facturación activada.",
         "defaultModelRequired": "Elige el modelo predeterminado entre los habilitados.",
-        "defaultModelNotEnabled": "Elige un modelo predeterminado que esté habilitado."
+        "defaultModelNotEnabled": "Elige un modelo predeterminado que esté habilitado.",
+        "usageLimitInvalid": "Introduce un importe entre 0 y 1.000.000 con dos decimales como máximo."
       }
     }
   },
