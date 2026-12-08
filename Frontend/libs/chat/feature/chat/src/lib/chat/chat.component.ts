@@ -7,7 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
-import { ChatFacade } from '#kb-agent/chat/data-access/chat';
+import { ChatFacade, ChatModelsFacade } from '#kb-agent/chat/data-access/chat';
 import {
   CHAT_PATHS,
   CONVERSATION_ID_PARAM,
@@ -18,7 +18,8 @@ import { ConversationListComponent } from '../conversation-list/conversation-lis
 
 /**
  * The chat page: the conversations of the user next to the open one, whose identifier is in the URL, so a reload or
- * a shared link reopens it. On handsets the list is shown only before a conversation is opened.
+ * a shared link reopens it, with the models the user can choose. On handsets the list is shown only before a
+ * conversation is opened.
  */
 @Component({
   selector: 'kb-chat',
@@ -49,6 +50,7 @@ export class ChatComponent implements OnInit {
 
   constructor(
     private readonly _chatFacade: ChatFacade,
+    private readonly _chatModelsFacade: ChatModelsFacade,
     private readonly _breakpointObserver: BreakpointObserver,
     private readonly _router: Router,
     route: ActivatedRoute,
@@ -62,6 +64,7 @@ export class ChatComponent implements OnInit {
 
   public ngOnInit(): void {
     void this._chatFacade.searchConversations('').catch(() => undefined);
+    void this._chatModelsFacade.load().catch(() => undefined);
   }
 
   protected startConversation(): void {

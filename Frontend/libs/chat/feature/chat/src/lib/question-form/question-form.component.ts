@@ -29,12 +29,14 @@ import {
 import { conversationPath } from '#kb-agent/chat/feature/chat/routing';
 import { fieldErrors } from '#kb-agent/shared/data-access/http';
 import { CostConfirmationDialogComponent } from '../cost-confirmation-dialog/cost-confirmation-dialog.component';
+import { ModelSelectComponent } from '../model-select/model-select.component';
 import { QUESTION_FORM, QuestionForm } from './question-form.schema';
 
 const SEND_KEY = 'Enter';
 
 /**
- * The question to ask the assistant in the open conversation, or to start a new one with; Enter sends it and
+ * The question to ask the assistant in the open conversation, or to start a new one with, and the model that answers
+ * it; Enter sends it and
  * Shift+Enter starts a new line. A question whose cost the user must confirm asks again once confirmed. A question
  * that fails, or whose cost the user does not confirm, is given back to the user.
  */
@@ -52,6 +54,7 @@ const SEND_KEY = 'Enter';
     MatPrefix,
     MatSuffix,
     MatTooltip,
+    ModelSelectComponent,
     TranslatePipe,
   ],
   templateUrl: './question-form.component.html',

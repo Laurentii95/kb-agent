@@ -354,6 +354,14 @@
       "label": "Frage",
       "send": "Senden"
     },
+    "model": {
+      "label": "Modell",
+      "categories": {
+        "Fast": "Schnell",
+        "Balanced": "Ausgewogen",
+        "Advanced": "Fortgeschritten"
+      }
+    },
     "validation": {
       "questionRequired": "Geben Sie eine Frage ein.",
       "questionTooLong": "Verwenden Sie höchstens 4000 Zeichen."

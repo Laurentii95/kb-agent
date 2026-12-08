@@ -1,0 +1,17 @@
+@if (groups().length > 0) {
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-icon matPrefix>smart_toy</mat-icon>
+    <mat-label>{{ 'chat.model.label' | translate }}</mat-label>
+    <mat-select [value]="modelId()" (selectionChange)="select($event)">
+      @for (group of groups(); track group.category) {
+        <mat-optgroup
+          [label]="'chat.model.categories.' + group.category | translate"
+        >
+          @for (model of group.models; track model.id) {
+            <mat-option [value]="model.id">{{ model.displayName }}</mat-option>
+          }
+        </mat-optgroup>
+      }
+    </mat-select>
+  </mat-form-field>
+}

@@ -354,6 +354,14 @@
       "label": "Pregunta",
       "send": "Enviar"
     },
+    "model": {
+      "label": "Modelo",
+      "categories": {
+        "Fast": "Rápido",
+        "Balanced": "Equilibrado",
+        "Advanced": "Avanzado"
+      }
+    },
     "validation": {
       "questionRequired": "Introduce una pregunta.",
       "questionTooLong": "Usa como máximo 4000 caracteres."

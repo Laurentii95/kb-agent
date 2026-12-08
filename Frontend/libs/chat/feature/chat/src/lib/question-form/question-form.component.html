@@ -1,4 +1,5 @@
-<form novalidate (submit)="ask($event)">
+<form novalidate class="flex flex-col gap-2" (submit)="ask($event)">
+  <kb-model-select />
   <mat-form-field class="w-full" subscriptSizing="dynamic">
     <mat-icon matPrefix>chat</mat-icon>
     <mat-label>{{ 'chat.question.label' | translate }}</mat-label>

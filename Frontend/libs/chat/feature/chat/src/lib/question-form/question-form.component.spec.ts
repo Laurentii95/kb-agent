@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import {
   ChatCostConfirmation,
   ChatFacade,
+  ChatModelsFacade,
 } from '#kb-agent/chat/data-access/chat';
 import { CostConfirmationDialogComponent } from '../cost-confirmation-dialog/cost-confirmation-dialog.component';
 import { QuestionFormComponent } from './question-form.component';
@@ -50,6 +51,13 @@ async function renderForm(
       provideRouter([]),
       provideTranslateService(),
       { provide: ChatFacade, useValue: chatFacade },
+      {
+        provide: ChatModelsFacade,
+        useValue: {
+          models: signal([]).asReadonly(),
+          modelId: signal(null).asReadonly(),
+        },
+      },
       { provide: MatDialog, useValue: dialog },
     ],
   });
