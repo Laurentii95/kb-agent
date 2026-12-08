@@ -6,6 +6,7 @@ import {
 } from '#kb-agent/auth/feature/account/routing';
 import { INVITATIONS_SEGMENTS } from '#kb-agent/admin/feature/invitations/routing';
 import { LLM_SETTINGS_SEGMENTS } from '#kb-agent/admin/feature/llm-settings/routing';
+import { MEMBERS_SEGMENTS } from '#kb-agent/admin/feature/members/routing';
 import { PROFILE_SEGMENTS } from '#kb-agent/auth/feature/profile/routing';
 
 const ANY_OTHER_PATH = '**';
@@ -45,6 +46,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('#kb-agent/admin/feature/llm-settings').then(
             (module) => module.LlmSettingsComponent,
+          ),
+      },
+      {
+        path: MEMBERS_SEGMENTS.members,
+        title: 'admin.members.title',
+        data: { breadcrumb: 'admin.members.title' },
+        loadComponent: () =>
+          import('#kb-agent/admin/feature/members').then(
+            (module) => module.MembersComponent,
           ),
       },
       {

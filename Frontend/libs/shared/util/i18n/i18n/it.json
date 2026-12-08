@@ -262,6 +262,42 @@
         "emailInvalid": "Inserisci un indirizzo email valido."
       }
     },
+    "members": {
+      "title": "Membri",
+      "search": "Cerca per email",
+      "noResults": "Nessun membro corrisponde alla ricerca.",
+      "actions": "Azioni",
+      "fields": {
+        "email": "Email",
+        "role": "Ruolo",
+        "joined": "Ingresso"
+      },
+      "dialog": {
+        "cancel": "Annulla"
+      },
+      "changeRole": {
+        "action": "Cambia ruolo",
+        "title": "Cambio di ruolo",
+        "intro": "Scegli il ruolo di {{email}} nello spazio di lavoro.",
+        "save": "Salva"
+      },
+      "transfer": {
+        "action": "Trasferisci la proprietà",
+        "title": "Trasferimento della proprietà",
+        "message": "{{email}} diventerà proprietario dello spazio di lavoro e tu diventerai amministratore. Inserisci la tua password per confermare.",
+        "password": "Password attuale",
+        "confirm": "Trasferisci"
+      },
+      "remove": {
+        "action": "Rimuovi",
+        "title": "Rimozione del membro",
+        "message": "Rimuovere {{email}} dallo spazio di lavoro? Il suo accesso alle collezioni termina subito.",
+        "confirm": "Rimuovi"
+      },
+      "validation": {
+        "passwordRequired": "Inserisci la password."
+      }
+    },
     "roles": {
       "Owner": "Proprietario",
       "Admin": "Amministratore",
