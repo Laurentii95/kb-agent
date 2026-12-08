@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { readFragmentValues } from './fragment-values';
 
 const ACCOUNT_LINK = z.object({
   userId: z.uuid(),
@@ -10,9 +11,6 @@ const ACCOUNT_LINK = z.object({
  */
 export type AccountLink = z.infer<typeof ACCOUNT_LINK>;
 
-const PAIR_SEPARATOR = '&';
-const VALUE_SEPARATOR = '=';
-
 /**
  * Reads the values an account email link carries in its fragment.
  *
@@ -20,16 +18,6 @@ const VALUE_SEPARATOR = '=';
  * @returns The values of the link, or `null` when the fragment is missing or malformed.
  */
 export function readAccountLink(fragment: string | null): AccountLink | null {
-  const values = Object.fromEntries(
-    (fragment ?? '').split(PAIR_SEPARATOR).map(splitPair),
-  );
-  const link = ACCOUNT_LINK.safeParse(values);
+  const link = ACCOUNT_LINK.safeParse(readFragmentValues(fragment));
   return link.success ? link.data : null;
-}
-
-function splitPair(pair: string): [string, string] {
-  const separator = pair.indexOf(VALUE_SEPARATOR);
-  return separator < 0
-    ? [pair, '']
-    : [pair.slice(0, separator), pair.slice(separator + 1)];
 }

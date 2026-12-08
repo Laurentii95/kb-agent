@@ -5,6 +5,11 @@ export {
 } from './lib/account.facade';
 export { type AccountLink, readAccountLink } from './lib/account-link';
 export { CLIENT_APP, type ClientApp, provideClientApp } from './lib/client-app';
+export {
+  InvitationAcceptanceFacade,
+  type InvitationPreview,
+} from './lib/invitation-acceptance.facade';
+export { type InvitationLink, readInvitationLink } from './lib/invitation-link';
 export { type Language, LANGUAGES, toApiLanguage } from './lib/languages';
 export type { ConfirmEmailRequest } from './lib/schemas/confirm-email.schema';
 export type { TenantRole } from './lib/schemas/get-session.schema';
