@@ -12,7 +12,7 @@ import { LoginWithRecoveryCodeRequest } from './schemas/login-with-recovery-code
 const SESSION_INVALID = 'accounts.session_invalid';
 
 /**
- * The session of a signed-in user: who they are and the workspace they work in.
+ * The session of a signed-in user: who they are and the workspace they work in, if they belong to one.
  */
 export type Session = GetSessionResponse;
 

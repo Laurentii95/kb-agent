@@ -13,13 +13,17 @@ import { OPEN_PAGE } from './open-page';
 import { TenantSwitcherComponent } from './tenant-switcher.component';
 
 const SESSION: Session = {
+const TENANT_ID = '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e';
+
   userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
   email: 'mario@example.com',
   language: 'It',
   theme: 'System',
-  tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
-  tenantName: 'Rossi Consulting',
-  tenantRole: 'Owner',
+  tenant: {
+    id: TENANT_ID,
+    name: 'Rossi Consulting',
+    role: 'Owner',
+  },
 };
 
 const OTHER_TENANT: UserTenant = {
@@ -30,7 +34,7 @@ const OTHER_TENANT: UserTenant = {
 
 const TENANTS: UserTenant[] = [
   OTHER_TENANT,
-  { tenantId: SESSION.tenantId, name: SESSION.tenantName, role: 'Owner' },
+  { tenantId: TENANT_ID, name: 'Rossi Consulting', role: 'Owner' },
 ];
 
 const APP_HOME = '/admin/';

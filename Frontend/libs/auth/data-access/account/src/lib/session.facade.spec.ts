@@ -12,9 +12,11 @@ const SESSION: GetSessionResponse = {
   email: 'mario@example.com',
   language: 'De',
   theme: 'System',
-  tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
-  tenantName: 'Rossi Consulting',
-  tenantRole: 'Owner',
+  tenant: {
+    id: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
+    name: 'Rossi Consulting',
+    role: 'Owner',
+  },
 };
 
 type AccountApi = Pick<
@@ -137,17 +139,19 @@ describe('SessionFacade', () => {
   it('reads the new session after switching workspace', async () => {
     const switched: GetSessionResponse = {
       ...SESSION,
-      tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3f',
-      tenantName: 'Bianchi Studio',
-      tenantRole: 'Member',
+      tenant: {
+        id: switchedTenantId,
+        name: 'Bianchi Studio',
+        role: 'Member',
+      },
     };
     const api = fakeApi([SESSION, switched]);
     const facade = createFacade(api);
     await facade.load();
 
-    await facade.switchTenant(switched.tenantId);
+    await facade.switchTenant(switchedTenantId);
 
-    expect(api.switchTenant).toHaveBeenCalledWith(switched.tenantId);
+    expect(api.switchTenant).toHaveBeenCalledWith(switchedTenantId);
     expect(facade.session()).toEqual(switched);
   });
 
@@ -155,6 +159,7 @@ describe('SessionFacade', () => {
     const api = fakeApi([SESSION, null]);
     const facade = createFacade(api);
     await facade.load();
+    const switchedTenantId = '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3f';
 
     await facade.logout();
 

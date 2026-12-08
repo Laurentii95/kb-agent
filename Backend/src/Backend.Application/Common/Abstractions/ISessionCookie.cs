@@ -16,6 +16,14 @@ public interface ISessionCookie
     public Task SignInAsync(Guid userId, Guid tenantId, TenantRole tenantRole);
 
     /// <summary>
+    /// Signs in a user who belongs to no tenant, without an active tenant, replacing any previous session of the caller
+    /// and ending any pending two-factor step.
+    /// </summary>
+    /// <param name="userId">The user, with a verified password and a confirmed email address.</param>
+    /// <returns>A task completed once the cookie is issued.</returns>
+    public Task SignInWithoutTenantAsync(Guid userId);
+
+    /// <summary>
     /// Starts the two-factor step of a sign-in: remembers, for a few minutes, the user whose password was verified, until
     /// the second factor is verified too.
     /// </summary>
@@ -28,8 +36,8 @@ public interface ISessionCookie
     public Task<Guid?> FindTwoFactorUserAsync();
 
     /// <summary>
-    /// Issues the cookie of the signed-in caller again, with the current language of the user and the same tenant, so
-    /// the session survives a change of its security stamp.
+    /// Issues the cookie of the signed-in caller again, with the current language of the user and the same tenant, or
+    /// still without one, so the session survives a change of its security stamp.
     /// </summary>
     /// <returns>A task completed once the cookie is issued.</returns>
     public Task RefreshAsync();

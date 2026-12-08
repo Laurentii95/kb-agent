@@ -34,7 +34,18 @@ public sealed class GetSessionHandlerTests(PostgresFixture postgres) : IAsyncDis
             new GetSessionQuery(), AccountScenarios.SignedIn(account.Id, tenantId, TenantRole.Owner));
 
         result.Value.Should().Be(new SessionDto(
-            account.Id, account.Email, Language.Es, Theme.System, tenantId, "Workspace", TenantRole.Owner));
+            account.Id, account.Email, Language.Es, Theme.System, new ActiveTenantDto(tenantId, "Workspace", TenantRole.Owner)));
+    }
+
+    [Fact]
+    public async Task Returns_the_user_without_a_tenant_when_the_session_has_no_active_tenant()
+    {
+        var account = await Accounts.CreateWithoutTenantAsync();
+
+        var (result, _) = await _host.SendInRequestAsync(
+            new GetSessionQuery(), AccountScenarios.SignedInWithoutTenant(account.Id));
+
+        result.Value.Should().Be(new SessionDto(account.Id, account.Email, Language.En, Theme.System, Tenant: null));
     }
 
     [Fact]

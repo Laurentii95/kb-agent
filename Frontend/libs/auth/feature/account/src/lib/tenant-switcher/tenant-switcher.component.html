@@ -1,8 +1,7 @@
-@let currentSession = session();
-@if (currentSession) {
+@let tenant = session()?.tenant;
+@if (tenant) {
   @let label =
-    'auth.account.tenantSwitcher.label'
-      | translate: { name: currentSession.tenantName };
+    'auth.account.tenantSwitcher.label' | translate: { name: tenant.name };
   @if (handset()) {
     <button
       matIconButton
@@ -24,7 +23,7 @@
       (menuOpened)="loadTenants()"
     >
       <mat-icon>workspaces</mat-icon>
-      <span>{{ currentSession.tenantName }}</span>
+      <span>{{ tenant.name }}</span>
       <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
     </button>
   }
@@ -32,19 +31,19 @@
     <p class="m-0 px-4 py-2 text-label-medium text-on-surface-variant">
       {{ 'auth.account.tenantSwitcher.title' | translate }}
     </p>
-    @for (tenant of tenants(); track tenant.tenantId) {
-      @let active = tenant.tenantId === currentSession.tenantId;
+    @for (userTenant of tenants(); track userTenant.tenantId) {
+      @let active = userTenant.tenantId === tenant.id;
       <button
         mat-menu-item
         type="button"
         [disabled]="active"
-        (click)="switchTo(tenant.tenantId)"
+        (click)="switchTo(userTenant.tenantId)"
       >
         <mat-icon>{{ active ? 'check' : 'workspaces' }}</mat-icon>
         <span class="flex flex-col">
-          <span>{{ tenant.name }}</span>
+          <span>{{ userTenant.name }}</span>
           <span class="text-body-small text-on-surface-variant">{{
-            'auth.account.session.roles.' + tenant.role | translate
+            'auth.account.session.roles.' + userTenant.role | translate
           }}</span>
         </span>
       </button>

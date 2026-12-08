@@ -2405,9 +2405,7 @@
           "email",
           "language",
           "theme",
-          "tenantId",
-          "tenantName",
-          "tenantRole"
+          "tenant"
         ],
         "type": "object",
         "properties": {
@@ -2424,15 +2422,15 @@
           "theme": {
             "$ref": "#/components/schemas/Theme"
           },
-          "tenantId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "tenantName": {
-            "type": "string"
-          },
-          "tenantRole": {
-            "$ref": "#/components/schemas/TenantRole"
+          "tenant": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GetSessionActiveTenant"
+              }
+            ]
           }
         }
       },
@@ -2460,6 +2458,26 @@
           "spentUsd": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
+      "GetSessionActiveTenant": {
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TenantRole"
+          }
+        }
+      },
               "number",
               "string"
             ],

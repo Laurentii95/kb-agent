@@ -9,14 +9,18 @@ import { AccountApiService } from './account-api.service';
 
 const NO_CONTENT = { status: 204, statusText: 'No Content' };
 
+const TENANT_ID = '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e';
+
 const SESSION = {
   userId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3d',
   email: 'mario@example.com',
   language: 'It',
   theme: 'System',
-  tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
-  tenantName: 'Rossi Consulting',
-  tenantRole: 'Owner',
+  tenant: {
+    id: TENANT_ID,
+    name: 'Rossi Consulting',
+    role: 'Owner',
+  },
 };
 
 describe('AccountApiService', () => {
@@ -109,9 +113,10 @@ describe('AccountApiService', () => {
 
   it('rejects a session that does not match the contract', async () => {
     const session = accountApiService.getSession();
-    http
-      .expectOne('/api/internal/account/session')
-      .flush({ ...SESSION, tenantRole: 'Superuser' });
+    http.expectOne('/api/internal/account/session').flush({
+      ...SESSION,
+      tenant: { id: TENANT_ID, name: 'Rossi Consulting', role: 'Superuser' },
+    });
 
     await expect(session).rejects.toBeInstanceOf(z.ZodError);
   });
@@ -162,7 +167,7 @@ describe('AccountApiService', () => {
 
   it('searches the tenants of the user with the page in the query string', async () => {
     const tenant = {
-      tenantId: SESSION.tenantId,
+      tenantId: TENANT_ID,
       name: 'Rossi Consulting',
       role: 'Admin',
     };
@@ -189,11 +194,11 @@ describe('AccountApiService', () => {
   });
 
   it('switches the session to a tenant', async () => {
-    const switched = accountApiService.switchTenant(SESSION.tenantId);
+    const switched = accountApiService.switchTenant(TENANT_ID);
     http
       .expectOne({
         method: 'POST',
-        url: `/api/internal/account/tenants/${SESSION.tenantId}/switch`,
+        url: `/api/internal/account/tenants/${TENANT_ID}/switch`,
       })
       .flush(null, NO_CONTENT);
 

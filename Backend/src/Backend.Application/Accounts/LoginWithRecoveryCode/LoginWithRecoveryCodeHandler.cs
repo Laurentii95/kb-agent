@@ -7,8 +7,8 @@ using Microsoft.Extensions.Logging;
 namespace Backend.Application.Accounts.LoginWithRecoveryCode;
 
 /// <summary>
-/// Uses up a recovery code of the user of the pending two-factor step and signs them in, in their oldest tenant; the
-/// attempt that locks the account out is recorded in the audit trail of every tenant of the user.
+/// Uses up a recovery code of the user of the pending two-factor step and signs them in, in their oldest tenant if any;
+/// the attempt that locks the account out is recorded in the audit trail of every tenant of the user.
 /// </summary>
 public sealed class LoginWithRecoveryCodeHandler : IRequestHandler<LoginWithRecoveryCodeCommand, Result>
 {
@@ -44,7 +44,8 @@ public sealed class LoginWithRecoveryCodeHandler : IRequestHandler<LoginWithReco
         {
             case { Outcome: SecondFactorCheckOutcome.Succeeded, Account: { } account }:
                 _logger.LogInformation("User {UserId} used a recovery code to sign in", account.Id);
-                return await _accountSignIn.SignInAsync(account, cancellationToken);
+                await _accountSignIn.SignInAsync(account, cancellationToken);
+                return Result.Success();
             case { Outcome: SecondFactorCheckOutcome.LockedOut, Account: { } account }:
                 await _accountSignIn.RecordLockoutAsync(account, cancellationToken);
                 return AccountErrors.RecoveryCodeInvalid;

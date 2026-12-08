@@ -10,9 +10,11 @@ const SESSION: Session = {
   email: 'mario@example.com',
   language: 'It',
   theme: 'System',
-  tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
-  tenantName: 'Rossi Consulting',
-  tenantRole: 'Owner',
+  tenant: {
+    id: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3e',
+    name: 'Rossi Consulting',
+    role: 'Owner',
+  },
 };
 
 async function renderPage() {

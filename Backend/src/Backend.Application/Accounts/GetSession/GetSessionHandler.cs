@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Backend.Application.Accounts.GetSession;
 
 /// <summary>
-/// Returns the session of the signed-in caller, checking that the account and the membership in the active tenant
-/// still exist.
+/// Returns the session of the signed-in caller, checking that the account and the membership in the active tenant, if
+/// the session has one, still exist.
 /// </summary>
 public sealed class GetSessionHandler : IRequestHandler<GetSessionQuery, Result<SessionDto?>>
 {
@@ -37,12 +37,18 @@ public sealed class GetSessionHandler : IRequestHandler<GetSessionQuery, Result<
             return AccountErrors.SessionInvalid;
         }
 
-        var session = await _dbContext.Memberships
+        if (_currentUser.TenantId is null)
+        {
+            return new SessionDto(account.Id, account.Email, account.Language, account.Theme, Tenant: null);
+        }
+
+        var activeTenant = await _dbContext.Memberships
             .Where(membership => membership.UserId == userId)
             .Join(_dbContext.Tenants, membership => membership.TenantId, tenant => tenant.Id,
-                (membership, tenant) => new SessionDto(
-                    account.Id, account.Email, account.Language, account.Theme, tenant.Id, tenant.Name, membership.Role))
+                (membership, tenant) => new ActiveTenantDto(tenant.Id, tenant.Name, membership.Role))
             .SingleOrDefaultAsync(cancellationToken);
-        return session is null ? AccountErrors.SessionInvalid : session;
+        return activeTenant is null
+            ? AccountErrors.SessionInvalid
+            : new SessionDto(account.Id, account.Email, account.Language, account.Theme, activeTenant);
     }
 }

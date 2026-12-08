@@ -6,8 +6,8 @@ using MediatR;
 namespace Backend.Application.Accounts.LoginWithAuthenticatorCode;
 
 /// <summary>
-/// Checks the authenticator code of the user of the pending two-factor step and signs them in, in their oldest tenant;
-/// the attempt that locks the account out is recorded in the audit trail of every tenant of the user.
+/// Checks the authenticator code of the user of the pending two-factor step and signs them in, in their oldest tenant if
+/// any; the attempt that locks the account out is recorded in the audit trail of every tenant of the user.
 /// </summary>
 public sealed class LoginWithAuthenticatorCodeHandler : IRequestHandler<LoginWithAuthenticatorCodeCommand, Result>
 {
@@ -36,7 +36,8 @@ public sealed class LoginWithAuthenticatorCodeHandler : IRequestHandler<LoginWit
         switch (check)
         {
             case { Outcome: SecondFactorCheckOutcome.Succeeded, Account: { } account }:
-                return await _accountSignIn.SignInAsync(account, cancellationToken);
+                await _accountSignIn.SignInAsync(account, cancellationToken);
+                return Result.Success();
             case { Outcome: SecondFactorCheckOutcome.LockedOut, Account: { } account }:
                 await _accountSignIn.RecordLockoutAsync(account, cancellationToken);
                 return AccountErrors.TwoFactorCodeInvalid;

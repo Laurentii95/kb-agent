@@ -7,8 +7,8 @@ using Microsoft.Extensions.Logging;
 namespace Backend.Application.Accounts.Login;
 
 /// <summary>
-/// Checks the credentials and signs the user in, in their oldest tenant, or starts the two-factor step when the user
-/// enabled it; the attempt that locks an account out is recorded in the audit trail of every tenant of the user.
+/// Checks the credentials and signs the user in, in their oldest tenant if any, or starts the two-factor step when the
+/// user enabled it; the attempt that locks an account out is recorded in the audit trail of every tenant of the user.
 /// </summary>
 public sealed class LoginHandler : IRequestHandler<LoginCommand, Result<LoginDto>>
 {
@@ -57,7 +57,7 @@ public sealed class LoginHandler : IRequestHandler<LoginCommand, Result<LoginDto
 
     private async Task<Result<LoginDto>> SignInAsync(UserAccount account, CancellationToken cancellationToken)
     {
-        var signIn = await _accountSignIn.SignInAsync(account, cancellationToken);
-        return signIn.IsSuccess ? new LoginDto(TwoFactorRequired: false) : signIn.Error;
+        await _accountSignIn.SignInAsync(account, cancellationToken);
+        return new LoginDto(TwoFactorRequired: false);
     }
 }
