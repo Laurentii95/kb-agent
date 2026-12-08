@@ -231,4 +231,16 @@
   <data name="members.manage_forbidden" xml:space="preserve">
     <value>Nur Eigentümer und Administratoren des Arbeitsbereichs können seine Mitglieder verwalten.</value>
   </data>
+  <data name="members.role_invalid" xml:space="preserve">
+    <value>Die Rolle muss Administrator oder Mitglied sein.</value>
+  </data>
+  <data name="members.not_found" xml:space="preserve">
+    <value>Das Mitglied existiert nicht.</value>
+  </data>
+  <data name="members.owner_unchangeable" xml:space="preserve">
+    <value>Der Eigentümer kann weder geändert noch entfernt werden: Übertragen Sie stattdessen die Eigentümerschaft.</value>
+  </data>
+  <data name="members.own_membership" xml:space="preserve">
+    <value>Sie können weder Ihre eigene Rolle ändern noch sich selbst entfernen.</value>
+  </data>
 </root>
