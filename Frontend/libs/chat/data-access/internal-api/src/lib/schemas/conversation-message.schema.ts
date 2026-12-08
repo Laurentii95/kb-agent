@@ -18,6 +18,7 @@ export const CONVERSATION_MESSAGE_RESPONSE = z.object({
 export const CONVERSATION_TURN_RESPONSE = z.object({
   conversationId: z.uuid(),
   title: z.string(),
+  modelId: z.string(),
   question: CONVERSATION_MESSAGE_RESPONSE,
   answer: CONVERSATION_MESSAGE_RESPONSE,
 });

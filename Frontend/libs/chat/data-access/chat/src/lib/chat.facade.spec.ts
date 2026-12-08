@@ -1,16 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { ChatApiService } from './chat-api.service';
+import { ChatModelsFacade } from './chat-models.facade';
 import { ChatFacade } from './chat.facade';
 import {
   ChatConversation,
   ChatConversationSummary,
   ChatCostConfirmation,
   ChatMessage,
+  ChatModel,
   ChatReply,
 } from './chat.models';
 
 const CONVERSATION_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a01';
 const OTHER_CONVERSATION_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a02';
+
+const FAST: ChatModel = {
+  id: 'test-fast',
+  provider: 'Anthropic',
+  displayName: 'Test Fast',
+  category: 'Fast',
+  isDefault: true,
+};
+const ADVANCED: ChatModel = {
+  id: 'test-advanced',
+  provider: 'Anthropic',
+  displayName: 'Test Advanced',
+  category: 'Advanced',
+  isDefault: false,
+};
 
 function message(
   id: string,
@@ -50,6 +67,7 @@ const CONVERSATION: ChatConversation = {
   title: 'Notice?',
   createdAt: '2026-12-05T10:00:00+00:00',
   updatedAt: '2026-12-05T10:00:00+00:00',
+  modelId: ADVANCED.id,
   messages: [QUESTION, ANSWER],
 };
 
@@ -58,6 +76,7 @@ const ANSWERED: ChatReply = {
   turn: {
     conversationId: CONVERSATION_ID,
     title: 'Notice?',
+    modelId: ADVANCED.id,
     question: QUESTION,
     answer: ANSWER,
   },
@@ -74,6 +93,9 @@ const CONFIRMATION: ChatCostConfirmation = {
 
 function fakeApi() {
   return {
+    getModels: vi.fn<ChatApiService['getModels']>(() =>
+      Promise.resolve([FAST, ADVANCED]),
+    ),
     searchConversations: vi.fn<ChatApiService['searchConversations']>(() =>
       Promise.resolve({
         items: [SUMMARY],
@@ -100,6 +122,7 @@ function fakeApi() {
 describe('ChatFacade', () => {
   let chatApi: ReturnType<typeof fakeApi>;
   let chatFacade: ChatFacade;
+  let chatModelsFacade: ChatModelsFacade;
 
   beforeEach(() => {
     chatApi = fakeApi();
@@ -107,6 +130,7 @@ describe('ChatFacade', () => {
       providers: [{ provide: ChatApiService, useValue: chatApi }],
     });
     chatFacade = TestBed.inject(ChatFacade);
+    chatModelsFacade = TestBed.inject(ChatModelsFacade);
   });
 
   it('lists the first conversations of a search', async () => {
@@ -159,7 +183,11 @@ describe('ChatFacade', () => {
 
     const outcome = await chatFacade.ask('Notice?', null);
 
-    expect(chatApi.startConversation).toHaveBeenCalledWith('Notice?', null);
+    expect(chatApi.startConversation).toHaveBeenCalledWith(
+      'Notice?',
+      null,
+      null,
+    );
     expect(outcome).toEqual({
       kind: 'answered',
       conversationId: CONVERSATION_ID,
@@ -188,6 +216,7 @@ describe('ChatFacade', () => {
     expect(chatApi.askQuestion).toHaveBeenCalledWith(
       CONVERSATION_ID,
       'Notice?',
+      ADVANCED.id,
       null,
     );
     expect(chatFacade.messages()).toHaveLength(4);
@@ -221,6 +250,7 @@ describe('ChatFacade', () => {
 
     expect(chatApi.startConversation).toHaveBeenCalledWith(
       'Notice?',
+      null,
       AGENT_REQUEST_ID,
     );
     expect(chatFacade.messages()).toEqual([QUESTION, ANSWER]);
@@ -266,6 +296,49 @@ describe('ChatFacade', () => {
 
     expect(chatFacade.conversationId()).toBe(OTHER_CONVERSATION_ID);
     expect(chatFacade.messages()).toEqual([]);
+  });
+
+  it('starts a conversation with the default model', async () => {
+    await chatModelsFacade.load();
+
+    await chatFacade.ask('Notice?', null);
+
+    expect(chatApi.startConversation).toHaveBeenCalledWith(
+      'Notice?',
+      FAST.id,
+      null,
+    );
+    expect(chatModelsFacade.modelId()).toBe(ADVANCED.id);
+  });
+
+  it('asks with the model the user chose', async () => {
+    await chatModelsFacade.load();
+    chatModelsFacade.select(ADVANCED.id);
+
+    await chatFacade.ask('Notice?', null);
+
+    expect(chatApi.startConversation).toHaveBeenCalledWith(
+      'Notice?',
+      ADVANCED.id,
+      null,
+    );
+  });
+
+  it('continues an opened conversation with its model', async () => {
+    await chatModelsFacade.load();
+
+    await chatFacade.open(CONVERSATION_ID);
+
+    expect(chatModelsFacade.modelId()).toBe(ADVANCED.id);
+  });
+
+  it('answers a new conversation with the default model again', async () => {
+    await chatModelsFacade.load();
+    await chatFacade.open(CONVERSATION_ID);
+
+    await chatFacade.open(null);
+
+    expect(chatModelsFacade.modelId()).toBe(FAST.id);
   });
 
   it('deletes and closes the open conversation', async () => {

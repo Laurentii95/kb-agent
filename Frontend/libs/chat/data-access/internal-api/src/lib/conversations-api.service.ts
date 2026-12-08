@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as z from 'zod';
-import {
-  ChatApiService,
-  ChatPage,
-  ChatReply,
-} from '#kb-agent/chat/data-access/chat';
+import { ChatPage, ChatReply } from '#kb-agent/chat/data-access/chat';
 import {
   BackendHttpService,
   NO_CONTENT,
@@ -44,13 +40,10 @@ const ASK_QUESTION_REPLY = z.union([
 ]);
 
 /**
- * Calls the endpoints of the backend conversations route group: the backend of the chat over the internal API.
+ * Calls the endpoints of the backend conversations route group.
  */
 @Injectable({ providedIn: 'root' })
-export class ConversationsApiService
-  extends BackendHttpService
-  implements ChatApiService
-{
+export class ConversationsApiService extends BackendHttpService {
   constructor() {
     super(CONVERSATIONS_ROUTE_GROUP);
   }
@@ -74,7 +67,7 @@ export class ConversationsApiService
   }
 
   /**
-   * Reads a conversation of the signed-in user with its messages.
+   * Reads a conversation of the signed-in user with its messages and the model it continues with.
    *
    * @param conversationId The conversation.
    * @returns The conversation; rejects with an `ApiProblemError` when it does not exist.
@@ -89,16 +82,19 @@ export class ConversationsApiService
    * Starts a conversation with a first question, and waits for the answer or for the cost to confirm.
    *
    * @param question The question.
+   * @param modelId The model chosen to answer, or `null` for the default model.
    * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
    * @returns The new conversation's question and answer, or the cost to confirm, with no conversation started.
    */
   public async startConversation(
     question: string,
+    modelId: string | null,
     confirmedAgentRequestId: string | null,
   ): Promise<ChatReply> {
     const request: StartConversationRequest = {
       question,
       confirmedAgentRequestId,
+      modelId,
     };
     return this._replyOf(
       await this.post('', request, START_CONVERSATION_REPLY),
@@ -110,15 +106,21 @@ export class ConversationsApiService
    *
    * @param conversationId The conversation.
    * @param question The question.
+   * @param modelId The model chosen to answer, or `null` for the model of the conversation.
    * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
    * @returns The question and its answer, or the cost to confirm.
    */
   public async askQuestion(
     conversationId: string,
     question: string,
+    modelId: string | null,
     confirmedAgentRequestId: string | null,
   ): Promise<ChatReply> {
-    const request: AskQuestionRequest = { question, confirmedAgentRequestId };
+    const request: AskQuestionRequest = {
+      question,
+      confirmedAgentRequestId,
+      modelId,
+    };
     return this._replyOf(
       await this.post(`/${conversationId}/ask`, request, ASK_QUESTION_REPLY),
     );

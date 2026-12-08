@@ -6,6 +6,7 @@ export const GET_CONVERSATION_RESPONSE = z.object({
   title: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),
+  modelId: z.string().nullable(),
   messages: z.array(CONVERSATION_MESSAGE_RESPONSE),
 });
 

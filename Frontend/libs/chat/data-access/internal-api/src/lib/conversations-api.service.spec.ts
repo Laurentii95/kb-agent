@@ -5,7 +5,6 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import * as z from 'zod';
-import { ChatApiService } from '#kb-agent/chat/data-access/chat';
 import { ConversationsApiService } from './conversations-api.service';
 import { provideInternalChatApi } from './provide-internal-chat-api';
 
@@ -35,9 +34,12 @@ const ANSWER = {
   createdAt: '2026-12-05T10:00:05+00:00',
 };
 
+const MODEL_ID = 'claude-haiku-5-5';
+
 const TURN = {
   conversationId: CONVERSATION_ID,
   title: 'Notice?',
+  modelId: MODEL_ID,
   question: QUESTION,
   answer: ANSWER,
 };
@@ -71,10 +73,6 @@ describe('ConversationsApiService', () => {
 
   afterEach(() => http.verify());
 
-  it('is the backend of the chat', () => {
-    expect(TestBed.inject(ChatApiService)).toBe(conversationsApiService);
-  });
-
   it('searches the conversations, most recently updated first', async () => {
     const page = { items: [], totalCount: 0, offset: 30, limit: 30 };
     const found = conversationsApiService.searchConversations('travel', {
@@ -95,12 +93,13 @@ describe('ConversationsApiService', () => {
     await expect(found).resolves.toEqual(page);
   });
 
-  it('reads a conversation with its messages', async () => {
+  it('reads a conversation with its messages and its model', async () => {
     const conversation = {
       id: CONVERSATION_ID,
       title: 'Notice?',
       createdAt: QUESTION.createdAt,
       updatedAt: ANSWER.createdAt,
+      modelId: MODEL_ID,
       messages: [
         QUESTION,
         { ...ANSWER, content: null, hidden: true, citations: [] },
@@ -117,8 +116,12 @@ describe('ConversationsApiService', () => {
     await expect(read).resolves.toEqual(conversation);
   });
 
-  it('starts a conversation with its first question', async () => {
-    const started = conversationsApiService.startConversation('Notice?', null);
+  it('starts a conversation with its first question and the chosen model', async () => {
+    const started = conversationsApiService.startConversation(
+      'Notice?',
+      MODEL_ID,
+      null,
+    );
     const request = http.expectOne({
       method: 'POST',
       url: '/api/internal/conversations',
@@ -128,12 +131,17 @@ describe('ConversationsApiService', () => {
     expect(request.request.body).toEqual({
       question: 'Notice?',
       confirmedAgentRequestId: null,
+      modelId: MODEL_ID,
     });
     await expect(started).resolves.toEqual({ kind: 'answered', turn: TURN });
   });
 
   it('gives the cost to confirm when the assistant pauses on a first question', async () => {
-    const started = conversationsApiService.startConversation('Notice?', null);
+    const started = conversationsApiService.startConversation(
+      'Notice?',
+      null,
+      null,
+    );
     http
       .expectOne({ method: 'POST', url: '/api/internal/conversations' })
       .flush(CONFIRMATION, ACCEPTED);
@@ -149,6 +157,7 @@ describe('ConversationsApiService', () => {
       CONVERSATION_ID,
       'Renewal?',
       null,
+      null,
     );
     const request = http.expectOne({
       method: 'POST',
@@ -159,6 +168,7 @@ describe('ConversationsApiService', () => {
     expect(request.request.body).toEqual({
       question: 'Renewal?',
       confirmedAgentRequestId: null,
+      modelId: null,
     });
     await expect(asked).resolves.toEqual({ kind: 'answered', turn: TURN });
   });
@@ -167,6 +177,7 @@ describe('ConversationsApiService', () => {
     const asked = conversationsApiService.askQuestion(
       CONVERSATION_ID,
       'Renewal?',
+      MODEL_ID,
       AGENT_REQUEST_ID,
     );
     const request = http.expectOne(
@@ -177,6 +188,7 @@ describe('ConversationsApiService', () => {
     expect(request.request.body).toEqual({
       question: 'Renewal?',
       confirmedAgentRequestId: AGENT_REQUEST_ID,
+      modelId: MODEL_ID,
     });
     await expect(asked).resolves.toEqual({ kind: 'answered', turn: TURN });
   });
@@ -185,6 +197,7 @@ describe('ConversationsApiService', () => {
     const asked = conversationsApiService.askQuestion(
       CONVERSATION_ID,
       'Renewal?',
+      null,
       null,
     );
     http

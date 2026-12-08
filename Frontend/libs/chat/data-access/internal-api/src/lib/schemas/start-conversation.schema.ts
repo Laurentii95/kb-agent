@@ -5,6 +5,7 @@ import { CONVERSATION_TURN_RESPONSE } from './conversation-message.schema';
 export const START_CONVERSATION_REQUEST = z.object({
   question: z.string(),
   confirmedAgentRequestId: z.uuid().nullable(),
+  modelId: z.string().nullable(),
 });
 
 export type StartConversationRequest = z.infer<
