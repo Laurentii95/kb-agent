@@ -88,6 +88,10 @@
         "logout": "Cerrar sesión",
         "profile": "Perfil"
       },
+      "tenantSwitcher": {
+        "label": "Espacio de trabajo: {{name}}",
+        "title": "Espacios de trabajo"
+      },
       "signUp": {
         "title": "Registro",
         "submit": "Crear cuenta",

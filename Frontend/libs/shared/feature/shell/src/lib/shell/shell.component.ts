@@ -45,8 +45,8 @@ const COMMAND_PALETTE_TOP = '15vh';
 
 /**
  * The layout of the signed-in pages: a top bar, a sidebar built from the menu, which collapses to its icons on
- * desktop, and the content area. Content marked with the `kbShellUserMenu` attribute is shown at the end of the top
- * bar; the command palette opens with `Ctrl+K` or `Cmd+K`. The paginators of its pages show their texts in the current
+ * desktop, and the content area. Content marked with the `kbShellTenantSwitcher` attribute is shown in the top bar after
+ * the name of the application, and content marked with the `kbShellUserMenu` attribute at the end of the top bar; the command palette opens with `Ctrl+K` or `Cmd+K`. The paginators of its pages show their texts in the current
  * language.
  */
 @Component({

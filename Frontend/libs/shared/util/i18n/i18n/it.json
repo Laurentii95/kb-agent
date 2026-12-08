@@ -88,6 +88,10 @@
         "logout": "Esci",
         "profile": "Profilo"
       },
+      "tenantSwitcher": {
+        "label": "Workspace: {{name}}",
+        "title": "Workspace"
+      },
       "signUp": {
         "title": "Registrazione",
         "submit": "Crea account",
