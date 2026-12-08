@@ -31,6 +31,7 @@ public static class SearchMembers
     /// <param name="CanChangeRole">Whether the caller changes the role of the member.</param>
     /// <param name="CanRemove">Whether the caller removes the member from the tenant.</param>
     /// <param name="CanTransferOwnership">Whether the caller transfers the ownership of the tenant to the member.</param>
+    /// <param name="CanChangeLlmAccess">Whether the caller changes the models the member can use and their usage limit.</param>
     public sealed record Item(
         Guid Id,
         string Email,
@@ -38,7 +39,8 @@ public static class SearchMembers
         DateTimeOffset JoinedAt,
         bool CanChangeRole,
         bool CanRemove,
-        bool CanTransferOwnership);
+        bool CanTransferOwnership,
+        bool CanChangeLlmAccess);
 
     /// <summary>Returns one page of the members that match the filters.</summary>
     /// <param name="request">The filters.</param>
@@ -70,5 +72,13 @@ public static class SearchMembers
     }
 
     private static Item ToItem(MemberDto member) =>
-        new(member.Id, member.Email, member.Role, member.JoinedAt, member.CanChangeRole, member.CanRemove, member.CanTransferOwnership);
+        new(
+            member.Id,
+            member.Email,
+            member.Role,
+            member.JoinedAt,
+            member.CanChangeRole,
+            member.CanRemove,
+            member.CanTransferOwnership,
+            member.CanChangeLlmAccess);
 }

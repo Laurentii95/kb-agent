@@ -26,8 +26,8 @@ public sealed class SearchMembersHandlerTests(PostgresFixture postgres) : IAsync
 
         result.Value.Items.Should().BeEquivalentTo(
             [
-                new { owner.Email, Role = TenantRole.Owner, CanChangeRole = false, CanRemove = false, CanTransferOwnership = false },
-                new { admin.Email, Role = TenantRole.Admin, CanChangeRole = true, CanRemove = true, CanTransferOwnership = true },
+                new { owner.Email, Role = TenantRole.Owner, CanChangeRole = false, CanRemove = false, CanTransferOwnership = false, CanChangeLlmAccess = false },
+                new { admin.Email, Role = TenantRole.Admin, CanChangeRole = true, CanRemove = true, CanTransferOwnership = true, CanChangeLlmAccess = true },
             ],
             options => options.WithStrictOrdering());
         result.Value.TotalCount.Should().Be(2);

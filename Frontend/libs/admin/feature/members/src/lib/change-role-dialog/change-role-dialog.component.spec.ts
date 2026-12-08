@@ -14,6 +14,7 @@ const MEMBER: Member = {
   canChangeRole: true,
   canRemove: true,
   canTransferOwnership: false,
+  canChangeLlmAccess: true,
 };
 
 async function renderDialog(

@@ -1,4 +1,9 @@
 export {
+  type MemberLlmAccess,
+  type MemberLlmAccessChange,
+  MemberLlmAccessFacade,
+} from './lib/member-llm-access.facade';
+export {
   DEFAULT_MEMBERS_QUERY,
   type Member,
   MembersFacade,

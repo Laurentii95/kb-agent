@@ -10,6 +10,7 @@ const MEMBER: Member = {
   canChangeRole: true,
   canRemove: true,
   canTransferOwnership: true,
+  canChangeLlmAccess: true,
 };
 
 type MembersApi = Pick<

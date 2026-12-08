@@ -7,6 +7,9 @@ public static class LlmErrors
 {
     public const string ProviderInvalidCode = "llm.provider_invalid";
 
+    /// <summary>The category is not one of the categories of the catalog.</summary>
+    public const string CategoryInvalidCode = "llm.category_invalid";
+
     public const string ApiKeyInvalidCode = "llm.api_key_invalid";
 
     /// <summary>The provider rejected the key: it is wrong, revoked or expired.</summary>

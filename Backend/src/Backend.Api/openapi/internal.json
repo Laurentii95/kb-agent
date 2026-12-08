@@ -1667,6 +1667,69 @@
         }
       }
     },
+    "/api/internal/admin/member-llm-access/{id}": {
+      "get": {
+        "tags": [
+          "MemberLlmAccess"
+        ],
+        "operationId": "GetMemberLlmAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMemberLlmAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MemberLlmAccess"
+        ],
+        "operationId": "UpdateMemberLlmAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberLlmAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/admin/audit-events/search": {
       "post": {
         "tags": [
@@ -2548,6 +2611,97 @@
           },
           "canManageKeys": {
             "type": "boolean"
+          }
+        }
+      },
+      "GetMemberLlmAccessModel": {
+        "required": [
+          "id",
+          "provider",
+          "displayName",
+          "category"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/LlmProvider"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LlmModelCategory"
+          }
+        }
+      },
+      "GetMemberLlmAccessResponse": {
+        "required": [
+          "membershipId",
+          "allModels",
+          "providers",
+          "categories",
+          "modelIds",
+          "monthlyLimitUsd",
+          "month",
+          "spentUsd",
+          "models"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allModels": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmProvider"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmModelCategory"
+            }
+          },
+          "modelIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "monthlyLimitUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "spentUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetMemberLlmAccessModel"
+            }
           }
         }
       },
@@ -3520,7 +3674,8 @@
           "joinedAt",
           "canChangeRole",
           "canRemove",
-          "canTransferOwnership"
+          "canTransferOwnership",
+          "canChangeLlmAccess"
         ],
         "type": "object",
         "properties": {
@@ -3545,6 +3700,9 @@
             "type": "boolean"
           },
           "canTransferOwnership": {
+            "type": "boolean"
+          },
+          "canChangeLlmAccess": {
             "type": "boolean"
           }
         }
@@ -4096,6 +4254,48 @@
           }
         }
       },
+      "UpdateMemberLlmAccessRequest": {
+        "required": [
+          "allModels",
+          "providers",
+          "categories",
+          "modelIds",
+          "monthlyLimitUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "allModels": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmProvider"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmModelCategory"
+            }
+          },
+          "modelIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "monthlyLimitUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "UpdateProfileRequest": {
         "required": [
           "language",
@@ -4235,6 +4435,9 @@
     },
     {
       "name": "LlmSettings"
+    },
+    {
+      "name": "MemberLlmAccess"
     },
     {
       "name": "Members"
