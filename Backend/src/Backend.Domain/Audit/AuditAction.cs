@@ -25,4 +25,6 @@ public enum AuditAction : short
     InvitationCreated = 20,
     InvitationRevoked = 21,
     InvitationAccepted = 22,
+    MembershipRoleChanged = 23,
+    MembershipRemoved = 24,
 }

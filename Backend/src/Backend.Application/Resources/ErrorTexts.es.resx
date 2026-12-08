@@ -231,4 +231,16 @@
   <data name="members.manage_forbidden" xml:space="preserve">
     <value>Solo los propietarios y los administradores del espacio de trabajo pueden gestionar sus miembros.</value>
   </data>
+  <data name="members.role_invalid" xml:space="preserve">
+    <value>El rol debe ser administrador o miembro.</value>
+  </data>
+  <data name="members.not_found" xml:space="preserve">
+    <value>El miembro no existe.</value>
+  </data>
+  <data name="members.owner_unchangeable" xml:space="preserve">
+    <value>El propietario no se puede modificar ni eliminar: transfiere la propiedad en su lugar.</value>
+  </data>
+  <data name="members.own_membership" xml:space="preserve">
+    <value>No puedes cambiar tu propio rol ni eliminarte a ti mismo.</value>
+  </data>
 </root>

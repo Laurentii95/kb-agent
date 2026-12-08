@@ -231,4 +231,16 @@
   <data name="members.manage_forbidden" xml:space="preserve">
     <value>Only the owners and the administrators of the workspace can manage its members.</value>
   </data>
+  <data name="members.role_invalid" xml:space="preserve">
+    <value>The role must be administrator or member.</value>
+  </data>
+  <data name="members.not_found" xml:space="preserve">
+    <value>The member does not exist.</value>
+  </data>
+  <data name="members.owner_unchangeable" xml:space="preserve">
+    <value>The owner cannot be changed or removed: transfer the ownership instead.</value>
+  </data>
+  <data name="members.own_membership" xml:space="preserve">
+    <value>You cannot change your own role or remove yourself.</value>
+  </data>
 </root>

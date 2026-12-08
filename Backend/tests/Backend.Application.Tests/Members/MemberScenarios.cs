@@ -1,4 +1,5 @@
 using Backend.Application.Tests.Accounts;
+using Backend.Domain.Collections;
 using Backend.Domain.Tenants;
 using Backend.Testing;
 using MediatR;
@@ -46,6 +47,22 @@ public sealed class MemberScenarios
         context.Memberships.Add(membership);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return new TenantUser(account.Id, account.Email, inTenantOf.TenantId, role, membership.Id);
+    }
+
+    /// <summary>Creates a collection in the tenant of a user, with a viewer grant for another user of the tenant.</summary>
+    /// <param name="inTenantOf">A user of the tenant.</param>
+    /// <param name="grantee">The user who receives the grant.</param>
+    /// <returns>The new collection.</returns>
+    public async Task<Collection> CreateCollectionGrantedToAsync(TenantUser inTenantOf, TenantUser grantee)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var collection = Collection.Create(inTenantOf.TenantId, $"Collection {Guid.CreateVersion7()}", null, inTenantOf.UserId, now);
+        await using var context = _postgres.CreateDbContext(
+            new TestUser { TenantId = inTenantOf.TenantId, TenantRole = TenantRole.Owner });
+        context.Collections.Add(collection);
+        context.CollectionGrants.Add(CollectionGrant.ForUser(collection, grantee.UserId, GrantLevel.Viewer, now));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return collection;
     }
 
     /// <summary>Sends a command or query as a user, signed in to their tenant with their role there.</summary>

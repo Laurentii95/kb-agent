@@ -10,5 +10,7 @@ public static class MembersEndpoints
         var group = admin.MapGroup("/members").WithTags("Members");
 
         group.MapPost("/search", SearchMembers.HandleAsync).WithName(nameof(SearchMembers));
+        group.MapPut("/{id:guid}", ChangeMemberRole.HandleAsync).WithName(nameof(ChangeMemberRole));
+        group.MapDelete("/{id:guid}", RemoveMember.HandleAsync).WithName(nameof(RemoveMember));
     }
 }
