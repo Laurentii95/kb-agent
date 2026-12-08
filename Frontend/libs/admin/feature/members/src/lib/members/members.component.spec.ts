@@ -4,6 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 import {
   DEFAULT_MEMBERS_QUERY,
   Member,
+  MemberLlmAccessFacade,
   MembersFacade,
   MembersQuery,
 } from '#kb-agent/admin/data-access/members';
@@ -34,6 +35,7 @@ const MEMBER: Member = {
 const CHANGE_ROLE = { name: 'admin.members.changeRole.action' };
 const TRANSFER = { name: 'admin.members.transfer.action' };
 const REMOVE = { name: 'admin.members.remove.action' };
+const LLM_ACCESS = { name: 'admin.members.llmAccess.action' };
 
 function fakeFacade(members: Member[]) {
   const query = signal<MembersQuery>(DEFAULT_MEMBERS_QUERY);
@@ -58,6 +60,14 @@ async function renderPage(members: Member[]) {
     providers: [
       provideTranslateService(),
       { provide: MembersFacade, useValue: facade },
+      {
+        provide: MemberLlmAccessFacade,
+        useValue: {
+          access: signal(null).asReadonly(),
+          load: vi.fn(() => Promise.resolve()),
+          save: vi.fn(() => Promise.resolve()),
+        },
+      },
     ],
   });
   return facade;
@@ -94,9 +104,11 @@ describe('MembersComponent', () => {
     expect(within(owner).queryByRole('button', CHANGE_ROLE)).toBeNull();
     expect(within(owner).queryByRole('button', TRANSFER)).toBeNull();
     expect(within(owner).queryByRole('button', REMOVE)).toBeNull();
+    expect(within(owner).queryByRole('button', LLM_ACCESS)).toBeNull();
     expect(within(member).getByRole('button', CHANGE_ROLE)).toBeTruthy();
     expect(within(member).getByRole('button', TRANSFER)).toBeTruthy();
     expect(within(member).getByRole('button', REMOVE)).toBeTruthy();
+    expect(within(member).getByRole('button', LLM_ACCESS)).toBeTruthy();
   });
 
   it('searches the typed text from the first page', async () => {
@@ -161,6 +173,20 @@ describe('MembersComponent', () => {
     expect(
       await screen.findByRole('dialog', {
         name: 'admin.members.changeRole.title',
+      }),
+    ).toBeTruthy();
+  });
+
+  it('opens the dialog that sets the model access', async () => {
+    await renderPage([MEMBER]);
+
+    fireEvent.click(
+      within(rowOf('grace@example.com')).getByRole('button', LLM_ACCESS),
+    );
+
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'admin.members.llmAccess.title',
       }),
     ).toBeTruthy();
   });
