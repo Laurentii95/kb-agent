@@ -74,6 +74,33 @@ public sealed class MembersEndpointsTests(ApiFactory factory, PostgresFixture po
     }
 
     [Fact]
+    public async Task Answers_not_found_when_the_new_owner_does_not_exist()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records);
+
+        using var response = await client.PostAsJsonAsync(
+            $"{MembersPath}/{Guid.CreateVersion7()}/transfer-ownership",
+            new { password = SignedInClient.Password },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Forbids_an_administrator_to_transfer_the_ownership()
+    {
+        using var client = await SignedInClient.CreateAsync(
+            factory, _records, userId => postgres.ChangeRoleAsync(userId, TenantRole.Admin));
+
+        using var response = await client.PostAsJsonAsync(
+            $"{MembersPath}/{Guid.CreateVersion7()}/transfer-ownership",
+            new { password = SignedInClient.Password },
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Forbids_a_member()
     {
         using var client = await SignedInClient.CreateAsync(

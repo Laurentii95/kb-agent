@@ -243,4 +243,7 @@
   <data name="members.own_membership" xml:space="preserve">
     <value>Sie können weder Ihre eigene Rolle ändern noch sich selbst entfernen.</value>
   </data>
+  <data name="members.transfer_forbidden" xml:space="preserve">
+    <value>Nur der Eigentümer des Arbeitsbereichs kann die Eigentümerschaft übertragen.</value>
+  </data>
 </root>
