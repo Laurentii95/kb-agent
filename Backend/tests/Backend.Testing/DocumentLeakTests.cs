@@ -34,6 +34,12 @@ public abstract class DocumentLeakTests(PostgresFixture postgres, Func<DocumentL
 
         /// <summary>The document was deleted.</summary>
         DeletedDocument = 5,
+
+        /// <summary>
+        /// The document is in a collection the caller still has a grant on, but the caller's membership in the tenant
+        /// was revoked while their session still names it as the active tenant.
+        /// </summary>
+        RevokedMembership = 6,
     }
 
     /// <summary>The scenarios of the matrix, for the theory that runs them.</summary>
@@ -87,6 +93,7 @@ public abstract class DocumentLeakTests(PostgresFixture postgres, Func<DocumentL
             Scenario.PendingDocument => await CreateTargetAsync(caller, caller, readable, DocumentStatus.Pending),
             Scenario.FailedDocument => await CreateTargetAsync(caller, caller, readable, DocumentStatus.Failed),
             Scenario.DeletedDocument => await CreateDeletedAsync(caller, readable),
+            Scenario.RevokedMembership => await CreateForRevokedMemberAsync(caller),
             _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "Unknown leak scenario."),
         };
     }
@@ -96,6 +103,15 @@ public abstract class DocumentLeakTests(PostgresFixture postgres, Func<DocumentL
         var owner = await postgres.CreateTenantAsync();
         var collection = await postgres.CreateCollectionAsync(owner, [(owner, GrantLevel.Manager)]);
         return await CreateTargetAsync(caller, owner, collection, DocumentStatus.Ready);
+    }
+
+    private async Task<Probe> CreateForRevokedMemberAsync(TestUser owner)
+    {
+        var member = await postgres.CreateMemberAsync(owner);
+        var collection = await postgres.CreateCollectionAsync(owner, [(owner, GrantLevel.Manager), (member, GrantLevel.Manager)]);
+        var probe = await CreateTargetAsync(member, owner, collection, DocumentStatus.Ready);
+        await postgres.RemoveMembershipsAsync(member.Id);
+        return probe;
     }
 
     private async Task<Probe> CreateDeletedAsync(TestUser caller, Collection collection)
