@@ -1,0 +1,123 @@
+<form
+  novalidate
+  [class.shake]="shaking()"
+  (animationend)="stopShaking()"
+  (submit)="save($event)"
+>
+  <h2 mat-dialog-title>{{ 'admin.members.llmAccess.title' | translate }}</h2>
+  <mat-dialog-content class="flex flex-col gap-4">
+    <p class="text-body-medium text-on-surface-variant mt-0 mb-0">
+      {{ 'admin.members.llmAccess.intro' | translate: { email: member.email } }}
+    </p>
+    @let current = access();
+    @if (current === null) {
+      <mat-progress-bar mode="indeterminate" />
+    } @else {
+      @let value = formValue();
+      <mat-checkbox cdkFocusInitial [formField]="accessForm.allModels">
+        {{ 'admin.members.llmAccess.allModels' | translate }}
+      </mat-checkbox>
+      @if (!value.allModels) {
+        @if (current.models.length === 0) {
+          <p class="m-0 text-body-medium text-on-surface-variant">
+            {{ 'admin.members.llmAccess.noModels' | translate }}
+          </p>
+        } @else {
+          <p class="m-0 text-body-medium">
+            {{ 'admin.members.llmAccess.selectionIntro' | translate }}
+          </p>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-title-small m-0">
+              {{ 'admin.members.llmAccess.providers' | translate }}
+            </h3>
+            @for (
+              entry of value.providers;
+              track entry.provider;
+              let index = $index
+            ) {
+              <mat-checkbox [formField]="accessForm.providers[index].selected">
+                {{
+                  'admin.llmSettings.providers.' + entry.provider | translate
+                }}
+              </mat-checkbox>
+            }
+          </div>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-title-small m-0">
+              {{ 'admin.members.llmAccess.categories' | translate }}
+            </h3>
+            @for (
+              entry of value.categories;
+              track entry.category;
+              let index = $index
+            ) {
+              <mat-checkbox [formField]="accessForm.categories[index].selected">
+                {{
+                  'admin.llmSettings.categories.' + entry.category | translate
+                }}
+              </mat-checkbox>
+            }
+          </div>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-title-small m-0">
+              {{ 'admin.members.llmAccess.models' | translate }}
+            </h3>
+            @for (entry of value.models; track entry.id; let index = $index) {
+              @let details = modelsById().get(entry.id);
+              <mat-checkbox [formField]="accessForm.models[index].selected">
+                {{ details?.displayName }} ·
+                {{
+                  'admin.llmSettings.categories.' + details?.category
+                    | translate
+                }}
+              </mat-checkbox>
+            }
+          </div>
+        }
+      }
+      <p class="m-0 text-body-medium">
+        {{
+          'admin.members.llmAccess.spent'
+            | translate
+              : {
+                  month:
+                    current.month | date: 'MMMM y' : undefined : language(),
+                  spent:
+                    current.spentUsd
+                    | currency: 'USD' : 'symbol' : '1.2-4' : language(),
+                }
+        }}
+      </p>
+      <mat-form-field>
+        <mat-icon matPrefix>payments</mat-icon>
+        <mat-label>{{
+          'admin.members.llmAccess.monthlyLimit' | translate
+        }}</mat-label>
+        <input
+          matInput
+          inputmode="decimal"
+          autocomplete="off"
+          [formField]="accessForm.monthlyLimitUsd"
+        />
+        <span matTextSuffix>USD</span>
+        <mat-hint>{{ 'admin.members.llmAccess.hint' | translate }}</mat-hint>
+        @let limitError = accessForm.monthlyLimitUsd().errors()[0];
+        @if (limitError) {
+          <mat-error>{{ limitError.message ?? '' | translate }}</mat-error>
+        }
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>
+      {{ 'admin.members.dialog.cancel' | translate }}
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="access() === null || accessForm().submitting()"
+    >
+      {{ 'admin.members.llmAccess.save' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

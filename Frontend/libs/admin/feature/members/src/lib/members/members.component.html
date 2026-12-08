@@ -115,6 +115,19 @@
                   <mat-icon>manage_accounts</mat-icon>
                 </button>
               }
+              @if (member.canChangeLlmAccess) {
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="
+                    'admin.members.llmAccess.action' | translate
+                  "
+                  [matTooltip]="'admin.members.llmAccess.action' | translate"
+                  (click)="changeLlmAccess(member)"
+                >
+                  <mat-icon>neurology</mat-icon>
+                </button>
+              }
               @if (member.canTransferOwnership) {
                 <button
                   matIconButton

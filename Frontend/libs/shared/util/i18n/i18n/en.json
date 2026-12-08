@@ -355,6 +355,21 @@
         "intro": "Choose the role of {{email}} in the workspace.",
         "save": "Save"
       },
+      "llmAccess": {
+        "action": "Model access",
+        "title": "Model access",
+        "intro": "Choose the language models {{email}} can use in the chat, among those of the workspace, and their monthly spending limit.",
+        "allModels": "Every model of the workspace",
+        "noModels": "The workspace has no usable models yet.",
+        "selectionIntro": "The member can use the models of the selected providers and categories, and the selected models.",
+        "providers": "Providers",
+        "categories": "Categories",
+        "models": "Models",
+        "spent": "Spent in {{month}}: {{spent}}",
+        "monthlyLimit": "Monthly limit",
+        "hint": "Leave empty for no limit of their own; the limit of the workspace always applies.",
+        "save": "Save"
+      },
       "transfer": {
         "action": "Transfer ownership",
         "title": "Ownership transfer",

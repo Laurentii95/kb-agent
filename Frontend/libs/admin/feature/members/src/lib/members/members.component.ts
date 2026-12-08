@@ -40,6 +40,7 @@ import { ROLE_LABELS, RoleBadgeComponent } from '#kb-agent/admin/ui/roles';
 import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
 import { PageHeaderComponent } from '#kb-agent/shared/ui/page-header';
 import { ChangeRoleDialogComponent } from '../change-role-dialog/change-role-dialog.component';
+import { MemberLlmAccessDialogComponent } from '../member-llm-access-dialog/member-llm-access-dialog.component';
 import { RemoveMemberDialogComponent } from '../remove-member-dialog/remove-member-dialog.component';
 import { TransferOwnershipDialogComponent } from '../transfer-ownership-dialog/transfer-ownership-dialog.component';
 
@@ -59,8 +60,8 @@ const JOINED_SORTS: readonly [MemberSort, MemberSort] = [
 
 /**
  * The members page: the members of the tenant, searched by address, filtered by role, sorted and paged, with their
- * role and the date they joined; the actions the user may take on a member open a dialog: change its role, transfer
- * the ownership to it, or remove it after a confirmation.
+ * role and the date they joined; the actions the user may take on a member open a dialog: change its role, set the
+ * models it can use and its usage limit, transfer the ownership to it, or remove it after a confirmation.
  */
 @Component({
   selector: 'kb-members',
@@ -157,6 +158,10 @@ export class MembersComponent implements OnInit {
 
   protected changeRole(member: Member): void {
     this._dialog.open(ChangeRoleDialogComponent, { data: member });
+  }
+
+  protected changeLlmAccess(member: Member): void {
+    this._dialog.open(MemberLlmAccessDialogComponent, { data: member });
   }
 
   protected transferOwnership(member: Member): void {

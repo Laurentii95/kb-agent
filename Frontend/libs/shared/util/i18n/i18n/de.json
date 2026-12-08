@@ -355,6 +355,21 @@
         "intro": "Wählen Sie die Rolle von {{email}} im Arbeitsbereich.",
         "save": "Speichern"
       },
+      "llmAccess": {
+        "action": "Modellzugriff",
+        "title": "Modellzugriff",
+        "intro": "Wähle die Sprachmodelle des Arbeitsbereichs, die {{email}} im Chat verwenden kann, und das monatliche Ausgabenlimit.",
+        "allModels": "Alle Modelle des Arbeitsbereichs",
+        "noModels": "Der Arbeitsbereich hat noch keine verwendbaren Modelle.",
+        "selectionIntro": "Das Mitglied kann die Modelle der ausgewählten Anbieter und Kategorien sowie die ausgewählten Modelle verwenden.",
+        "providers": "Anbieter",
+        "categories": "Kategorien",
+        "models": "Modelle",
+        "spent": "Ausgegeben im {{month}}: {{spent}}",
+        "monthlyLimit": "Monatliches Limit",
+        "hint": "Leer lassen für kein eigenes Limit; das Limit des Arbeitsbereichs gilt immer.",
+        "save": "Speichern"
+      },
       "transfer": {
         "action": "Eigentümerschaft übertragen",
         "title": "Übertragung der Eigentümerschaft",

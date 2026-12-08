@@ -355,6 +355,21 @@
         "intro": "Elige el rol de {{email}} en el espacio de trabajo.",
         "save": "Guardar"
       },
+      "llmAccess": {
+        "action": "Acceso a los modelos",
+        "title": "Acceso a los modelos",
+        "intro": "Elige los modelos de lenguaje del espacio de trabajo que {{email}} puede usar en el chat, y su límite de gasto mensual.",
+        "allModels": "Todos los modelos del espacio de trabajo",
+        "noModels": "El espacio de trabajo aún no tiene modelos utilizables.",
+        "selectionIntro": "El miembro puede usar los modelos de los proveedores y las categorías seleccionados, y los modelos seleccionados.",
+        "providers": "Proveedores",
+        "categories": "Categorías",
+        "models": "Modelos",
+        "spent": "Gastado en {{month}}: {{spent}}",
+        "monthlyLimit": "Límite mensual",
+        "hint": "Déjalo vacío para no tener un límite propio; el límite del espacio de trabajo siempre se aplica.",
+        "save": "Guardar"
+      },
       "transfer": {
         "action": "Transferir la propiedad",
         "title": "Transferencia de la propiedad",

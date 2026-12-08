@@ -20,16 +20,14 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
+  toUsageLimit,
   UsageLimit,
   UsageLimitFacade,
+  usageLimitText,
 } from '#kb-agent/admin/data-access/llm-settings';
 import { fieldErrors } from '#kb-agent/shared/data-access/http';
 import { PreferencesFacade } from '#kb-agent/shared/data-access/preferences';
-import {
-  toUsageLimit,
-  USAGE_LIMIT_FORM,
-  UsageLimitForm,
-} from './usage-limit-form.schema';
+import { USAGE_LIMIT_FORM, UsageLimitForm } from './usage-limit-form.schema';
 
 /**
  * The section of the LLM settings with the estimated cost the tenant spent in the current month and its monthly limit,
@@ -70,7 +68,7 @@ export class UsageLimitComponent {
 
   private readonly _usageLimit = this.usageLimit;
   private readonly _model = linkedSignal<UsageLimitForm>(() => ({
-    monthlyLimitUsd: this._formValueOf(this._usageLimit().monthlyLimitUsd),
+    monthlyLimitUsd: usageLimitText(this._usageLimit().monthlyLimitUsd),
   }));
 
   constructor(
@@ -85,10 +83,6 @@ export class UsageLimitComponent {
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
     await submit(this.limitForm, () => this._save());
-  }
-
-  private _formValueOf(limit: number | null): string {
-    return limit === null ? '' : String(limit);
   }
 
   private async _save(): Promise<TreeValidationResult> {
