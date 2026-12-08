@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace Backend.Agent;
 
 /// <summary>
-/// Answers the questions of the current user with the default model of the tenant, when it is usable, which calls the
+/// Answers the questions of the current user with the chosen model, or the default model of the tenant, when it is usable, which calls the
 /// tools in a loop until it answers or the step limit is reached. Before a step that would exceed the token budget, or
 /// when the model flags the request as expensive, the loop pauses until the user confirms the cost. A request is refused
 /// once the tenant reached its usage limit, before it starts or before a step that would exceed it.
@@ -80,14 +80,18 @@ public sealed class AgentLoop : IAgent
     }
 
     public async Task<Result<AgentOutcome>> AskAsync(
-        IReadOnlyList<ConversationTurn> history, string question, Guid? confirmedAgentRequestId, CancellationToken cancellationToken)
+        IReadOnlyList<ConversationTurn> history,
+        string question,
+        string? modelId,
+        Guid? confirmedAgentRequestId,
+        CancellationToken cancellationToken)
     {
         if (_currentUser is not { UserId: { } userId, TenantId: { } tenantId })
         {
             return AccountErrors.SessionInvalid;
         }
 
-        if (await AvailableModelAsync(cancellationToken) is not { } model)
+        if (await AvailableModelAsync(modelId, cancellationToken) is not { } model)
         {
             return AgentErrors.ModelUnavailable;
         }
@@ -110,10 +114,10 @@ public sealed class AgentLoop : IAgent
         return await RunAsync(run.Value, model, cancellationToken);
     }
 
-    private async Task<LlmModelOptions?> AvailableModelAsync(CancellationToken cancellationToken)
+    private async Task<LlmModelOptions?> AvailableModelAsync(string? modelId, CancellationToken cancellationToken)
     {
         var models = await _dbContext.UsableLlmModelsAsync(_catalog.Models, cancellationToken);
-        return models.DefaultModelId is { } defaultModelId ? models.Find(defaultModelId) : null;
+        return (modelId ?? models.DefaultModelId) is { } chosenModelId ? models.Find(chosenModelId) : null;
     }
 
     private List<ChatMessage> ConversationOf(IReadOnlyList<ConversationTurn> history, string question)

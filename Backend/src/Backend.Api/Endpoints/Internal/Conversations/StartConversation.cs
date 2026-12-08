@@ -14,14 +14,19 @@ public static class StartConversation
     /// <summary>The question.</summary>
     /// <param name="Question">The question to the agent.</param>
     /// <param name="ConfirmedAgentRequestId">The paused request of the same question whose cost the caller confirmed; null for a new question.</param>
-    public sealed record Request(string Question, Guid? ConfirmedAgentRequestId);
+    /// <param name="ModelId">
+    /// The catalog id of the model chosen by the caller, refused when not usable; null for the model of the conversation
+    /// while usable, or else the default model.
+    /// </param>
+    public sealed record Request(string Question, Guid? ConfirmedAgentRequestId, string? ModelId);
 
     /// <summary>The question added to the conversation, with the answer of the agent.</summary>
     /// <param name="ConversationId">The conversation.</param>
     /// <param name="Title">The title of the conversation.</param>
+    /// <param name="ModelId">The catalog id of the model that answered, which the conversation continues with.</param>
     /// <param name="Question">The question.</param>
     /// <param name="Answer">The answer of the agent.</param>
-    public sealed record Response(Guid ConversationId, string Title, Message Question, Message Answer);
+    public sealed record Response(Guid ConversationId, string Title, string ModelId, Message Question, Message Answer);
 
     /// <summary>A message of the conversation.</summary>
     /// <param name="Id">The identifier of the message.</param>
@@ -58,12 +63,12 @@ public static class StartConversation
     /// <returns>
     /// The new conversation with its first turn; the cost to confirm before the agent goes on, with no conversation
     /// started; the invalid fields; not found for a confirmed request that is not paused; a failure when the tenant has
-    /// no usable model.
+    /// no usable model or the chosen model is not usable.
     /// </returns>
     public static async Task<Results<CreatedAtRoute<Response>, Accepted<Confirmation>, ProblemHttpResult>> HandleAsync(
         Request request, ISender sender, HttpContext httpContext, CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new AskQuestionCommand(null, request.Question, request.ConfirmedAgentRequestId), cancellationToken);
+        var result = await sender.Send(new AskQuestionCommand(null, request.Question, request.ConfirmedAgentRequestId, request.ModelId), cancellationToken);
         if (!result.IsSuccess)
         {
             return ErrorResults.Problem(result.Error, httpContext);
@@ -82,7 +87,7 @@ public static class StartConversation
         new(confirmation.AgentRequestId, confirmation.Reason, confirmation.SpentCostUsd, confirmation.EstimatedCostUsd);
 
     private static Response ToResponse(ConversationTurnDto turn) =>
-        new(turn.ConversationId, turn.Title, ToMessage(turn.Question), ToMessage(turn.Answer));
+        new(turn.ConversationId, turn.Title, turn.ModelId, ToMessage(turn.Question), ToMessage(turn.Answer));
 
     private static Message ToMessage(ConversationMessageDto message) =>
         new(message.Id, message.Role, message.Content, message.Hidden, message.Citations.Select(ToCitation).ToList(), message.CreatedAt);

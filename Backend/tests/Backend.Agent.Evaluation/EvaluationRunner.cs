@@ -100,7 +100,7 @@ internal sealed partial class EvaluationRunner
         Guid? confirmedAgentRequestId = null;
         while (true)
         {
-            var result = await agent.AskAsync([], @case.Question, confirmedAgentRequestId, cancellationToken);
+            var result = await agent.AskAsync([], @case.Question, modelId: null, confirmedAgentRequestId, cancellationToken);
             if (!result.IsSuccess)
             {
                 throw new InvalidOperationException($"The agent could not answer case {@case.Id}: {result.Error.Code}.");

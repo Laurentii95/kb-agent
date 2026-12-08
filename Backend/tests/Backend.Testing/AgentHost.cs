@@ -84,13 +84,14 @@ public sealed class AgentHost : IAsyncDisposable
     /// <param name="question">The question.</param>
     /// <param name="history">The earlier turns of the conversation; none when not given.</param>
     /// <param name="confirmedAgentRequestId">The paused request whose cost the user confirmed; none for a new request.</param>
+    /// <param name="modelId">The catalog id of the model chosen by the user; the default model when not given.</param>
     /// <returns>The answer or the cost to confirm, or why the agent could not answer.</returns>
     public async Task<Result<AgentOutcome>> AskForOutcomeAsync(
-        string question, IReadOnlyList<ConversationTurn>? history = null, Guid? confirmedAgentRequestId = null)
+        string question, IReadOnlyList<ConversationTurn>? history = null, Guid? confirmedAgentRequestId = null, string? modelId = null)
     {
         await using var scope = _provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IAgent>()
-            .AskAsync(history ?? [], question, confirmedAgentRequestId, TestContext.Current.CancellationToken);
+            .AskAsync(history ?? [], question, modelId, confirmedAgentRequestId, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Reads the name the model calls a tool of the agent by.</summary>

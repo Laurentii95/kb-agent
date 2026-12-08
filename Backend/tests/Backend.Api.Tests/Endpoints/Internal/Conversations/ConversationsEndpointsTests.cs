@@ -41,6 +41,8 @@ public sealed class ConversationsEndpointsTests(ApiFactory factory, PostgresFixt
 
         start.StatusCode.Should().Be(HttpStatusCode.Created);
         started.GetProperty("answer").GetProperty("content").GetString().Should().Be("Ninety days.");
+        started.GetProperty("modelId").GetString().Should().Be("claude-haiku-5-5");
+        read.GetProperty("modelId").GetString().Should().Be("claude-haiku-5-5");
         ask.StatusCode.Should().Be(HttpStatusCode.OK);
         read.GetProperty("messages").EnumerateArray()
             .Select(message => (message.GetProperty("role").GetString(), message.GetProperty("content").GetString()))
@@ -104,6 +106,17 @@ public sealed class ConversationsEndpointsTests(ApiFactory factory, PostgresFixt
         using var client = await SignedInClient.CreateAsync(factory, _records);
 
         using var start = await PostAsync(client, ConversationsPath, new { question = "How long?" });
+
+        start.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        (await ReadJsonAsync(start)).GetProperty("code").GetString().Should().Be("agent.model_unavailable");
+    }
+
+    [Fact]
+    public async Task Answers_unprocessable_when_the_chosen_model_is_not_usable()
+    {
+        using var client = await CreateClientWithModelAsync();
+
+        using var start = await PostAsync(client, ConversationsPath, new { question = "How long?", modelId = "not-in-the-catalog" });
 
         start.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         (await ReadJsonAsync(start)).GetProperty("code").GetString().Should().Be("agent.model_unavailable");
