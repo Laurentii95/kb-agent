@@ -225,4 +225,10 @@
   <data name="invitations.link_invalid" xml:space="preserve">
     <value>Der Einladungslink ist ungültig: Er ist möglicherweise abgelaufen, widerrufen oder bereits verwendet.</value>
   </data>
+  <data name="members.role_filter_invalid" xml:space="preserve">
+    <value>Der Rollenfilter enthält eine unbekannte Rolle.</value>
+  </data>
+  <data name="members.manage_forbidden" xml:space="preserve">
+    <value>Nur Eigentümer und Administratoren des Arbeitsbereichs können seine Mitglieder verwalten.</value>
+  </data>
 </root>

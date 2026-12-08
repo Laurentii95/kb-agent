@@ -7,6 +7,7 @@ using Backend.Api.Endpoints.Internal.Info;
 using Backend.Api.Endpoints.Internal.Invitations;
 using Backend.Api.Endpoints.Internal.LlmModels;
 using Backend.Api.Endpoints.Internal.LlmSettings;
+using Backend.Api.Endpoints.Internal.Members;
 using Backend.Api.Endpoints.Internal.Profile;
 using Backend.Api.Endpoints.Internal.TenantInvitations;
 using Backend.Api.Endpoints.Internal.UsageLimit;
@@ -66,6 +67,7 @@ public static class InternalApi
         admin.MapLlmSettings();
         admin.MapUsageLimit();
         admin.MapTenantInvitations();
+        admin.MapMembers();
 
         return api;
     }

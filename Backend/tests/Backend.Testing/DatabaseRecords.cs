@@ -28,6 +28,15 @@ public sealed class DatabaseRecords
             userId,
             reader => (reader.GetGuid(0), reader.GetString(1), (TenantRole)reader.GetInt16(2)));
 
+    /// <summary>Reads the identifiers of the memberships of a user, in every tenant.</summary>
+    /// <param name="userId">The user.</param>
+    /// <returns>The membership and its tenant, for every membership.</returns>
+    public Task<List<(Guid MembershipId, Guid TenantId)>> MembershipIdsOfAsync(Guid userId) =>
+        ReadAsync(
+            "SELECT id, tenant_id FROM memberships WHERE user_id = @id",
+            userId,
+            reader => (reader.GetGuid(0), reader.GetGuid(1)));
+
     /// <summary>Reads an invitation, whoever can see it.</summary>
     /// <param name="invitationId">The invitation.</param>
     /// <returns>The address, the role, the stored token hash and the acceptance and revocation times, or nothing when the invitation does not exist.</returns>
