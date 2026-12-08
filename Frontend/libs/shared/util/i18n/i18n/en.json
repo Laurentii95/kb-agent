@@ -276,6 +276,64 @@
         "emailInvalid": "Enter a valid email address."
       }
     },
+    "audit": {
+      "title": "Audit trail",
+      "search": "Search by actor email",
+      "empty": "No activity has been recorded yet.",
+      "noResults": "No event matches the search.",
+      "firstDay": "First day",
+      "lastDay": "Last day",
+      "fields": {
+        "action": "Action",
+        "actor": "Actor",
+        "entity": "Item",
+        "occurred": "Date",
+        "period": "Period"
+      },
+      "actorNames": {
+        "DeletedUser": "Deleted user",
+        "Integration": "Integration",
+        "ExternalPrincipal": "Integration user",
+        "System": "System"
+      },
+      "entityNames": {
+        "Tenant": "Workspace",
+        "Membership": "Membership",
+        "User": "User",
+        "Collection": "Collection",
+        "CollectionGrant": "Collection access",
+        "Document": "Document",
+        "LlmProviderKey": "Provider key",
+        "Invitation": "Invitation"
+      },
+      "actionNames": {
+        "TenantCreated": "Workspace created",
+        "MembershipCreated": "Member added",
+        "AccountLockedOut": "Account locked",
+        "PasswordReset": "Password reset",
+        "TwoFactorEnabled": "Two-factor authentication enabled",
+        "TwoFactorDisabled": "Two-factor authentication disabled",
+        "RecoveryCodesRenewed": "Recovery codes renewed",
+        "CollectionCreated": "Collection created",
+        "CollectionUpdated": "Collection updated",
+        "CollectionDeleted": "Collection deleted",
+        "GrantCreated": "Collection access granted",
+        "DocumentUploaded": "Document uploaded",
+        "DocumentRenamed": "Document renamed",
+        "DocumentDeleted": "Document deleted",
+        "LlmProviderKeySet": "Provider key set",
+        "LlmProviderKeyRemoved": "Provider key removed",
+        "DefaultLlmModelChanged": "Default model changed",
+        "EnabledLlmModelsChanged": "Enabled models changed",
+        "UsageLimitChanged": "Usage limit changed",
+        "InvitationCreated": "Invitation sent",
+        "InvitationRevoked": "Invitation revoked",
+        "InvitationAccepted": "Invitation accepted",
+        "MembershipRoleChanged": "Member role changed",
+        "MembershipRemoved": "Member removed",
+        "OwnershipTransferred": "Ownership transferred"
+      }
+    },
     "members": {
       "title": "Members",
       "search": "Search by email",

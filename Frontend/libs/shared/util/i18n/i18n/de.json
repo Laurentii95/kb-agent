@@ -276,6 +276,64 @@
         "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein."
       }
     },
+    "audit": {
+      "title": "Aktivitätsprotokoll",
+      "search": "Nach E-Mail des Akteurs suchen",
+      "empty": "Bisher wurde keine Aktivität aufgezeichnet.",
+      "noResults": "Kein Ereignis entspricht der Suche.",
+      "firstDay": "Erster Tag",
+      "lastDay": "Letzter Tag",
+      "fields": {
+        "action": "Aktion",
+        "actor": "Akteur",
+        "entity": "Element",
+        "occurred": "Datum",
+        "period": "Zeitraum"
+      },
+      "actorNames": {
+        "DeletedUser": "Gelöschter Benutzer",
+        "Integration": "Integration",
+        "ExternalPrincipal": "Benutzer einer Integration",
+        "System": "System"
+      },
+      "entityNames": {
+        "Tenant": "Arbeitsbereich",
+        "Membership": "Mitgliedschaft",
+        "User": "Benutzer",
+        "Collection": "Sammlung",
+        "CollectionGrant": "Zugriff auf eine Sammlung",
+        "Document": "Dokument",
+        "LlmProviderKey": "Anbieterschlüssel",
+        "Invitation": "Einladung"
+      },
+      "actionNames": {
+        "TenantCreated": "Arbeitsbereich erstellt",
+        "MembershipCreated": "Mitglied hinzugefügt",
+        "AccountLockedOut": "Konto gesperrt",
+        "PasswordReset": "Passwort zurückgesetzt",
+        "TwoFactorEnabled": "Zwei-Faktor-Authentifizierung aktiviert",
+        "TwoFactorDisabled": "Zwei-Faktor-Authentifizierung deaktiviert",
+        "RecoveryCodesRenewed": "Wiederherstellungscodes erneuert",
+        "CollectionCreated": "Sammlung erstellt",
+        "CollectionUpdated": "Sammlung geändert",
+        "CollectionDeleted": "Sammlung gelöscht",
+        "GrantCreated": "Zugriff auf Sammlung gewährt",
+        "DocumentUploaded": "Dokument hochgeladen",
+        "DocumentRenamed": "Dokument umbenannt",
+        "DocumentDeleted": "Dokument gelöscht",
+        "LlmProviderKeySet": "Anbieterschlüssel festgelegt",
+        "LlmProviderKeyRemoved": "Anbieterschlüssel entfernt",
+        "DefaultLlmModelChanged": "Standardmodell geändert",
+        "EnabledLlmModelsChanged": "Aktivierte Modelle geändert",
+        "UsageLimitChanged": "Nutzungslimit geändert",
+        "InvitationCreated": "Einladung gesendet",
+        "InvitationRevoked": "Einladung widerrufen",
+        "InvitationAccepted": "Einladung angenommen",
+        "MembershipRoleChanged": "Rolle des Mitglieds geändert",
+        "MembershipRemoved": "Mitglied entfernt",
+        "OwnershipTransferred": "Inhaberschaft übertragen"
+      }
+    },
     "members": {
       "title": "Mitglieder",
       "search": "Nach E-Mail suchen",

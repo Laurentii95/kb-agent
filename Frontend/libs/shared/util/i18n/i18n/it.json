@@ -276,6 +276,64 @@
         "emailInvalid": "Inserisci un indirizzo email valido."
       }
     },
+    "audit": {
+      "title": "Registro attività",
+      "search": "Cerca per email dell'autore",
+      "empty": "Nessuna attività registrata finora.",
+      "noResults": "Nessun evento corrisponde alla ricerca.",
+      "firstDay": "Primo giorno",
+      "lastDay": "Ultimo giorno",
+      "fields": {
+        "action": "Azione",
+        "actor": "Autore",
+        "entity": "Elemento",
+        "occurred": "Data",
+        "period": "Periodo"
+      },
+      "actorNames": {
+        "DeletedUser": "Utente eliminato",
+        "Integration": "Integrazione",
+        "ExternalPrincipal": "Utente di un'integrazione",
+        "System": "Sistema"
+      },
+      "entityNames": {
+        "Tenant": "Workspace",
+        "Membership": "Appartenenza",
+        "User": "Utente",
+        "Collection": "Collezione",
+        "CollectionGrant": "Accesso a una collezione",
+        "Document": "Documento",
+        "LlmProviderKey": "Chiave del provider",
+        "Invitation": "Invito"
+      },
+      "actionNames": {
+        "TenantCreated": "Workspace creato",
+        "MembershipCreated": "Membro aggiunto",
+        "AccountLockedOut": "Account bloccato",
+        "PasswordReset": "Password reimpostata",
+        "TwoFactorEnabled": "Autenticazione a due fattori attivata",
+        "TwoFactorDisabled": "Autenticazione a due fattori disattivata",
+        "RecoveryCodesRenewed": "Codici di recupero rinnovati",
+        "CollectionCreated": "Collezione creata",
+        "CollectionUpdated": "Collezione modificata",
+        "CollectionDeleted": "Collezione eliminata",
+        "GrantCreated": "Accesso alla collezione concesso",
+        "DocumentUploaded": "Documento caricato",
+        "DocumentRenamed": "Documento rinominato",
+        "DocumentDeleted": "Documento eliminato",
+        "LlmProviderKeySet": "Chiave del provider impostata",
+        "LlmProviderKeyRemoved": "Chiave del provider rimossa",
+        "DefaultLlmModelChanged": "Modello predefinito cambiato",
+        "EnabledLlmModelsChanged": "Modelli abilitati cambiati",
+        "UsageLimitChanged": "Limite di utilizzo cambiato",
+        "InvitationCreated": "Invito inviato",
+        "InvitationRevoked": "Invito revocato",
+        "InvitationAccepted": "Invito accettato",
+        "MembershipRoleChanged": "Ruolo del membro cambiato",
+        "MembershipRemoved": "Membro rimosso",
+        "OwnershipTransferred": "Proprietà trasferita"
+      }
+    },
     "members": {
       "title": "Membri",
       "search": "Cerca per email",

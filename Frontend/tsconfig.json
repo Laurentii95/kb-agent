@@ -229,6 +229,18 @@
     },
     {
       "path": "./libs/admin/feature/members/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/data-access/audit/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/data-access/audit/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/admin/feature/audit/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/admin/feature/audit/tsconfig.spec.json"
     }
   ]
 }

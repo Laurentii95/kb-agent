@@ -1,3 +1,4 @@
+import { AUDIT_PATHS } from '#kb-agent/admin/feature/audit/routing';
 import { INVITATIONS_PATHS } from '#kb-agent/admin/feature/invitations/routing';
 import { LLM_SETTINGS_PATHS } from '#kb-agent/admin/feature/llm-settings/routing';
 import { MEMBERS_PATHS } from '#kb-agent/admin/feature/members/routing';
@@ -24,5 +25,10 @@ export const ADMIN_MENU: readonly MenuItem[] = [
     label: 'admin.invitations.title',
     icon: 'person_add',
     path: INVITATIONS_PATHS.invitations,
+  },
+  {
+    label: 'admin.audit.title',
+    icon: 'history',
+    path: AUDIT_PATHS.audit,
   },
 ];
