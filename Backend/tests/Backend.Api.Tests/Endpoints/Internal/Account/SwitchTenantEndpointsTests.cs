@@ -25,8 +25,8 @@ public sealed class SwitchTenantEndpointsTests(ApiFactory factory, PostgresFixtu
         var body = await session.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
 
         switched.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        body.GetProperty("tenantId").GetGuid().Should().Be(other.ActiveTenantId);
-        body.GetProperty("tenantRole").GetString().Should().Be("Member");
+        body.GetProperty("tenant").GetProperty("id").GetGuid().Should().Be(other.ActiveTenantId);
+        body.GetProperty("tenant").GetProperty("role").GetString().Should().Be("Member");
     }
 
     [Fact]

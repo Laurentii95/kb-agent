@@ -54,6 +54,12 @@ public sealed class AccountScenarios
             new Claim(CurrentUserClaimTypes.TenantRole, tenantRole.ToString()),
         ], AuthenticationType));
 
+    /// <summary>Builds the authenticated caller of a session without an active tenant, as the authentication cookie carries it.</summary>
+    /// <param name="userId">The user, who belongs to no tenant.</param>
+    /// <returns>The caller.</returns>
+    public static ClaimsPrincipal SignedInWithoutTenant(Guid userId) =>
+        new(new ClaimsIdentity([new Claim(CurrentUserClaimTypes.UserId, userId.ToString())], AuthenticationType));
+
     /// <summary>Builds the authenticated caller of a session of an account, in its oldest tenant.</summary>
     /// <param name="account">The account.</param>
     /// <returns>The caller.</returns>
@@ -87,6 +93,15 @@ public sealed class AccountScenarios
             return await accounts.ConfirmEmailAsync(account.Id, await accounts.CreateEmailConfirmationTokenAsync(account.Id));
         });
         return await FindAsync(account.Email);
+    }
+
+    /// <summary>Creates an account with a confirmed email address that belongs to no tenant.</summary>
+    /// <returns>The new account.</returns>
+    public async Task<UserAccount> CreateWithoutTenantAsync()
+    {
+        var email = UniqueEmail();
+        await _host.RunAsync(services => services.GetRequiredService<IUserAccounts>().CreateConfirmedAsync(email, Password, Language.En));
+        return await FindAsync(email);
     }
 
     /// <summary>Signs up with a new, confirmed email address and enables two-factor authentication.</summary>

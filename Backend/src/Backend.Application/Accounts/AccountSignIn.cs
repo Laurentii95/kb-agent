@@ -1,12 +1,14 @@
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Accounts;
 using Backend.Domain.Audit;
-using Backend.Domain.Common;
 using Microsoft.Extensions.Logging;
 
 namespace Backend.Application.Accounts;
 
-/// <summary>The last steps of every sign-in: the session in the oldest tenant of the user, and the audit of a lockout.</summary>
+/// <summary>
+/// The last steps of every sign-in: the session in the oldest tenant of the user, or without a tenant for a user who
+/// belongs to none, and the audit of a lockout.
+/// </summary>
 public sealed class AccountSignIn
 {
     private readonly IAccountContext _accountContext;
@@ -29,21 +31,25 @@ public sealed class AccountSignIn
         _logger = logger;
     }
 
-    /// <summary>Signs a user in, in their oldest tenant, once every factor is verified.</summary>
+    /// <summary>
+    /// Signs a user in, in their oldest tenant, once every factor is verified; a user who belongs to no tenant is signed
+    /// in without an active tenant.
+    /// </summary>
     /// <param name="account">The account, with verified credentials.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
-    /// <returns>Success with the authentication cookie; a failure when the user belongs to no tenant.</returns>
-    public async Task<Result> SignInAsync(UserAccount account, CancellationToken cancellationToken)
+    /// <returns>A task completed once the authentication cookie is issued.</returns>
+    public async Task SignInAsync(UserAccount account, CancellationToken cancellationToken)
     {
         var memberships = await _accountContext.ListMembershipsAsync(account.Id, cancellationToken);
         if (memberships.FirstOrDefault() is not { } active)
         {
-            return AccountErrors.SessionInvalid;
+            await _sessionCookie.SignInWithoutTenantAsync(account.Id);
+            _logger.LogInformation("User {UserId} signed in without a tenant", account.Id);
+            return;
         }
 
         await _sessionCookie.SignInAsync(account.Id, active.TenantId, active.Role);
         _logger.LogInformation("User {UserId} signed in to tenant {TenantId}", account.Id, active.TenantId);
-        return Result.Success();
     }
 
     /// <summary>Records in the audit trail of every tenant of the user that a failed attempt locked the account out.</summary>

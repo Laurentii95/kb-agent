@@ -38,6 +38,18 @@ public sealed class LoginHandlerTests(PostgresFixture postgres) : IAsyncDisposab
     }
 
     [Fact]
+    public async Task Signs_in_without_an_active_tenant_when_the_user_belongs_to_no_tenant()
+    {
+        var account = await Accounts.CreateWithoutTenantAsync();
+
+        var (result, httpContext) = await _host.SendInRequestAsync(
+            new LoginCommand(account.Email, AccountScenarios.Password), user: null);
+
+        result.Value.Should().Be(new LoginDto(TwoFactorRequired: false));
+        httpContext.Response.Headers[HeaderNames.SetCookie].ToString().Should().Contain(AuthenticationCookie);
+    }
+
+    [Fact]
     public async Task Starts_the_two_factor_step_without_signing_in_when_two_factor_is_enabled()
     {
         var (account, _) = await Accounts.SignUpWithTwoFactorAsync();

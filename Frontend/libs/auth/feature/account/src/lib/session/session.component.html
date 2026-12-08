@@ -1,5 +1,6 @@
 @let currentSession = session();
-@if (currentSession) {
+@let tenant = currentSession?.tenant;
+@if (currentSession && tenant) {
   <kb-page-header [heading]="'auth.account.session.title' | translate" />
   <mat-card appearance="outlined">
     <mat-card-content class="p-2">
@@ -8,17 +9,14 @@
           <dt class="text-label-medium text-on-surface-variant">
             {{ 'auth.account.session.workspace' | translate }}
           </dt>
-          <dd class="m-0">{{ currentSession.tenantName }}</dd>
+          <dd class="m-0">{{ tenant.name }}</dd>
         </div>
         <div>
           <dt class="text-label-medium text-on-surface-variant">
             {{ 'auth.account.session.role' | translate }}
           </dt>
           <dd class="m-0">
-            {{
-              'auth.account.session.roles.' + currentSession.tenantRole
-                | translate
-            }}
+            {{ 'auth.account.session.roles.' + tenant.role | translate }}
           </dd>
         </div>
         <div>

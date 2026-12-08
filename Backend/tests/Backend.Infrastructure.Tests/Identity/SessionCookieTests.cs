@@ -96,16 +96,41 @@ public sealed class SessionCookieTests(PostgresFixture postgres) : IAsyncDisposa
                 return true;
             },
             user: signedIn);
-        var (session, _) = await _host.RunInRequestAsync(
-            async services => (await (services.GetRequiredService<IHttpContextAccessor>().HttpContext
-                    ?? throw new InvalidOperationException("The request has no HTTP context."))
-                .AuthenticateAsync(IdentityConstants.ApplicationScheme)).Principal,
-            cookiesFrom: refresh);
+        var session = await AuthenticateAsync(refresh);
 
         var claims = new[] { CurrentUserClaimTypes.UserId, CurrentUserClaimTypes.TenantId, CurrentUserClaimTypes.TenantRole, CurrentUserClaimTypes.Language }
             .Select(claimType => session?.FindFirstValue(claimType));
         claims
             .Should().Equal(userId.ToString(), tenantId.ToString(), nameof(TenantRole.Admin), "it");
+    }
+
+    [Fact]
+    public async Task Issues_the_session_without_a_tenant_and_keeps_it_without_one_when_refreshed()
+    {
+        var userId = await CreateUserAsync();
+        var (_, signIn) = await _host.RunInRequestAsync(async services =>
+        {
+            await services.GetRequiredService<ISessionCookie>().SignInWithoutTenantAsync(userId);
+            return true;
+        });
+        var signedIn = await AuthenticateAsync(signIn);
+
+        var (_, refresh) = await _host.RunInRequestAsync(
+            async services =>
+            {
+                await services.GetRequiredService<ISessionCookie>().RefreshAsync();
+                return true;
+            },
+            user: signedIn);
+        var refreshed = await AuthenticateAsync(refresh);
+
+        var claims = new[] { signedIn, refreshed }.SelectMany(session => new[]
+        {
+            session?.FindFirstValue(CurrentUserClaimTypes.UserId),
+            session?.FindFirstValue(CurrentUserClaimTypes.TenantId),
+            session?.FindFirstValue(CurrentUserClaimTypes.TenantRole),
+        });
+        claims.Should().Equal(userId.ToString(), null, null, userId.ToString(), null, null);
     }
 
     [Fact]
@@ -121,6 +146,16 @@ public sealed class SessionCookieTests(PostgresFixture postgres) : IAsyncDisposa
     }
 
     public ValueTask DisposeAsync() => _host.DisposeAsync();
+
+    private async Task<ClaimsPrincipal?> AuthenticateAsync(HttpContext cookiesFrom)
+    {
+        var (principal, _) = await _host.RunInRequestAsync(
+            async services => (await (services.GetRequiredService<IHttpContextAccessor>().HttpContext
+                    ?? throw new InvalidOperationException("The request has no HTTP context."))
+                .AuthenticateAsync(IdentityConstants.ApplicationScheme)).Principal,
+            cookiesFrom: cookiesFrom);
+        return principal;
+    }
 
     private Task<(bool Done, HttpContext HttpContext)> BeginTwoFactorAsync(Guid userId) =>
         _host.RunInRequestAsync(async services =>

@@ -14,6 +14,10 @@ public sealed class SessionMembershipTests(ApiFactory factory, PostgresFixture p
 
     private const string SessionPath = "/api/internal/account/session";
 
+    private const string CollectionsSearchPath = "/api/internal/collections/search";
+
+    private const string UserTenantsSearchPath = "/api/internal/account/tenants/search";
+
     private readonly DatabaseRecords _records = new(postgres);
 
     [Fact]
@@ -34,6 +38,29 @@ public sealed class SessionMembershipTests(ApiFactory factory, PostgresFixture p
     }
 
     [Fact]
+    public async Task Signs_in_without_an_active_tenant_when_the_user_belongs_to_no_tenant()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records, postgres.RemoveMembershipsAsync);
+
+        using var session = await client.GetAsync(SessionPath, TestContext.Current.CancellationToken);
+        using var tenants = await client.PostAsJsonAsync(UserTenantsSearchPath, new { }, TestContext.Current.CancellationToken);
+        var body = await session.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+        (session.StatusCode, tenants.StatusCode).Should().Be((HttpStatusCode.OK, HttpStatusCode.OK));
+        body.GetProperty("tenant").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Refuses_the_data_of_a_tenant_to_a_session_without_an_active_tenant()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records, postgres.RemoveMembershipsAsync);
+
+        using var search = await client.PostAsJsonAsync(CollectionsSearchPath, new { }, TestContext.Current.CancellationToken);
+
+        search.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Applies_the_current_role_once_the_membership_changes()
     {
         var userId = Guid.Empty;
@@ -49,6 +76,6 @@ public sealed class SessionMembershipTests(ApiFactory factory, PostgresFixture p
         var body = await session.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
 
         search.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        body.GetProperty("tenantRole").GetString().Should().Be("Member");
+        body.GetProperty("tenant").GetProperty("role").GetString().Should().Be("Member");
     }
 }

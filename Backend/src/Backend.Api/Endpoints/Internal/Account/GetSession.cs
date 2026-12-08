@@ -15,11 +15,14 @@ public static class GetSession
     /// <param name="Email">The email address of the user.</param>
     /// <param name="Language">The language of the user.</param>
     /// <param name="Theme">The color theme of the user.</param>
-    /// <param name="TenantId">The active tenant.</param>
-    /// <param name="TenantName">The name of the active tenant.</param>
-    /// <param name="TenantRole">The role of the user in the active tenant.</param>
-    public sealed record Response(
-        Guid UserId, string Email, Language Language, Theme Theme, Guid TenantId, string TenantName, TenantRole TenantRole);
+    /// <param name="Tenant">The active tenant, or <see langword="null"/> when the user belongs to no tenant.</param>
+    public sealed record Response(Guid UserId, string Email, Language Language, Theme Theme, ActiveTenant? Tenant);
+
+    /// <summary>The tenant the session works in.</summary>
+    /// <param name="Id">The identifier of the tenant.</param>
+    /// <param name="Name">The name of the tenant.</param>
+    /// <param name="Role">The role of the user in the tenant.</param>
+    public sealed record ActiveTenant(Guid Id, string Name, TenantRole Role);
 
     /// <summary>Reads the session.</summary>
     /// <param name="sender">Sends the query.</param>
@@ -37,8 +40,8 @@ public static class GetSession
 
         return result.Value is { } session
             ? TypedResults.Ok(new Response(
-                session.UserId, session.Email, session.Language, session.Theme, session.TenantId, session.TenantName,
-                session.TenantRole))
+                session.UserId, session.Email, session.Language, session.Theme,
+                session.Tenant is { } tenant ? new ActiveTenant(tenant.Id, tenant.Name, tenant.Role) : null))
             : TypedResults.NoContent();
     }
 }

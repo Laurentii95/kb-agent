@@ -48,8 +48,8 @@ public sealed class SessionEndpointsTests(ApiFactory factory, PostgresFixture po
         var body = await session.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         body.GetProperty("email").GetString().Should().Be(email);
         body.GetProperty("language").GetString().Should().Be("It");
-        body.GetProperty("tenantName").GetString().Should().Be(WorkspaceName);
-        body.GetProperty("tenantRole").GetString().Should().Be("Owner");
+        body.GetProperty("tenant").GetProperty("name").GetString().Should().Be(WorkspaceName);
+        body.GetProperty("tenant").GetProperty("role").GetString().Should().Be("Owner");
     }
 
     [Fact]

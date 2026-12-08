@@ -69,6 +69,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapProbes();
 app.MapInternalApi();
-app.MapHub<DocumentsHub>(DocumentsHub.Path).RequireAuthorization();
+app.MapHub<DocumentsHub>(DocumentsHub.Path).RequireAuthorization(Policies.TenantMember);
 
 app.Run();
