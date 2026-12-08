@@ -29,7 +29,7 @@ public sealed class DocumentsHub : Hub
     [HubMethodName("WatchCollection")]
     public async Task WatchCollectionAsync(Guid collectionId)
     {
-        _currentUser.UseConnectionPrincipal(Context.User ?? throw new HubException(NoPrincipalMessage));
+        _currentUser.UsePrincipal(Context.User ?? throw new HubException(NoPrincipalMessage));
         var result = await _sender.Send(new GetCollectionQuery(collectionId), Context.ConnectionAborted);
         if (!result.IsSuccess)
         {

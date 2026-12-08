@@ -24,8 +24,9 @@ public static class IdentityExtensions
 
     /// <summary>
     /// Registers the user accounts stored in the application database, with the password policy, lockout, email
-    /// confirmation and two-factor authentication, the authentication cookie answering 401 and 403 instead of
-    /// redirecting, and the short-lived cookie of the two-factor step.
+    /// confirmation and two-factor authentication, the authentication cookie validated against the membership in the
+    /// active tenant on every request and answering 401 and 403 instead of redirecting, and the short-lived cookie of
+    /// the two-factor step.
     /// </summary>
     /// <param name="services">The application services.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -71,6 +72,7 @@ public static class IdentityExtensions
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Events.OnValidatePrincipal = SessionMembershipValidator.ValidateAsync;
         options.Events.OnRedirectToLogin = context => AnswerWithStatus(context, StatusCodes.Status401Unauthorized);
         options.Events.OnRedirectToAccessDenied = context => AnswerWithStatus(context, StatusCodes.Status403Forbidden);
     }
