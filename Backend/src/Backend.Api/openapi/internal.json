@@ -252,6 +252,30 @@
         }
       }
     },
+    "/api/internal/account/tenants/{id}/switch": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "SwitchTenant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/internal/account/request-password-reset": {
       "post": {
         "tags": [

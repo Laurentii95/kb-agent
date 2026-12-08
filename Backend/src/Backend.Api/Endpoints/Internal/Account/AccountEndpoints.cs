@@ -19,6 +19,8 @@ public static class AccountEndpoints
         group.MapGet("/session", GetSession.HandleAsync).WithName(nameof(GetSession));
         group.MapPost("/tenants/search", SearchUserTenants.HandleAsync).WithName(nameof(SearchUserTenants))
             .RequireAuthorization();
+        group.MapPost("/tenants/{id:guid}/switch", SwitchTenant.HandleAsync).WithName(nameof(SwitchTenant))
+            .RequireAuthorization();
         group.MapPost("/request-password-reset", RequestPasswordReset.HandleAsync).WithName(nameof(RequestPasswordReset));
         group.MapPost("/reset-password", ResetPassword.HandleAsync).WithName(nameof(ResetPassword));
     }

@@ -24,6 +24,7 @@ type AccountApi = Pick<
   | 'loginWithRecoveryCode'
   | 'logout'
   | 'getSession'
+  | 'switchTenant'
 >;
 
 function createFacade(accountApiService: AccountApi): SessionFacade {
@@ -42,6 +43,7 @@ function fakeApi(sessions: (GetSessionResponse | null | Error)[]): AccountApi {
     loginWithAuthenticatorCode: vi.fn(() => Promise.resolve()),
     loginWithRecoveryCode: vi.fn(() => Promise.resolve()),
     logout: vi.fn(() => Promise.resolve()),
+    switchTenant: vi.fn(() => Promise.resolve()),
     getSession: vi.fn(() => {
       const next = sessions.shift() ?? null;
       return next instanceof Error
@@ -130,6 +132,23 @@ describe('SessionFacade', () => {
       recoveryCode: 'AB12C-DE34F',
     });
     expect(facade.session()).toEqual(SESSION);
+  });
+
+  it('reads the new session after switching workspace', async () => {
+    const switched: GetSessionResponse = {
+      ...SESSION,
+      tenantId: '0193a7c2-5e1f-7a3b-9c4d-2e6f8a0b1c3f',
+      tenantName: 'Bianchi Studio',
+      tenantRole: 'Member',
+    };
+    const api = fakeApi([SESSION, switched]);
+    const facade = createFacade(api);
+    await facade.load();
+
+    await facade.switchTenant(switched.tenantId);
+
+    expect(api.switchTenant).toHaveBeenCalledWith(switched.tenantId);
+    expect(facade.session()).toEqual(switched);
   });
 
   it('forgets the session after signing out', async () => {
