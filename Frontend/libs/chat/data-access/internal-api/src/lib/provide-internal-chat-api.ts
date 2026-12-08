@@ -1,6 +1,6 @@
 import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { ChatApiService } from '#kb-agent/chat/data-access/chat';
-import { ConversationsApiService } from './conversations-api.service';
+import { InternalChatApiService } from './internal-chat-api.service';
 
 /**
  * Provides the backend of the chat over the internal API, for the applications whose users sign in.
@@ -9,6 +9,6 @@ import { ConversationsApiService } from './conversations-api.service';
  */
 export function provideInternalChatApi(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    { provide: ChatApiService, useExisting: ConversationsApiService },
+    { provide: ChatApiService, useExisting: InternalChatApiService },
   ]);
 }

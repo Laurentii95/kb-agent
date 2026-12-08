@@ -36,18 +36,21 @@ export interface ChatConversationSummary {
 }
 
 /**
- * A conversation with its messages, in the order they were written.
+ * A conversation with its messages, in the order they were written, and the model it continues with: its own while the
+ * user can use it, or else the default model; `null` when the user can use no model.
  */
 export interface ChatConversation extends ChatConversationSummary {
+  modelId: string | null;
   messages: readonly ChatMessage[];
 }
 
 /**
- * A question and its answer, added to a new or an existing conversation.
+ * A question and its answer, added to a new or an existing conversation, with the model that answered.
  */
 export interface ChatTurn {
   conversationId: string;
   title: string;
+  modelId: string;
   question: ChatMessage;
   answer: ChatMessage;
 }
@@ -105,3 +108,26 @@ export type ChatReply =
 export type ChatAskOutcome =
   | { kind: 'answered'; conversationId: string }
   | { kind: 'confirmationRequired'; confirmation: ChatCostConfirmation };
+
+/**
+ * The providers that serve the models of the assistant.
+ */
+export const CHAT_MODEL_PROVIDERS = ['Anthropic', 'OpenAI', 'Gemini'] as const;
+export type ChatModelProvider = (typeof CHAT_MODEL_PROVIDERS)[number];
+
+/**
+ * What a model of the assistant is for, from the fastest and cheapest to the most capable.
+ */
+export const CHAT_MODEL_CATEGORIES = ['Fast', 'Balanced', 'Advanced'] as const;
+export type ChatModelCategory = (typeof CHAT_MODEL_CATEGORIES)[number];
+
+/**
+ * A model the user can choose to answer their questions; the default one answers new conversations.
+ */
+export interface ChatModel {
+  id: string;
+  provider: ChatModelProvider;
+  displayName: string;
+  category: ChatModelCategory;
+  isDefault: boolean;
+}

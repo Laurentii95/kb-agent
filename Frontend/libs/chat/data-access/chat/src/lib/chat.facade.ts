@@ -1,5 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { ChatApiService } from './chat-api.service';
+import { ChatModelsFacade } from './chat-models.facade';
 import {
   ChatAskOutcome,
   ChatConversationSummary,
@@ -11,7 +12,7 @@ const CONVERSATIONS_PAGE_SIZE = 30;
 
 /**
  * The chat of the current user: the list of their conversations, the open conversation with its messages, and the
- * questions asked to the assistant.
+ * questions asked to the assistant, answered by the model of the conversation unless the user chooses another.
  */
 @Injectable({ providedIn: 'root' })
 export class ChatFacade {
@@ -66,7 +67,10 @@ export class ChatFacade {
   private readonly _loadingMessages = signal(false);
   private readonly _pendingQuestion = signal<string | null>(null);
 
-  constructor(private readonly _chatApiService: ChatApiService) {
+  constructor(
+    private readonly _chatApiService: ChatApiService,
+    private readonly _chatModelsFacade: ChatModelsFacade,
+  ) {
     this.conversations = this._conversations.asReadonly();
     this.hasMoreConversations = computed(
       () => this._conversations().length < this._totalCount(),
@@ -112,14 +116,16 @@ export class ChatFacade {
     }
     this._conversationId.set(conversationId);
     this._messages.set([]);
+    this._chatModelsFacade.select(null);
     if (conversationId !== null) {
       await this._loadMessages(conversationId);
     }
   }
 
   /**
-   * Asks a question in the open conversation, or starts a conversation with it, and waits for the answer; a question
-   * the assistant pauses on adds nothing until the user confirms its cost and asks it again.
+   * Asks a question in the open conversation, or starts a conversation with it, with the model that answers the next
+   * question, and waits for the answer; a question the assistant pauses on adds nothing until the user confirms its
+   * cost and asks it again.
    *
    * @param question The question.
    * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
@@ -130,17 +136,20 @@ export class ChatFacade {
     confirmedAgentRequestId: string | null,
   ): Promise<ChatAskOutcome> {
     const conversationId = this._conversationId();
+    const modelId = this._chatModelsFacade.modelId();
     this._pendingQuestion.set(question);
     try {
       const reply =
         conversationId === null
           ? await this._chatApiService.startConversation(
               question,
+              modelId,
               confirmedAgentRequestId,
             )
           : await this._chatApiService.askQuestion(
               conversationId,
               question,
+              modelId,
               confirmedAgentRequestId,
             );
       if (reply.kind === 'confirmationRequired') {
@@ -166,6 +175,7 @@ export class ChatFacade {
     if (this._conversationId() === conversationId) {
       this._conversationId.set(null);
       this._messages.set([]);
+      this._chatModelsFacade.select(null);
     }
   }
 
@@ -194,6 +204,7 @@ export class ChatFacade {
         await this._chatApiService.getConversation(conversationId);
       if (this._conversationId() === conversationId) {
         this._messages.set(conversation.messages);
+        this._chatModelsFacade.select(conversation.modelId);
       }
     } finally {
       this._loadingMessages.set(false);
@@ -203,6 +214,7 @@ export class ChatFacade {
   private _addTurn(askedIn: string | null, turn: ChatTurn): void {
     if (this._conversationId() === askedIn) {
       this._conversationId.set(turn.conversationId);
+      this._chatModelsFacade.select(turn.modelId);
       this._messages.update((messages) => [
         ...messages,
         turn.question,
