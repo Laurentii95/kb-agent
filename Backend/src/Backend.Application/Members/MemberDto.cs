@@ -10,6 +10,7 @@ namespace Backend.Application.Members;
 /// <param name="CanChangeRole">Whether the caller changes the role of the member.</param>
 /// <param name="CanRemove">Whether the caller removes the member from the tenant.</param>
 /// <param name="CanTransferOwnership">Whether the caller transfers the ownership of the tenant to the member.</param>
+/// <param name="CanChangeLlmAccess">Whether the caller changes the models the member can use and their usage limit.</param>
 public sealed record MemberDto(
     Guid Id,
     string Email,
@@ -17,7 +18,8 @@ public sealed record MemberDto(
     DateTimeOffset JoinedAt,
     bool CanChangeRole,
     bool CanRemove,
-    bool CanTransferOwnership)
+    bool CanTransferOwnership,
+    bool CanChangeLlmAccess)
 {
     /// <summary>Creates the DTO of a member, as a caller sees it.</summary>
     /// <param name="member">The member.</param>
@@ -34,6 +36,7 @@ public sealed record MemberDto(
             member.JoinedAt,
             canManage,
             canManage,
-            MemberRules.CanTransferOwnership(callerId, callerRole, member.UserId));
+            MemberRules.CanTransferOwnership(callerId, callerRole, member.UserId),
+            canManage);
     }
 }

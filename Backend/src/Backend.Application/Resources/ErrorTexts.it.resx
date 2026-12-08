@@ -153,6 +153,9 @@
   <data name="llm.provider_invalid" xml:space="preserve">
     <value>Il provider non è supportato.</value>
   </data>
+  <data name="llm.category_invalid" xml:space="preserve">
+    <value>La categoria non è una delle categorie dei modelli.</value>
+  </data>
   <data name="llm.api_key_invalid" xml:space="preserve">
     <value>Inserisci una chiave da 8 a 500 caratteri.</value>
   </data>

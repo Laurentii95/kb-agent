@@ -8,6 +8,7 @@ using Backend.Api.Endpoints.Internal.Info;
 using Backend.Api.Endpoints.Internal.Invitations;
 using Backend.Api.Endpoints.Internal.LlmModels;
 using Backend.Api.Endpoints.Internal.LlmSettings;
+using Backend.Api.Endpoints.Internal.MemberLlmAccess;
 using Backend.Api.Endpoints.Internal.Members;
 using Backend.Api.Endpoints.Internal.Profile;
 using Backend.Api.Endpoints.Internal.TenantInvitations;
@@ -71,6 +72,7 @@ public static class InternalApi
         admin.MapUsageLimit();
         admin.MapTenantInvitations();
         admin.MapMembers();
+        admin.MapMemberLlmAccess();
         admin.MapAudit();
 
         return api;

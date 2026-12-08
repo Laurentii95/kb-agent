@@ -19,6 +19,7 @@ const MEMBER: MemberResponse = {
   canChangeRole: true,
   canRemove: true,
   canTransferOwnership: false,
+  canChangeLlmAccess: true,
 };
 
 describe('MembersApiService', () => {

@@ -17,6 +17,7 @@ const OWNER: Member = {
   canChangeRole: false,
   canRemove: false,
   canTransferOwnership: false,
+  canChangeLlmAccess: false,
 };
 
 const MEMBER: Member = {
@@ -27,6 +28,7 @@ const MEMBER: Member = {
   canChangeRole: true,
   canRemove: true,
   canTransferOwnership: true,
+  canChangeLlmAccess: true,
 };
 
 const CHANGE_ROLE = { name: 'admin.members.changeRole.action' };

@@ -11,6 +11,7 @@ export const MEMBER_RESPONSE = z.object({
   canChangeRole: z.boolean(),
   canRemove: z.boolean(),
   canTransferOwnership: z.boolean(),
+  canChangeLlmAccess: z.boolean(),
 });
 
 export type MemberResponse = z.infer<typeof MEMBER_RESPONSE>;

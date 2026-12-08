@@ -153,6 +153,9 @@
   <data name="llm.provider_invalid" xml:space="preserve">
     <value>El proveedor no es compatible.</value>
   </data>
+  <data name="llm.category_invalid" xml:space="preserve">
+    <value>La categoría no es una de las categorías de los modelos.</value>
+  </data>
   <data name="llm.api_key_invalid" xml:space="preserve">
     <value>Introduce una clave de 8 a 500 caracteres.</value>
   </data>
