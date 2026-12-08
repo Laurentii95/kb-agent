@@ -88,6 +88,10 @@
         "logout": "Sign out",
         "profile": "Profile"
       },
+      "tenantSwitcher": {
+        "label": "Workspace: {{name}}",
+        "title": "Workspaces"
+      },
       "signUp": {
         "title": "Sign-up",
         "submit": "Create account",

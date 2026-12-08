@@ -1,0 +1,53 @@
+@let currentSession = session();
+@if (currentSession) {
+  @let label =
+    'auth.account.tenantSwitcher.label'
+      | translate: { name: currentSession.tenantName };
+  @if (handset()) {
+    <button
+      matIconButton
+      type="button"
+      [matMenuTriggerFor]="tenantMenu"
+      [matTooltip]="label"
+      [attr.aria-label]="label"
+      (menuOpened)="loadTenants()"
+    >
+      <mat-icon>workspaces</mat-icon>
+    </button>
+  } @else {
+    <button
+      matButton
+      type="button"
+      [matMenuTriggerFor]="tenantMenu"
+      [matTooltip]="label"
+      [attr.aria-label]="label"
+      (menuOpened)="loadTenants()"
+    >
+      <mat-icon>workspaces</mat-icon>
+      <span>{{ currentSession.tenantName }}</span>
+      <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+    </button>
+  }
+  <mat-menu #tenantMenu="matMenu">
+    <p class="m-0 px-4 py-2 text-label-medium text-on-surface-variant">
+      {{ 'auth.account.tenantSwitcher.title' | translate }}
+    </p>
+    @for (tenant of tenants(); track tenant.tenantId) {
+      @let active = tenant.tenantId === currentSession.tenantId;
+      <button
+        mat-menu-item
+        type="button"
+        [disabled]="active"
+        (click)="switchTo(tenant.tenantId)"
+      >
+        <mat-icon>{{ active ? 'check' : 'workspaces' }}</mat-icon>
+        <span class="flex flex-col">
+          <span>{{ tenant.name }}</span>
+          <span class="text-body-small text-on-surface-variant">{{
+            'auth.account.session.roles.' + tenant.role | translate
+          }}</span>
+        </span>
+      </button>
+    }
+  </mat-menu>
+}

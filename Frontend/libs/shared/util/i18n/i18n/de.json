@@ -88,6 +88,10 @@
         "logout": "Abmelden",
         "profile": "Profil"
       },
+      "tenantSwitcher": {
+        "label": "Arbeitsbereich: {{name}}",
+        "title": "Arbeitsbereiche"
+      },
       "signUp": {
         "title": "Registrierung",
         "submit": "Konto erstellen",
