@@ -110,6 +110,21 @@ public sealed class ConversationsEndpointsTests(ApiFactory factory, PostgresFixt
     }
 
     [Fact]
+    public async Task Refuses_a_question_in_the_user_language_once_the_tenant_reached_its_usage_limit()
+    {
+        using var client = await CreateClientWithModelAsync();
+        using var limit = await client.PutAsJsonAsync(
+            "/api/internal/admin/usage-limit", new { monthlyLimitUsd = 0m }, TestContext.Current.CancellationToken);
+
+        using var start = await PostAsync(client, ConversationsPath, new { question = "How long?" });
+        var problem = await ReadJsonAsync(start);
+
+        start.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        problem.GetProperty("code").GetString().Should().Be("agent.usage_limit_reached");
+        problem.GetProperty("detail").GetString().Should().StartWith("The agent cannot answer: the workspace reached its monthly spending limit");
+    }
+
+    [Fact]
     public async Task Reports_a_blank_question_as_an_invalid_field()
     {
         using var client = await SignedInClient.CreateAsync(factory, _records);

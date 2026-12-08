@@ -6,6 +6,7 @@ using Backend.Api.Endpoints.Internal.Documents;
 using Backend.Api.Endpoints.Internal.Info;
 using Backend.Api.Endpoints.Internal.LlmSettings;
 using Backend.Api.Endpoints.Internal.Profile;
+using Backend.Api.Endpoints.Internal.UsageLimit;
 using Backend.Infrastructure.Identity;
 using Microsoft.AspNetCore.OpenApi;
 
@@ -58,6 +59,7 @@ public static class InternalApi
 
         var admin = api.MapGroup("/admin").RequireAuthorization(Policies.TenantAdmin);
         admin.MapLlmSettings();
+        admin.MapUsageLimit();
 
         return api;
     }

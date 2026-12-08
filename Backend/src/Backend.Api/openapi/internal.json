@@ -1098,6 +1098,47 @@
           }
         }
       }
+    },
+    "/api/internal/admin/usage-limit": {
+      "get": {
+        "tags": [
+          "UsageLimit"
+        ],
+        "operationId": "GetUsageLimit",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUsageLimitResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "UsageLimit"
+        ],
+        "operationId": "UpdateUsageLimit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUsageLimitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1790,6 +1831,37 @@
           },
           "tenantRole": {
             "$ref": "#/components/schemas/TenantRole"
+          }
+        }
+      },
+      "GetUsageLimitResponse": {
+        "required": [
+          "monthlyLimitUsd",
+          "month",
+          "spentUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlyLimitUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "spentUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -2673,6 +2745,23 @@
           }
         }
       },
+      "UpdateUsageLimitRequest": {
+        "required": [
+          "monthlyLimitUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "monthlyLimitUsd": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "UploadDocumentResponse": {
         "required": [
           "id",
@@ -2768,6 +2857,9 @@
     },
     {
       "name": "Profile"
+    },
+    {
+      "name": "UsageLimit"
     }
   ]
 }

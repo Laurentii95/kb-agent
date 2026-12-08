@@ -183,6 +183,9 @@
   <data name="llm.provider_unavailable" xml:space="preserve">
     <value>The provider could not be reached to verify the key: try again later.</value>
   </data>
+  <data name="llm.usage_limit_invalid" xml:space="preserve">
+    <value>The spending limit must be an amount between 0 and 1,000,000 US dollars, with at most two decimals.</value>
+  </data>
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>The agent cannot answer: the workspace has no default model of a provider with a key. Ask an owner to set them in the language model settings.</value>
   </data>

@@ -24,6 +24,9 @@ public static class LlmErrors
     /// <summary>The default model is not one of the enabled models.</summary>
     public const string DefaultModelNotEnabledCode = "llm.default_model_not_enabled";
 
+    /// <summary>The monthly usage limit is negative, too large or has more than two decimals.</summary>
+    public const string UsageLimitInvalidCode = "llm.usage_limit_invalid";
+
     /// <summary>Only the owners and the administrators of the tenant read and change the LLM settings.</summary>
     public static readonly Error SettingsForbidden = Error.Forbidden("llm.settings_forbidden");
 
