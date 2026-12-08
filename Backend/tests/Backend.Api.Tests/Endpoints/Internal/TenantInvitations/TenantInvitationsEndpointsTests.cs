@@ -55,14 +55,43 @@ public sealed class TenantInvitationsEndpointsTests(ApiFactory factory, Postgres
     }
 
     [Fact]
+    public async Task Searches_and_revokes_the_invitations_of_the_tenant()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records);
+        var email = UniqueEmail();
+        using var created = await client.PostAsJsonAsync(InvitationsPath, InvitationBody(email), TestContext.Current.CancellationToken);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetString();
+
+        using var revoke = await client.PostAsync($"{InvitationsPath}/{id}/revoke", null, TestContext.Current.CancellationToken);
+        using var search = await client.PostAsJsonAsync(
+            $"{InvitationsPath}/search?sort=EmailAsc", new { status = new[] { "Revoked" } }, TestContext.Current.CancellationToken);
+        var page = await search.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+        revoke.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        search.StatusCode.Should().Be(HttpStatusCode.OK);
+        page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("email").GetString()).Should().Equal(email);
+    }
+
+    [Fact]
+    public async Task Answers_not_found_when_the_revoked_invitation_does_not_exist()
+    {
+        using var client = await SignedInClient.CreateAsync(factory, _records);
+
+        using var revoke = await client.PostAsync($"{InvitationsPath}/{Guid.CreateVersion7()}/revoke", null, TestContext.Current.CancellationToken);
+
+        revoke.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Forbids_a_member()
     {
         using var client = await SignedInClient.CreateAsync(
             factory, _records, userId => postgres.ChangeRoleAsync(userId, TenantRole.Member));
 
         using var create = await client.PostAsJsonAsync(InvitationsPath, InvitationBody(UniqueEmail()), TestContext.Current.CancellationToken);
+        using var search = await client.PostAsJsonAsync($"{InvitationsPath}/search", new { }, TestContext.Current.CancellationToken);
 
-        create.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (create.StatusCode, search.StatusCode).Should().Be((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden));
     }
 
     private static string UniqueEmail() => $"{Guid.CreateVersion7():N}@kb-agent.test";
