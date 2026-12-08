@@ -159,4 +159,32 @@ describe('AccountApiService', () => {
 
     await expect(result).resolves.toBeUndefined();
   });
+
+  it('searches the tenants of the user with the page in the query string', async () => {
+    const tenant = {
+      tenantId: SESSION.tenantId,
+      name: 'Rossi Consulting',
+      role: 'Admin',
+    };
+    const page = accountApiService.searchUserTenants(
+      { search: null },
+      { offset: 0, limit: 200, sort: 'NameAsc' },
+    );
+    const call = http.expectOne(
+      (candidate) =>
+        candidate.method === 'POST' &&
+        candidate.url === '/api/internal/account/tenants/search',
+    );
+    call.flush({ items: [tenant], totalCount: 1, offset: 0, limit: 200 });
+
+    expect(call.request.body).toEqual({ search: null });
+    expect(call.request.params.get('limit')).toBe('200');
+    expect(call.request.params.get('sort')).toBe('NameAsc');
+    await expect(page).resolves.toEqual({
+      items: [tenant],
+      totalCount: 1,
+      offset: 0,
+      limit: 200,
+    });
+  });
 });

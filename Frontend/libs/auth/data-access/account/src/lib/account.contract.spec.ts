@@ -10,6 +10,10 @@ import { LOGIN_WITH_RECOVERY_CODE_REQUEST } from './schemas/login-with-recovery-
 import { REQUEST_PASSWORD_RESET_REQUEST } from './schemas/request-password-reset.schema';
 import { RESEND_EMAIL_CONFIRMATION_REQUEST } from './schemas/resend-email-confirmation.schema';
 import { RESET_PASSWORD_REQUEST } from './schemas/reset-password.schema';
+import {
+  SEARCH_USER_TENANTS_REQUEST,
+  SEARCH_USER_TENANTS_RESPONSE,
+} from './schemas/search-user-tenants.schema';
 import { SIGN_UP_REQUEST } from './schemas/sign-up.schema';
 
 describe('Account contract', () => {
@@ -26,6 +30,10 @@ describe('Account contract', () => {
         LoginWithRecoveryCode: { request: LOGIN_WITH_RECOVERY_CODE_REQUEST },
         Logout: {},
         GetSession: { response: GET_SESSION_RESPONSE },
+        SearchUserTenants: {
+          request: SEARCH_USER_TENANTS_REQUEST,
+          response: SEARCH_USER_TENANTS_RESPONSE,
+        },
         RequestPasswordReset: { request: REQUEST_PASSWORD_RESET_REQUEST },
         ResetPassword: { request: RESET_PASSWORD_REQUEST },
       }),

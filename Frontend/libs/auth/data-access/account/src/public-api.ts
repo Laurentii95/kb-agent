@@ -19,3 +19,4 @@ export type { LoginWithRecoveryCodeRequest } from './lib/schemas/login-with-reco
 export type { ResetPasswordRequest } from './lib/schemas/reset-password.schema';
 export { type Session, SessionFacade } from './lib/session.facade';
 export { ACCOUNT_THEMES, type AccountTheme, toApiTheme } from './lib/themes';
+export { type UserTenant, UserTenantsFacade } from './lib/user-tenants.facade';
