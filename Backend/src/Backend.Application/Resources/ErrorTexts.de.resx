@@ -186,6 +186,9 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>Der Agent kann nicht antworten: Der Arbeitsbereich hat kein Standardmodell eines Anbieters mit einem Schlüssel. Bitte einen Inhaber, sie in den Einstellungen der Sprachmodelle festzulegen.</value>
   </data>
+  <data name="agent.confirmation_not_found" xml:space="preserve">
+    <value>Die Bestätigung der Kosten ist nicht mehr gültig: Stelle die Frage erneut.</value>
+  </data>
   <data name="conversations.question_invalid" xml:space="preserve">
     <value>Geben Sie eine Frage mit höchstens 4000 Zeichen ein.</value>
   </data>

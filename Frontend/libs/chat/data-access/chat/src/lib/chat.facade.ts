@@ -1,6 +1,11 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { ChatApiService } from './chat-api.service';
-import { ChatConversationSummary, ChatMessage, ChatTurn } from './chat.models';
+import {
+  ChatAskOutcome,
+  ChatConversationSummary,
+  ChatMessage,
+  ChatTurn,
+} from './chat.models';
 
 const CONVERSATIONS_PAGE_SIZE = 30;
 
@@ -113,21 +118,36 @@ export class ChatFacade {
   }
 
   /**
-   * Asks a question in the open conversation, or starts a conversation with it, and waits for the answer.
+   * Asks a question in the open conversation, or starts a conversation with it, and waits for the answer; a question
+   * the assistant pauses on adds nothing until the user confirms its cost and asks it again.
    *
    * @param question The question.
-   * @returns The conversation the question was asked in.
+   * @param confirmedAgentRequestId The paused request of the same question whose cost the user confirmed, or `null`.
+   * @returns The conversation the question was answered in, or the cost to confirm.
    */
-  public async ask(question: string): Promise<string> {
+  public async ask(
+    question: string,
+    confirmedAgentRequestId: string | null,
+  ): Promise<ChatAskOutcome> {
     const conversationId = this._conversationId();
     this._pendingQuestion.set(question);
     try {
-      const turn =
+      const reply =
         conversationId === null
-          ? await this._chatApiService.startConversation(question)
-          : await this._chatApiService.askQuestion(conversationId, question);
-      this._addTurn(conversationId, turn);
-      return turn.conversationId;
+          ? await this._chatApiService.startConversation(
+              question,
+              confirmedAgentRequestId,
+            )
+          : await this._chatApiService.askQuestion(
+              conversationId,
+              question,
+              confirmedAgentRequestId,
+            );
+      if (reply.kind === 'confirmationRequired') {
+        return reply;
+      }
+      this._addTurn(conversationId, reply.turn);
+      return { kind: 'answered', conversationId: reply.turn.conversationId };
     } finally {
       this._pendingQuestion.set(null);
     }

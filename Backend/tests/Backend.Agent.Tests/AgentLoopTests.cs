@@ -88,7 +88,7 @@ public sealed class AgentLoopTests(PostgresFixture postgres) : IAsyncDisposable
         second.Messages.Take(2).Should().Equal(first.Messages);
         first.Options.Should().BeEquivalentTo(new { ToolMode = ChatToolMode.Auto, MaxOutputTokens = 4096 });
         first.Options.Tools?.Select(tool => tool.Name).Should()
-            .Equal(SearchDocumentsTool.Name, ReadDocumentTool.Name, ListDocumentsTool.Name);
+            .Equal(SearchDocumentsTool.Name, ReadDocumentTool.Name, ListDocumentsTool.Name, "flagExpensiveRequest");
         second.Options.Should().BeSameAs(first.Options);
     }
 

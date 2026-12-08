@@ -5,8 +5,10 @@ using Backend.Application.Agent;
 using Backend.Application.Common.Abstractions;
 using Backend.Domain.Common;
 using Backend.Domain.Llm;
+using Backend.Infrastructure.Agent;
 using Backend.Infrastructure.Persistence;
 using Backend.Infrastructure.Retrieval;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,21 +53,42 @@ public sealed class AgentHost : IAsyncDisposable
         services.AddLlmModelCatalog();
         services.AddRetrieval();
         services.AddAgent();
+        services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        services.AddAgentCheckpoints();
         _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     /// <summary>The model of the agent, which answers with the scripted replies.</summary>
     public FakeLlmClient LlmClient { get; } = new();
 
-    /// <summary>Asks the agent a question in a new scope, as one request of the user.</summary>
+    /// <summary>Asks the agent a question in a new scope, as one request of the user, expecting no pause for confirmation.</summary>
     /// <param name="question">The question.</param>
     /// <param name="history">The earlier turns of the conversation; none when not given.</param>
     /// <returns>The answer, or why the agent could not answer.</returns>
     public async Task<Result<AgentAnswer>> AskAsync(string question, IReadOnlyList<ConversationTurn>? history = null)
     {
+        var outcome = await AskForOutcomeAsync(question, history);
+        if (!outcome.IsSuccess)
+        {
+            return outcome.Error;
+        }
+
+        return outcome.Value is AgentOutcome.Answered answered
+            ? answered.Answer
+            : throw new InvalidOperationException("The agent paused for a confirmation of the cost.");
+    }
+
+    /// <summary>Asks the agent a question in a new scope, as one request of the user, which may pause for confirmation.</summary>
+    /// <param name="question">The question.</param>
+    /// <param name="history">The earlier turns of the conversation; none when not given.</param>
+    /// <param name="confirmedAgentRequestId">The paused request whose cost the user confirmed; none for a new request.</param>
+    /// <returns>The answer or the cost to confirm, or why the agent could not answer.</returns>
+    public async Task<Result<AgentOutcome>> AskForOutcomeAsync(
+        string question, IReadOnlyList<ConversationTurn>? history = null, Guid? confirmedAgentRequestId = null)
+    {
         await using var scope = _provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IAgent>()
-            .AskAsync(history ?? [], question, TestContext.Current.CancellationToken);
+            .AskAsync(history ?? [], question, confirmedAgentRequestId, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Reads the name the model calls a tool of the agent by.</summary>

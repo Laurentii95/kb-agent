@@ -6,6 +6,7 @@ using Backend.Api.Errors;
 using Backend.Api.Hosting;
 using Backend.Api.Localization;
 using Backend.Application;
+using Backend.Infrastructure.Agent;
 using Backend.Infrastructure.DataProtection;
 using Backend.Infrastructure.Embeddings;
 using Backend.Infrastructure.HealthChecks;
@@ -37,6 +38,7 @@ builder.Services.AddLlm();
 builder.Services.AddEmbeddings();
 builder.Services.AddRetrieval();
 builder.Services.AddAgent();
+builder.Services.AddAgentCheckpoints();
 builder.Services.AddRealTime();
 if (Assembly.GetEntryAssembly()?.GetName().Name != OpenApiDocumentGenerator)
 {

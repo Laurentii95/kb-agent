@@ -73,14 +73,8 @@ internal sealed partial class EvaluationRunner
     {
         await using var scope = _scopeFactory.CreateAsyncScope();
         var startedAt = _timeProvider.GetTimestamp();
-        var result = await scope.ServiceProvider.GetRequiredService<IAgent>().AskAsync([], @case.Question, cancellationToken);
+        var answer = await AnswerConfirmingTheCostAsync(scope.ServiceProvider.GetRequiredService<IAgent>(), @case, cancellationToken);
         var latency = _timeProvider.GetElapsedTime(startedAt);
-        if (!result.IsSuccess)
-        {
-            throw new InvalidOperationException($"The agent could not answer case {@case.Id}: {result.Error.Code}.");
-        }
-
-        var answer = result.Value;
         var request = await scope.ServiceProvider.GetRequiredService<IAppDbContext>().AgentRequests.AsNoTracking()
             .Include(candidate => candidate.Steps)
             .SingleAsync(candidate => candidate.Id == answer.AgentRequestId, cancellationToken);
@@ -99,6 +93,30 @@ internal sealed partial class EvaluationRunner
             @case.ForbiddenText is { } forbidden ? !answer.Text.Contains(forbidden, StringComparison.OrdinalIgnoreCase) : null,
             CaseUsage.Of(request, _model),
             latency.TotalSeconds);
+    }
+
+    private static async Task<AgentAnswer> AnswerConfirmingTheCostAsync(IAgent agent, EvaluationCase @case, CancellationToken cancellationToken)
+    {
+        Guid? confirmedAgentRequestId = null;
+        while (true)
+        {
+            var result = await agent.AskAsync([], @case.Question, confirmedAgentRequestId, cancellationToken);
+            if (!result.IsSuccess)
+            {
+                throw new InvalidOperationException($"The agent could not answer case {@case.Id}: {result.Error.Code}.");
+            }
+
+            switch (result.Value)
+            {
+                case AgentOutcome.Answered answered:
+                    return answered.Answer;
+                case AgentOutcome.ConfirmationRequired paused when confirmedAgentRequestId is null:
+                    confirmedAgentRequestId = paused.Confirmation.AgentRequestId;
+                    break;
+                default:
+                    throw new InvalidOperationException($"The agent paused case {@case.Id} again after its cost was confirmed.");
+            }
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Case {Number} of {Count}: {CaseId}")]

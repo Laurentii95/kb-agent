@@ -321,6 +321,14 @@
         "confirm": "Löschen"
       }
     },
+    "costConfirmation": {
+      "title": "Geschätzte Kosten",
+      "expensiveRequest": "Um diese Frage zu beantworten, müssen viele Dokumente durchgesehen werden. Das kann bis zu {{estimated}} kosten.",
+      "tokenBudgetReached": "Die Antwort auf diese Frage erfordert mehr Arbeit als üblich. Bisher hat sie {{spent}} gekostet, insgesamt kann sie bis zu {{estimated}} kosten.",
+      "billing": "Der Anbieter des Modells stellt die Kosten dem Arbeitsbereich in Rechnung.",
+      "cancel": "Abbrechen",
+      "confirm": "Fortfahren"
+    },
     "thread": {
       "label": "Nachrichten",
       "empty": "Stellen Sie eine Frage zu Ihren Dokumenten.",

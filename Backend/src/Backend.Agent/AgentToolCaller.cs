@@ -19,13 +19,16 @@ public sealed class AgentToolCaller
     {
         _currentUser = currentUser;
         _tools = tools.ToDictionary(tool => tool.Declaration.Name);
-        Declarations = [.. _tools.Values.Select(tool => tool.Declaration)];
+        Declarations = [.. _tools.Values.Select(tool => tool.Declaration), ExpensiveRequestFlag.Declaration];
     }
 
-    /// <summary>The declarations of the tools, in registration order, as sent to the model.</summary>
+    /// <summary>The declarations of the tools, in registration order, then the flag of expensive requests, as sent to the model.</summary>
     public IReadOnlyList<AITool> Declarations { get; }
 
-    /// <summary>Runs the calls of a reply of the model in order, recording on the request the documents they returned.</summary>
+    /// <summary>
+    /// Runs the calls of a reply of the model in order, recording on the request the documents they returned; a flag of
+    /// an expensive request is answered as confirmed.
+    /// </summary>
     /// <param name="request">The request the calls belong to.</param>
     /// <param name="calls">The tool calls of the reply.</param>
     /// <param name="retrieved">The documents retrieved so far by the request, by id with their name; the returned ones are added.</param>
@@ -52,6 +55,11 @@ public sealed class AgentToolCaller
 
     private async Task<AgentToolResult> CallToolAsync(FunctionCallContent call, CancellationToken cancellationToken)
     {
+        if (call.Name == ExpensiveRequestFlag.Name)
+        {
+            return new AgentToolResult(ExpensiveRequestFlag.ConfirmedResult, []);
+        }
+
         if (!_tools.TryGetValue(call.Name, out var tool))
         {
             return AgentToolResult.Error(UnknownTool);

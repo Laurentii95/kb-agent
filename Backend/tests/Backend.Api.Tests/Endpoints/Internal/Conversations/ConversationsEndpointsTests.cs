@@ -54,6 +54,40 @@ public sealed class ConversationsEndpointsTests(ApiFactory factory, PostgresFixt
     }
 
     [Fact]
+    public async Task Asks_to_confirm_the_cost_then_answers_the_confirmed_question()
+    {
+        using var client = await CreateClientWithModelAsync();
+        factory.LlmClient.Replies.Enqueue(_ => FakeLlmClient.ToolCall("flagExpensiveRequest", "{}"));
+        factory.LlmClient.Replies.Enqueue(_ => FakeLlmClient.Text("A summary."));
+
+        using var start = await PostAsync(client, ConversationsPath, new { question = "Summarize all the documents." });
+        var confirmation = await ReadJsonAsync(start);
+        using var confirmed = await PostAsync(client, ConversationsPath, new
+        {
+            question = "Summarize all the documents.",
+            confirmedAgentRequestId = confirmation.GetProperty("agentRequestId").GetGuid(),
+        });
+
+        start.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        confirmation.GetProperty("reason").GetString().Should().Be("ExpensiveRequest");
+        confirmation.GetProperty("estimatedCostUsd").GetDecimal().Should().BePositive();
+        confirmed.StatusCode.Should().Be(HttpStatusCode.Created);
+        (await ReadJsonAsync(confirmed)).GetProperty("answer").GetProperty("content").GetString().Should().Be("A summary.");
+    }
+
+    [Fact]
+    public async Task Answers_not_found_with_the_error_code_for_a_confirmation_of_no_paused_request()
+    {
+        using var client = await CreateClientWithModelAsync();
+
+        using var start = await PostAsync(
+            client, ConversationsPath, new { question = "How long?", confirmedAgentRequestId = Guid.CreateVersion7() });
+
+        start.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ReadJsonAsync(start)).GetProperty("code").GetString().Should().Be("agent.confirmation_not_found");
+    }
+
+    [Fact]
     public async Task Answers_not_found_with_the_error_code_for_a_conversation_the_caller_cannot_see()
     {
         using var client = await SignedInClient.CreateAsync(factory, _records);

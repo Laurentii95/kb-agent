@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>
+  {{ 'chat.costConfirmation.title' | translate }}
+</h2>
+<mat-dialog-content>
+  @let spent =
+    confirmation.spentCostUsd
+      | currency: 'USD' : 'symbol' : '1.2-4' : language();
+  @let estimated =
+    confirmation.estimatedCostUsd
+      | currency: 'USD' : 'symbol' : '1.2-4' : language();
+  <p class="mt-0">
+    @if (confirmation.reason === 'ExpensiveRequest') {
+      {{
+        'chat.costConfirmation.expensiveRequest'
+          | translate: { estimated: estimated }
+      }}
+    } @else {
+      {{
+        'chat.costConfirmation.tokenBudgetReached'
+          | translate: { spent: spent, estimated: estimated }
+      }}
+    }
+  </p>
+  <p class="m-0 text-body-medium text-on-surface-variant">
+    {{ 'chat.costConfirmation.billing' | translate }}
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="false" cdkFocusInitial>
+    {{ 'chat.costConfirmation.cancel' | translate }}
+  </button>
+  <button matButton="filled" type="button" [mat-dialog-close]="true">
+    {{ 'chat.costConfirmation.confirm' | translate }}
+  </button>
+</mat-dialog-actions>

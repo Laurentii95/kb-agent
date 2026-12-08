@@ -2,6 +2,7 @@ using Backend.Application;
 using Backend.Application.Common.Abstractions;
 using Backend.Application.Llm;
 using Backend.Domain.Llm;
+using Backend.Infrastructure.Agent;
 using Backend.Infrastructure.Embeddings;
 using Backend.Infrastructure.Ingestion;
 using Backend.Infrastructure.Llm;
@@ -51,6 +52,7 @@ internal static class EvaluationServices
         services.AddIngestion();
         services.AddRetrieval();
         services.AddAgent();
+        services.AddAgentCheckpoints();
 
         services.AddScoped<EvaluationWorkspace>();
         services.AddScoped<FactJudge>();

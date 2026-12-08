@@ -321,6 +321,14 @@
         "confirm": "Eliminar"
       }
     },
+    "costConfirmation": {
+      "title": "Coste estimado",
+      "expensiveRequest": "Para responder a esta pregunta hay que revisar muchos documentos. Puede costar hasta {{estimated}}.",
+      "tokenBudgetReached": "Responder a esta pregunta requiere más trabajo de lo habitual. Hasta ahora ha costado {{spent}} y en total puede costar hasta {{estimated}}.",
+      "billing": "El proveedor del modelo cobra el coste al espacio de trabajo.",
+      "cancel": "Cancelar",
+      "confirm": "Continuar"
+    },
     "thread": {
       "label": "Mensajes",
       "empty": "Haz una pregunta sobre tus documentos.",

@@ -10,9 +10,9 @@ namespace Backend.Application.Conversations.AskQuestion;
 
 /// <summary>
 /// Asks the agent a question with the turns of the conversation its owner may still see, and stores the question with
-/// the answer only once the agent has answered.
+/// the answer only once the agent has answered; a request paused until the user confirms its cost stores nothing.
 /// </summary>
-public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Result<ConversationTurnDto>>
+public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Result<AskQuestionOutcome>>
 {
     private readonly ICurrentUser _currentUser;
 
@@ -30,7 +30,7 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
         _timeProvider = timeProvider;
     }
 
-    public async Task<Result<ConversationTurnDto>> Handle(AskQuestionCommand request, CancellationToken cancellationToken)
+    public async Task<Result<AskQuestionOutcome>> Handle(AskQuestionCommand request, CancellationToken cancellationToken)
     {
         if (_currentUser is not { UserId: { } userId, TenantId: { } tenantId })
         {
@@ -45,21 +45,31 @@ public sealed class AskQuestionHandler : IRequestHandler<AskQuestionCommand, Res
 
         var question = ConversationRules.NormalizeQuestion(request.Question);
         var askedAt = _timeProvider.GetUtcNow();
-        var answer = await _agent.AskAsync(history, question, cancellationToken);
-        if (!answer.IsSuccess)
+        var outcome = await _agent.AskAsync(history, question, request.ConfirmedAgentRequestId, cancellationToken);
+        if (!outcome.IsSuccess)
         {
-            return answer.Error;
+            return outcome.Error;
         }
 
-        conversation ??= Start(tenantId, userId, question, askedAt);
-        var (asked, answered) = conversation.AddTurn(
-            question, askedAt, answer.Value.Text, answer.Value.AgentRequestId, _timeProvider.GetUtcNow());
+        return outcome.Value switch
+        {
+            AgentOutcome.Answered answered => new AskQuestionOutcome.Answered(
+                await AddTurnAsync(conversation ?? Start(tenantId, userId, question, askedAt), question, askedAt, answered.Answer, cancellationToken)),
+            AgentOutcome.ConfirmationRequired paused => new AskQuestionOutcome.ConfirmationRequired(paused.Confirmation),
+            _ => throw new InvalidOperationException("The agent produced an unknown outcome."),
+        };
+    }
+
+    private async Task<ConversationTurnDto> AddTurnAsync(
+        Conversation conversation, string question, DateTimeOffset askedAt, AgentAnswer answer, CancellationToken cancellationToken)
+    {
+        var (asked, answered) = conversation.AddTurn(question, askedAt, answer.Text, answer.AgentRequestId, _timeProvider.GetUtcNow());
         await _dbContext.SaveChangesAsync(cancellationToken);
         return new ConversationTurnDto(
             conversation.Id,
             conversation.Title,
             ConversationMessageDto.Visible(asked, []),
-            ConversationMessageDto.Visible(answered, answer.Value.Citations));
+            ConversationMessageDto.Visible(answered, answer.Citations));
     }
 
     private async Task<(Conversation? Conversation, IReadOnlyList<ConversationTurn> History)> ContinuedAsync(

@@ -15,6 +15,12 @@ public sealed class AgentOptions
 
     private const int MaxHistoryTurnsLimit = 50;
 
+    private const int MaxTokenBudgetLimit = 10_000_000;
+
+    private const string MinConfirmationLifetime = "00:01:00";
+
+    private const string MaxConfirmationLifetime = "1.00:00:00";
+
     /// <summary>The largest number of calls to the model in one request; the last one cannot use tools, so it answers.</summary>
     [Range(1, MaxStepsLimit)]
     public int MaxSteps { get; init; } = 8;
@@ -30,4 +36,16 @@ public sealed class AgentOptions
     /// <summary>The largest number of earlier turns of a conversation sent to the model with a question, the most recent ones.</summary>
     [Range(0, MaxHistoryTurnsLimit)]
     public int MaxHistoryTurns { get; init; } = 10;
+
+    /// <summary>The tokens a request may use without the confirmation of the user, input and output of every step together.</summary>
+    [Range(1, MaxTokenBudgetLimit)]
+    public int SoftTokenBudget { get; init; } = 150_000;
+
+    /// <summary>The tokens a confirmed request may use; once the next step would exceed them, the model must answer.</summary>
+    [Range(1, MaxTokenBudgetLimit)]
+    public int MaxTokenBudget { get; init; } = 600_000;
+
+    /// <summary>How long a paused request waits for the confirmation of the user before it can no longer be resumed.</summary>
+    [Range(typeof(TimeSpan), MinConfirmationLifetime, MaxConfirmationLifetime)]
+    public TimeSpan ConfirmationLifetime { get; init; } = TimeSpan.FromHours(2);
 }

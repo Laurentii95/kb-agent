@@ -142,4 +142,43 @@ describe('contractMismatches', () => {
       ['UpdateCollection response: no schema'],
     );
   });
+
+  it('compares the accepted response apart from the other success response', () => {
+    const pending: JsonSchemaNode = {
+      type: 'object',
+      required: ['id'],
+      properties: { id: { type: 'string', format: 'uuid' } },
+    };
+    const document: OpenApiDocument = {
+      paths: {
+        '/api/internal/collections': {
+          post: {
+            operationId: 'CreateCollection',
+            tags: [TAG],
+            responses: {
+              '201': {
+                content: { 'application/json': { schema: COLLECTION } },
+              },
+              '202': { content: { 'application/json': { schema: pending } } },
+            },
+          },
+        },
+      },
+      components: { schemas: {} },
+    };
+
+    expect(
+      contractMismatches(document, TAG, {
+        CreateCollection: {
+          response: COLLECTION_RESPONSE,
+          accepted: z.object({ id: z.uuid() }),
+        },
+      }),
+    ).toEqual([]);
+    expect(
+      contractMismatches(document, TAG, {
+        CreateCollection: { response: COLLECTION_RESPONSE },
+      }),
+    ).toEqual(['CreateCollection accepted response: no schema']);
+  });
 });

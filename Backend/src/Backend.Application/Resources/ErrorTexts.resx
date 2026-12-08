@@ -186,6 +186,9 @@
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>The agent cannot answer: the workspace has no default model of a provider with a key. Ask an owner to set them in the language model settings.</value>
   </data>
+  <data name="agent.confirmation_not_found" xml:space="preserve">
+    <value>The confirmation of the cost is no longer valid: ask the question again.</value>
+  </data>
   <data name="conversations.question_invalid" xml:space="preserve">
     <value>Enter a question of at most 4000 characters.</value>
   </data>

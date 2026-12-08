@@ -1,9 +1,6 @@
 using Backend.Application.Agent;
 using Backend.Application.Common.Abstractions;
-using Backend.Application.Documents;
-using Backend.Domain.Agent;
 using Backend.Domain.Conversations;
-using Backend.Domain.Documents;
 
 namespace Backend.Application.Conversations;
 
@@ -30,9 +27,7 @@ public static class ConversationAccess
     /// <returns>The messages, none when the user does not own the conversation, as a query to compose.</returns>
     public static IQueryable<CheckedMessage> CheckedMessagesOf(this IAppDbContext dbContext, Guid userId, Guid conversationId)
     {
-        var readable = dbContext.ReadableDocumentsBy(userId)
-            .Where(candidate => candidate.Document.Status == DocumentStatus.Ready)
-            .Select(candidate => candidate.Document.Id);
+        var unreadable = dbContext.RequestsRetrievingUnreadableDocuments(userId);
         return from message in dbContext.ConversationMessages
                join conversation in OwnedBy(dbContext, userId) on message.ConversationId equals conversation.Id
                where conversation.Id == conversationId
@@ -41,12 +36,7 @@ public static class ConversationAccess
                {
                    Message = message,
                    Hidden = message.Role == ConversationMessageRole.Assistant
-                       && (message.AgentRequestId == null
-                           || dbContext.AgentRequests
-                               .Where(request => request.Id == message.AgentRequestId)
-                               .SelectMany(request => request.Documents)
-                               .Any(document => document.Access == AgentDocumentAccess.Retrieved
-                                   && !readable.Contains(document.DocumentId))),
+                       && (message.AgentRequestId == null || unreadable.Contains(message.AgentRequestId.Value)),
                };
     }
 
