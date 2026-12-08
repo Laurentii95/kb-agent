@@ -183,6 +183,9 @@
   <data name="llm.provider_unavailable" xml:space="preserve">
     <value>Non è stato possibile contattare il provider per verificare la chiave: riprova più tardi.</value>
   </data>
+  <data name="llm.usage_limit_invalid" xml:space="preserve">
+    <value>Il limite di spesa deve essere un importo tra 0 e 1.000.000 di dollari statunitensi, con al massimo due decimali.</value>
+  </data>
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>L'agente non può rispondere: il workspace non ha un modello predefinito di un provider con una chiave. Chiedi a un proprietario di impostarli nelle impostazioni dei modelli linguistici.</value>
   </data>

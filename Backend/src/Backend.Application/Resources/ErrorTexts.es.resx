@@ -183,6 +183,9 @@
   <data name="llm.provider_unavailable" xml:space="preserve">
     <value>No se ha podido contactar con el proveedor para verificar la clave: inténtalo más tarde.</value>
   </data>
+  <data name="llm.usage_limit_invalid" xml:space="preserve">
+    <value>El límite de gasto debe ser un importe entre 0 y 1.000.000 de dólares estadounidenses, con dos decimales como máximo.</value>
+  </data>
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>El agente no puede responder: el espacio de trabajo no tiene un modelo predeterminado de un proveedor con una clave. Pide a un propietario que los configure en la configuración de los modelos de lenguaje.</value>
   </data>

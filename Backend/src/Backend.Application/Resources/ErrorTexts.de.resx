@@ -183,6 +183,9 @@
   <data name="llm.provider_unavailable" xml:space="preserve">
     <value>Der Anbieter war nicht erreichbar, um den Schlüssel zu prüfen: Versuche es später erneut.</value>
   </data>
+  <data name="llm.usage_limit_invalid" xml:space="preserve">
+    <value>Das Ausgabenlimit muss ein Betrag zwischen 0 und 1.000.000 US-Dollar mit höchstens zwei Dezimalstellen sein.</value>
+  </data>
   <data name="agent.model_unavailable" xml:space="preserve">
     <value>Der Agent kann nicht antworten: Der Arbeitsbereich hat kein Standardmodell eines Anbieters mit einem Schlüssel. Bitte einen Inhaber, sie in den Einstellungen der Sprachmodelle festzulegen.</value>
   </data>
