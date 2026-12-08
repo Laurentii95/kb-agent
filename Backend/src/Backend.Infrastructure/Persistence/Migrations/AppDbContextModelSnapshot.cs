@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208155538_AddMemberTenantsReadPolicy";
+    public override string LastMigrationId => "20261208205734_AddMemberLlmAccess";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -497,6 +497,57 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("documents");
             });
 
+        modelBuilder.Entity("Backend.Domain.Llm.MemberLlmAccess", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<bool>("AllModels")
+                    .HasColumnType("boolean")
+                    .HasColumnName("all_models");
+
+                b.PrimitiveCollection<short[]>("Categories")
+                    .IsRequired()
+                    .HasColumnType("smallint[]")
+                    .HasColumnName("categories");
+
+                b.Property<Guid>("MembershipId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("membership_id");
+
+                b.PrimitiveCollection<string[]>("ModelIds")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("model_ids");
+
+                b.Property<decimal?>("MonthlyUsageLimitUsd")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)")
+                    .HasColumnName("monthly_usage_limit_usd");
+
+                b.PrimitiveCollection<short[]>("Providers")
+                    .IsRequired()
+                    .HasColumnType("smallint[]")
+                    .HasColumnName("providers");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_member_llm_access");
+
+                b.HasIndex("MembershipId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_member_llm_access_membership_id");
+
+                b.HasIndex("TenantId")
+                    .HasDatabaseName("ix_member_llm_access_tenant_id");
+
+                b.ToTable("member_llm_access");
+            });
+
         modelBuilder.Entity("Backend.Domain.Llm.TenantLlmKey", b =>
             {
                 b.Property<Guid>("Id")
@@ -534,6 +585,42 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_tenant_llm_keys_tenant_id_provider");
 
                 b.ToTable("tenant_llm_keys");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Tenants.MemberMonthlyUsage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("CostUsd")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("numeric(18,6)")
+                    .HasColumnName("cost_usd");
+
+                b.Property<Guid>("MembershipId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("membership_id");
+
+                b.Property<DateOnly>("Month")
+                    .HasColumnType("date")
+                    .HasColumnName("month");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_member_monthly_usages");
+
+                b.HasIndex("TenantId")
+                    .HasDatabaseName("ix_member_monthly_usages_tenant_id");
+
+                b.HasIndex("MembershipId", "Month")
+                    .IsUnique()
+                    .HasDatabaseName("ix_member_monthly_usages_membership_id_month");
+
+                b.ToTable("member_monthly_usages");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>
@@ -1040,6 +1127,23 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_documents_tenants_tenant_id");
             });
 
+        modelBuilder.Entity("Backend.Domain.Llm.MemberLlmAccess", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Membership", null)
+                    .WithMany()
+                    .HasForeignKey("MembershipId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_member_llm_access_memberships_membership_id");
+
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_member_llm_access_tenants_tenant_id");
+            });
+
         modelBuilder.Entity("Backend.Domain.Llm.TenantLlmKey", b =>
             {
                 b.HasOne("Backend.Domain.Tenants.Tenant", null)
@@ -1048,6 +1152,23 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_tenant_llm_keys_tenants_tenant_id");
+            });
+
+        modelBuilder.Entity("Backend.Domain.Tenants.MemberMonthlyUsage", b =>
+            {
+                b.HasOne("Backend.Domain.Tenants.Membership", null)
+                    .WithMany()
+                    .HasForeignKey("MembershipId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_member_monthly_usages_memberships_membership_id");
+
+                b.HasOne("Backend.Domain.Tenants.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_member_monthly_usages_tenants_tenant_id");
             });
 
         modelBuilder.Entity("Backend.Domain.Tenants.Membership", b =>

@@ -30,6 +30,8 @@ export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   MembershipRoleChanged: 'admin.audit.actionNames.MembershipRoleChanged',
   MembershipRemoved: 'admin.audit.actionNames.MembershipRemoved',
   OwnershipTransferred: 'admin.audit.actionNames.OwnershipTransferred',
+  MemberLlmAccessChanged: 'admin.audit.actionNames.MemberLlmAccessChanged',
+  MemberUsageLimitChanged: 'admin.audit.actionNames.MemberUsageLimitChanged',
 };
 
 export const ENTITY_LABELS: Readonly<Record<AuditEntityType, string>> = {

@@ -28,4 +28,6 @@ public enum AuditAction : short
     MembershipRoleChanged = 23,
     MembershipRemoved = 24,
     OwnershipTransferred = 25,
+    MemberLlmAccessChanged = 26,
+    MemberUsageLimitChanged = 27,
 }
