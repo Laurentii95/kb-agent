@@ -229,6 +229,7 @@ public sealed class AgentLoop : IAgent
         return new AgentAnswer
         {
             AgentRequestId = run.Request.Id,
+            ModelId = run.Request.ModelId,
             Text = kept,
             Citations = cited.Select(documentId => new AgentCitation(documentId, run.Retrieved[documentId])).ToList(),
         };

@@ -28,6 +28,9 @@ public sealed class Conversation
     /// <summary>When the last turn was added.</summary>
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>The catalog id of the model that answered the last turn; <see langword="null"/> before the first answer.</summary>
+    public string? LlmModelId { get; private set; }
+
     /// <summary>The messages added since the conversation was loaded.</summary>
     public IReadOnlyList<ConversationMessage> Messages => _messages;
 
@@ -54,16 +57,18 @@ public sealed class Conversation
     /// <param name="askedAt">When the question was asked.</param>
     /// <param name="answer">The answer of the agent.</param>
     /// <param name="agentRequestId">The request to the agent that produced the answer.</param>
+    /// <param name="modelId">The catalog id of the model that answered, which the next turns continue with.</param>
     /// <param name="answeredAt">When the answer was produced.</param>
     /// <returns>The question and the answer added.</returns>
     public (ConversationMessage Question, ConversationMessage Answer) AddTurn(
-        string question, DateTimeOffset askedAt, string answer, Guid agentRequestId, DateTimeOffset answeredAt)
+        string question, DateTimeOffset askedAt, string answer, Guid agentRequestId, string modelId, DateTimeOffset answeredAt)
     {
         var asked = ConversationMessage.Create(this, ConversationMessageRole.User, question, agentRequestId: null, askedAt);
         var answered = ConversationMessage.Create(this, ConversationMessageRole.Assistant, answer, agentRequestId, answeredAt);
         _messages.Add(asked);
         _messages.Add(answered);
         UpdatedAt = answeredAt;
+        LlmModelId = modelId;
         return (asked, answered);
     }
 }

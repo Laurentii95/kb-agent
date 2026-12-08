@@ -26,7 +26,7 @@ public static class StoredConversations
             request.RecordDocuments(turn.Cited ?? [], AgentDocumentAccess.Cited);
             request.Complete(askedAt.AddSeconds(1));
             context.AgentRequests.Add(request);
-            conversation.AddTurn(turn.Question, askedAt, turn.Answer, request.Id, askedAt.AddSeconds(1));
+            conversation.AddTurn(turn.Question, askedAt, turn.Answer, request.Id, TestLlmModels.Fast, askedAt.AddSeconds(1));
         }
 
         context.Conversations.Add(conversation);
