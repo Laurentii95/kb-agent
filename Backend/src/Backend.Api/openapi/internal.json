@@ -1390,6 +1390,72 @@
           }
         }
       }
+    },
+    "/api/internal/admin/members/search": {
+      "post": {
+        "tags": [
+          "Members"
+        ],
+        "operationId": "SearchMembers",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "default": "JoinedAtDesc",
+              "$ref": "#/components/schemas/MemberSort"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchMembersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchMembersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2357,6 +2423,14 @@
           }
         }
       },
+      "MemberSort": {
+        "enum": [
+          "JoinedAtDesc",
+          "JoinedAtAsc",
+          "EmailAsc",
+          "EmailDesc"
+        ]
+      },
       "RenewRecoveryCodesRequest": {
         "required": [
           "password"
@@ -2923,6 +2997,108 @@
           }
         }
       },
+      "SearchMembersItem": {
+        "required": [
+          "id",
+          "email",
+          "role",
+          "joinedAt",
+          "canChangeRole",
+          "canRemove",
+          "canTransferOwnership"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TenantRole"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canChangeRole": {
+            "type": "boolean"
+          },
+          "canRemove": {
+            "type": "boolean"
+          },
+          "canTransferOwnership": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SearchMembersRequest": {
+        "required": [
+          "role",
+          "search"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TenantRole"
+            }
+          },
+          "search": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SearchMembersResponse": {
+        "required": [
+          "items",
+          "totalCount",
+          "offset",
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchMembersItem"
+            }
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "offset": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SetLlmProviderKeyRequest": {
         "required": [
           "apiKey",
@@ -3449,6 +3625,9 @@
     },
     {
       "name": "LlmSettings"
+    },
+    {
+      "name": "Members"
     },
     {
       "name": "Profile"

@@ -48,6 +48,7 @@ public static class IdentityExtensions
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<ISessionCookie, SessionCookie>();
         services.AddScoped<ITwoFactorAccounts, TwoFactorAccounts>();
+        services.AddScoped<ITenantMembers, TenantMembers>();
         return services;
     }
 

@@ -225,4 +225,10 @@
   <data name="invitations.link_invalid" xml:space="preserve">
     <value>Il link di invito non è valido: potrebbe essere scaduto, revocato o già usato.</value>
   </data>
+  <data name="members.role_filter_invalid" xml:space="preserve">
+    <value>Il filtro per ruolo contiene un ruolo sconosciuto.</value>
+  </data>
+  <data name="members.manage_forbidden" xml:space="preserve">
+    <value>Solo i proprietari e gli amministratori dello spazio di lavoro possono gestirne i membri.</value>
+  </data>
 </root>

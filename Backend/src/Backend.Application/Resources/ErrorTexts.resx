@@ -225,4 +225,10 @@
   <data name="invitations.link_invalid" xml:space="preserve">
     <value>The invitation link is not valid: it may have expired, been revoked or already been used.</value>
   </data>
+  <data name="members.role_filter_invalid" xml:space="preserve">
+    <value>The role filter contains an unknown role.</value>
+  </data>
+  <data name="members.manage_forbidden" xml:space="preserve">
+    <value>Only the owners and the administrators of the workspace can manage its members.</value>
+  </data>
 </root>
