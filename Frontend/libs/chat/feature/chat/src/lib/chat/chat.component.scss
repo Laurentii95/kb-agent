@@ -1,11 +1,11 @@
 $_conversation-list-width: 300px;
-$_space-above-chat: 220px;
+$_space-outside-chat: 156px;
 $_min-chat-height: 480px;
 
 .chat-layout {
   display: grid;
   grid-template-columns: $_conversation-list-width minmax(0, 1fr);
-  height: max(#{$_min-chat-height}, calc(100dvh - #{$_space-above-chat}));
+  height: max(#{$_min-chat-height}, calc(100dvh - #{$_space-outside-chat}));
 }
 
 .conversation-list {
