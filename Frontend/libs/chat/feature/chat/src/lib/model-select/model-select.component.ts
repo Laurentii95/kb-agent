@@ -9,6 +9,7 @@ import {
   ChatModelCategory,
   ChatModelsFacade,
 } from '#kb-agent/chat/data-access/chat';
+import { ProviderLogoPipe } from '#kb-agent/shared/ui/provider-logo';
 
 /**
  * The models of one category, in the order they are listed.
@@ -30,6 +31,7 @@ interface ModelGroup {
     MatMenu,
     MatMenuItem,
     MatMenuTrigger,
+    ProviderLogoPipe,
     TranslatePipe,
   ],
   templateUrl: './model-select.component.html',

@@ -31,7 +31,7 @@ import {
   LlmSettingsFacade,
 } from '#kb-agent/admin/data-access/llm-settings';
 import { fieldErrors } from '#kb-agent/shared/data-access/http';
-import { LlmProviderLogoComponent } from '../llm-provider-logo/llm-provider-logo.component';
+import { ProviderLogoPipe } from '#kb-agent/shared/ui/provider-logo';
 import {
   LLM_MODELS_FORM,
   LlmModelsForm,
@@ -56,7 +56,6 @@ interface CategoryGroup {
   selector: 'kb-llm-models',
   imports: [
     FormField,
-    LlmProviderLogoComponent,
     MatButton,
     MatCheckbox,
     MatError,
@@ -66,6 +65,7 @@ interface CategoryGroup {
     MatOption,
     MatPrefix,
     MatSelect,
+    ProviderLogoPipe,
     TranslatePipe,
   ],
   templateUrl: './llm-models.component.html',

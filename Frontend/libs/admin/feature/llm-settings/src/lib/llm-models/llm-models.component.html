@@ -20,7 +20,9 @@
           @for (entry of group.entries; track entry.model.id) {
             <mat-checkbox [formField]="modelsForm.models[entry.index].enabled">
               <span class="flex items-center gap-2">
-                <kb-llm-provider-logo [provider]="entry.model.provider" />
+                <span class="icon-tile surface-container-highest">
+                  <mat-icon [svgIcon]="entry.model.provider | providerLogo" />
+                </span>
                 {{ entry.model.displayName }}
               </span>
             </mat-checkbox>
