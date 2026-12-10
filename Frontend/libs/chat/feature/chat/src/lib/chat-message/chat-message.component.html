@@ -13,8 +13,8 @@
     class="flex gap-3"
     [attr.aria-label]="'chat.message.answer' | translate"
   >
-    <span class="icon-tile tertiary-container shrink-0">
-      <mat-icon>auto_awesome</mat-icon>
+    <span class="icon-tile icon-tile-sm tertiary-container shrink-0">
+      <mat-icon class="icon-sm">auto_awesome</mat-icon>
     </span>
     <div class="grow min-w-0">
       @if (shown.hidden) {
@@ -40,7 +40,7 @@
           >
             @for (citation of shown.citations; track citation.documentId) {
               <li
-                class="source flex items-center gap-2 min-w-0 py-1 pl-1 pr-3 rounded-lg surface-container-low"
+                class="source flex items-center gap-2 min-w-0 py-1 pl-1 pr-3 rounded-md surface-container-low"
               >
                 <span
                   class="px-2 rounded-full secondary-container text-label-small"
