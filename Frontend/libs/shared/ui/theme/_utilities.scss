@@ -50,6 +50,7 @@ $_surfaces: (
 
 $_icon-small-size: 18px;
 $_icon-tile-size: 40px;
+$_icon-tile-small-size: 32px;
 $_hover-state-layer-opacity: 8%;
 
 // Nested in :root so that the utilities outrank the Material component styles of equal specificity, which load after this stylesheet.
@@ -120,6 +121,9 @@ $_hover-state-layer-opacity: 8%;
   .shrink-0 {
     flex-shrink: 0;
   }
+  .rounded-md {
+    border-radius: var(--mat-sys-corner-medium);
+  }
   .rounded-lg {
     border-radius: var(--mat-sys-corner-large);
   }
@@ -139,6 +143,11 @@ $_hover-state-layer-opacity: 8%;
     width: $_icon-tile-size;
     height: $_icon-tile-size;
     border-radius: var(--mat-sys-corner-medium);
+  }
+  .icon-tile-sm {
+    width: $_icon-tile-small-size;
+    height: $_icon-tile-small-size;
+    border-radius: var(--mat-sys-corner-small);
   }
   .clickable {
     cursor: pointer;
