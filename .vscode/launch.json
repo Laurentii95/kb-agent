@@ -19,7 +19,6 @@
       "name": "Open web (localhost:4200)",
       "type": "chrome",
       "request": "launch",
-      "preLaunchTask": "start web",
       "url": "http://localhost:4200/",
       "webRoot": "${workspaceFolder}/Frontend"
     },
@@ -27,7 +26,6 @@
       "name": "Open admin (localhost:4201)",
       "type": "chrome",
       "request": "launch",
-      "preLaunchTask": "start admin",
       "url": "http://localhost:4201/admin/",
       "webRoot": "${workspaceFolder}/Frontend"
     }
