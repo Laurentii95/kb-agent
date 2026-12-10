@@ -14,7 +14,6 @@ import {
   MatFormField,
   MatLabel,
   MatPrefix,
-  MatSuffix,
 } from '@angular/material/form-field';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -54,7 +53,6 @@ const SEND_KEY = 'Enter';
     MatInput,
     MatLabel,
     MatPrefix,
-    MatSuffix,
     MatTooltip,
     ModelSelectComponent,
     TranslatePipe,

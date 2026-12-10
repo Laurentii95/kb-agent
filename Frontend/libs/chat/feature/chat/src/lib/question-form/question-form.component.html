@@ -11,25 +11,25 @@
       [errorStateMatcher]="questionErrorState"
       (keydown)="askOnEnter($event)"
     ></textarea>
-    <button
-      matIconButton
-      matSuffix
-      type="submit"
-      [disabled]="pendingQuestion() !== null"
-      [attr.aria-label]="'chat.question.send' | translate"
-      [matTooltip]="'chat.question.send' | translate"
-    >
-      <mat-icon>send</mat-icon>
-    </button>
+    <div class="flex items-center justify-between gap-2 pt-2">
+      <kb-model-select />
+      <button
+        matIconButton
+        class="composer-send"
+        type="submit"
+        [disabled]="pendingQuestion() !== null"
+        [attr.aria-label]="'chat.question.send' | translate"
+        [matTooltip]="'chat.question.send' | translate"
+      >
+        <mat-icon>arrow_upward</mat-icon>
+      </button>
+    </div>
     @let questionError = questionForm.question().errors()[0];
     @if (questionError && sendAttempted()) {
       <mat-error>{{ questionError.message ?? '' | translate }}</mat-error>
     }
   </mat-form-field>
-  <div class="flex flex-wrap items-center justify-between gap-2 px-2">
-    <kb-model-select />
-    <span class="text-body-small text-on-surface-variant">{{
-      'chat.question.hint' | translate
-    }}</span>
-  </div>
+  <span class="px-2 text-end text-body-small text-on-surface-variant">{{
+    'chat.question.hint' | translate
+  }}</span>
 </form>

@@ -35,6 +35,11 @@ $_on-warning-container-dark: #ffddb3;
 $_pill-field-shape: 28px;
 $_composer-field-shape: 24px;
 $_composer-field-focus-width: 2px;
+$_composer-icon-offset: 16px;
+$_composer-send-size: 36px;
+$_model-chip-height: 32px;
+$_model-chip-padding: 12px;
+$_disabled-container-opacity: 12%;
 $_side-sheet-shape: var(--mat-sys-corner-large) 0 0 var(--mat-sys-corner-large);
 $_side-sheet-enter-offset: 48px;
 
@@ -102,6 +107,45 @@ $_side-sheet-enter-offset: 48px;
     .mdc-text-field--focused {
       outline: $_composer-field-focus-width solid var(--mat-sys-primary);
     }
+
+    .mat-mdc-form-field-icon-prefix {
+      align-self: flex-start;
+      padding-top: $_composer-icon-offset;
+    }
+  }
+
+  .composer-field .composer-send {
+    @include mat.icon-button-overrides(
+      (
+        icon-color: var(--mat-sys-on-primary),
+        state-layer-color: var(--mat-sys-on-primary),
+        state-layer-size: $_composer-send-size,
+      )
+    );
+
+    background: var(--mat-sys-primary);
+
+    &:disabled {
+      background: color-mix(
+        in srgb,
+        var(--mat-sys-on-surface) $_disabled-container-opacity,
+        transparent
+      );
+    }
+  }
+
+  .model-chip {
+    @include mat.button-overrides(
+      (
+        outlined-container-height: $_model-chip-height,
+        outlined-container-shape: var(--mat-sys-corner-small),
+        outlined-outline-color: var(--mat-sys-outline-variant),
+        outlined-label-text-color: var(--mat-sys-on-surface-variant),
+        outlined-label-text-font: var(--mat-sys-label-large-font),
+        outlined-label-text-size: var(--mat-sys-label-medium-size),
+        outlined-horizontal-padding: $_model-chip-padding,
+      )
+    );
   }
 
   .kb-side-sheet {
