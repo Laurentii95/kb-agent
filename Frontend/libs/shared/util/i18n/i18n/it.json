@@ -506,6 +506,12 @@
         "message": "Eliminare la conversazione “{{title}}”? L'operazione non può essere annullata.",
         "cancel": "Annulla",
         "confirm": "Elimina"
+      },
+      "periods": {
+        "Today": "Oggi",
+        "LastWeek": "Ultimi 7 giorni",
+        "LastMonth": "Ultimi 30 giorni",
+        "Older": "Meno recenti"
       }
     },
     "costConfirmation": {

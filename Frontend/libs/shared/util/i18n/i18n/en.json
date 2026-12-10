@@ -506,6 +506,12 @@
         "message": "Delete the conversation “{{title}}”? This cannot be undone.",
         "cancel": "Cancel",
         "confirm": "Delete"
+      },
+      "periods": {
+        "Today": "Today",
+        "LastWeek": "Previous 7 days",
+        "LastMonth": "Previous 30 days",
+        "Older": "Older"
       }
     },
     "costConfirmation": {
