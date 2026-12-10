@@ -539,7 +539,7 @@
       "hint": "Eingabe zum Senden, Umschalt+Eingabe für eine neue Zeile"
     },
     "model": {
-      "label": "Modell",
+      "current": "Modell: {{model}}",
       "categories": {
         "Fast": "Schnell",
         "Balanced": "Ausgewogen",
