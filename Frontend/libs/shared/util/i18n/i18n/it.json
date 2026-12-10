@@ -535,7 +535,8 @@
     },
     "question": {
       "label": "Domanda",
-      "send": "Invia"
+      "send": "Invia",
+      "hint": "Invio per inviare, Maiusc+Invio per andare a capo"
     },
     "model": {
       "label": "Modello",

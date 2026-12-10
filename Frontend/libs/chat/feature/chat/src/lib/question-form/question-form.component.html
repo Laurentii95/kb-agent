@@ -1,6 +1,5 @@
-<form novalidate class="flex flex-col gap-2" (submit)="ask($event)">
-  <kb-model-select />
-  <mat-form-field class="w-full" subscriptSizing="dynamic">
+<form novalidate class="flex flex-col gap-1" (submit)="ask($event)">
+  <mat-form-field class="composer-field w-full" subscriptSizing="dynamic">
     <mat-icon matPrefix>chat</mat-icon>
     <mat-label>{{ 'chat.question.label' | translate }}</mat-label>
     <textarea
@@ -26,4 +25,10 @@
       <mat-error>{{ questionError.message ?? '' | translate }}</mat-error>
     }
   </mat-form-field>
+  <div class="flex flex-wrap items-center justify-between gap-2 px-2">
+    <kb-model-select />
+    <span class="text-body-small text-on-surface-variant">{{
+      'chat.question.hint' | translate
+    }}</span>
+  </div>
 </form>

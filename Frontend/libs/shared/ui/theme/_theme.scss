@@ -33,6 +33,8 @@ $_warning-container-dark: #633f00;
 $_on-warning-container-dark: #ffddb3;
 
 $_pill-field-shape: 28px;
+$_composer-field-shape: 24px;
+$_composer-field-focus-width: 2px;
 $_side-sheet-shape: var(--mat-sys-corner-large) 0 0 var(--mat-sys-corner-large);
 $_side-sheet-enter-offset: 48px;
 
@@ -80,6 +82,26 @@ $_side-sheet-enter-offset: 48px;
         outlined-container-shape: $_pill-field-shape,
       )
     );
+  }
+
+  .composer-field {
+    @include mat.form-field-overrides(
+      (
+        filled-container-shape: $_composer-field-shape,
+        filled-container-color: var(--mat-sys-surface-container-high),
+        filled-active-indicator-height: 0,
+        filled-focus-active-indicator-height: 0,
+      )
+    );
+
+    .mdc-text-field--filled {
+      border-bottom-left-radius: $_composer-field-shape;
+      border-bottom-right-radius: $_composer-field-shape;
+    }
+
+    .mdc-text-field--focused {
+      outline: $_composer-field-focus-width solid var(--mat-sys-primary);
+    }
   }
 
   .kb-side-sheet {

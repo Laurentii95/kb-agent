@@ -535,7 +535,8 @@
     },
     "question": {
       "label": "Pregunta",
-      "send": "Enviar"
+      "send": "Enviar",
+      "hint": "Intro para enviar, Mayús+Intro para una nueva línea"
     },
     "model": {
       "label": "Modelo",

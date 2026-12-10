@@ -535,7 +535,8 @@
     },
     "question": {
       "label": "Frage",
-      "send": "Senden"
+      "send": "Senden",
+      "hint": "Eingabe zum Senden, Umschalt+Eingabe für eine neue Zeile"
     },
     "model": {
       "label": "Modell",
