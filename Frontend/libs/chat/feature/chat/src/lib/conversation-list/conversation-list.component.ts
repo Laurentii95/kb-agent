@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
   MatFormField,
@@ -14,9 +14,11 @@ import {
   ChatFacade,
 } from '#kb-agent/chat/data-access/chat';
 import { conversationPath } from '#kb-agent/chat/feature/chat/routing';
+import { groupByPeriod } from './conversation-groups';
 
 /**
- * The conversations of the user, most recently updated first, searched by title: each one opens its page.
+ * The conversations of the user, most recently updated first and grouped by the period of their last update, searched
+ * by title: each one opens its page.
  */
 @Component({
   selector: 'kb-conversation-list',
@@ -35,7 +37,9 @@ import { conversationPath } from '#kb-agent/chat/feature/chat/routing';
   host: { class: 'flex flex-col gap-2 p-2' },
 })
 export class ConversationListComponent {
-  protected readonly conversations = this._chatFacade.conversations;
+  protected readonly groups = computed(() =>
+    groupByPeriod(this._chatFacade.conversations(), new Date()),
+  );
   protected readonly hasMore = this._chatFacade.hasMoreConversations;
   protected readonly search = this._chatFacade.search;
   protected readonly loading = this._chatFacade.loadingConversations;

@@ -506,6 +506,12 @@
         "message": "¿Eliminar la conversación «{{title}}»? Esta acción no se puede deshacer.",
         "cancel": "Cancelar",
         "confirm": "Eliminar"
+      },
+      "periods": {
+        "Today": "Hoy",
+        "LastWeek": "Últimos 7 días",
+        "LastMonth": "Últimos 30 días",
+        "Older": "Anteriores"
       }
     },
     "costConfirmation": {

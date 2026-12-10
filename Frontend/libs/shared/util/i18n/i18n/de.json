@@ -506,6 +506,12 @@
         "message": "Die Unterhaltung „{{title}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
         "cancel": "Abbrechen",
         "confirm": "Löschen"
+      },
+      "periods": {
+        "Today": "Heute",
+        "LastWeek": "Letzte 7 Tage",
+        "LastMonth": "Letzte 30 Tage",
+        "Older": "Älter"
       }
     },
     "costConfirmation": {

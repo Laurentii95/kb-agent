@@ -8,6 +8,8 @@ import {
 } from '#kb-agent/chat/data-access/chat';
 import { ConversationListComponent } from './conversation-list.component';
 
+const OLDER_ID = '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a02';
+
 const CONVERSATION: ChatConversationSummary = {
   id: '0190a2b4-7c3d-7e5f-8a9b-0c1d2e3f4a01',
   title: 'Notice period?',
@@ -39,12 +41,41 @@ async function renderList(
 }
 
 describe('ConversationListComponent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 5, 18, 0) });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('links every conversation to its page, marking the open one', async () => {
     await renderList([CONVERSATION]);
 
     const link = screen.getByRole('link', { name: CONVERSATION.title });
     expect(link.getAttribute('href')).toBe(`/chat/${CONVERSATION.id}`);
     expect(link.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('groups the conversations by the period of their last update', async () => {
+    await renderList([
+      CONVERSATION,
+      {
+        ...CONVERSATION,
+        id: OLDER_ID,
+        title: 'Travel policy',
+        updatedAt: '2026-01-10T10:00:00+00:00',
+      },
+    ]);
+
+    const headings = screen
+      .getAllByRole('heading')
+      .map((heading) => heading.textContent?.trim());
+    expect(headings).toEqual([
+      'chat.conversations.periods.Today',
+      'chat.conversations.periods.Older',
+    ]);
+    expect(screen.getByRole('link', { name: 'Travel policy' })).toBeTruthy();
   });
 
   it('searches the conversations by title', async () => {

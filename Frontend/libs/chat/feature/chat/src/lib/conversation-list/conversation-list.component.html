@@ -13,16 +13,21 @@
   class="conversation-links flex flex-col gap-1"
   [attr.aria-label]="'chat.conversations.label' | translate"
 >
-  @for (conversation of conversations(); track conversation.id) {
-    @let open = conversation.id === conversationId();
-    <a
-      class="conversation-link px-3 py-2 rounded-full text-body-medium"
-      [class.secondary-container]="open"
-      [class.clickable]="!open"
-      [routerLink]="path(conversation)"
-      [attr.aria-current]="open ? 'page' : null"
-      >{{ conversation.title }}</a
-    >
+  @for (group of groups(); track group.period) {
+    <h3 class="m-0 pl-3 pt-2 text-label-medium text-on-surface-variant">
+      {{ 'chat.conversations.periods.' + group.period | translate }}
+    </h3>
+    @for (conversation of group.conversations; track conversation.id) {
+      @let open = conversation.id === conversationId();
+      <a
+        class="conversation-link px-3 py-2 rounded-full text-body-medium"
+        [class.secondary-container]="open"
+        [class.clickable]="!open"
+        [routerLink]="path(conversation)"
+        [attr.aria-current]="open ? 'page' : null"
+        >{{ conversation.title }}</a
+      >
+    }
   } @empty {
     @if (!loading()) {
       <div
