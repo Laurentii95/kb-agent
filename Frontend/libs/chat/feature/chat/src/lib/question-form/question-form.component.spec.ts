@@ -72,6 +72,12 @@ function typeQuestion(value: string): void {
 }
 
 describe('QuestionFormComponent', () => {
+  it('tells how to send the question and start a new line', async () => {
+    await renderForm(fakeChatFacade());
+
+    expect(screen.getByText('chat.question.hint')).toBeTruthy();
+  });
+
   it('asks the trimmed question on Enter and opens its conversation', async () => {
     const chatFacade = fakeChatFacade();
     await renderForm(chatFacade);
