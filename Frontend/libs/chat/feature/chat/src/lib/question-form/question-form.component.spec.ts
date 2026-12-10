@@ -158,6 +158,16 @@ describe('QuestionFormComponent', () => {
     expect(chatFacade.ask).not.toHaveBeenCalled();
   });
 
+  it('does not flag the empty question when it loses focus', async () => {
+    await renderForm(fakeChatFacade());
+
+    fireEvent.focus(question());
+    fireEvent.blur(question());
+
+    expect(screen.queryByText('chat.validation.questionRequired')).toBeNull();
+    expect(question().getAttribute('aria-invalid')).toBe('false');
+  });
+
   it('gives the question back when it fails', async () => {
     const chatFacade = fakeChatFacade();
     chatFacade.ask.mockRejectedValue(new Error('refused'));

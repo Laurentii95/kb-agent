@@ -8,6 +8,7 @@ import {
   validateStandardSchema,
 } from '@angular/forms/signals';
 import { MatIconButton } from '@angular/material/button';
+import { ErrorStateMatcher } from '@angular/material/core';
 import {
   MatError,
   MatFormField,
@@ -38,7 +39,8 @@ const SEND_KEY = 'Enter';
  * The question to ask the assistant in the open conversation, or to start a new one with, and the model that answers
  * it; Enter sends it and
  * Shift+Enter starts a new line. A question whose cost the user must confirm asks again once confirmed. A question
- * that fails, or whose cost the user does not confirm, is given back to the user.
+ * that fails, or whose cost the user does not confirm, is given back to the user. Its errors show only once the user
+ * tries to send it.
  */
 @Component({
   selector: 'kb-question-form',
@@ -63,7 +65,14 @@ const SEND_KEY = 'Enter';
 export class QuestionFormComponent {
   protected readonly questionForm;
   protected readonly pendingQuestion = this._chatFacade.pendingQuestion;
+  protected readonly sendAttempted;
+  protected readonly questionErrorState: ErrorStateMatcher = {
+    isErrorState: () => false,
+    isSignalErrorState: (field) =>
+      field !== null && field().invalid() && this._sendAttempted(),
+  };
 
+  private readonly _sendAttempted = signal(false);
   private readonly _model = signal<QuestionForm>({ question: '' });
   private readonly _questionForm;
 
@@ -76,6 +85,7 @@ export class QuestionFormComponent {
       validateStandardSchema(path, QUESTION_FORM),
     );
     this.questionForm = this._questionForm;
+    this.sendAttempted = this._sendAttempted.asReadonly();
   }
 
   protected async ask(event: Event): Promise<void> {
@@ -95,6 +105,7 @@ export class QuestionFormComponent {
     if (this._chatFacade.pendingQuestion() !== null) {
       return;
     }
+    this._sendAttempted.set(true);
     await submit(this._questionForm, () => this._ask());
   }
 
@@ -156,11 +167,13 @@ export class QuestionFormComponent {
 
   private _giveBack(question: string, error: Error): TreeValidationResult {
     this._model.set({ question });
+    this._sendAttempted.set(true);
     return fieldErrors(error, this._questionForm);
   }
 
   private _clear(): void {
     this._model.set({ question: '' });
     this._questionForm().reset();
+    this._sendAttempted.set(false);
   }
 }

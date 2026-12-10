@@ -8,6 +8,7 @@
       cdkAutosizeMinRows="1"
       cdkAutosizeMaxRows="6"
       [formField]="questionForm.question"
+      [errorStateMatcher]="questionErrorState"
       (keydown)="askOnEnter($event)"
     ></textarea>
     <button
@@ -21,7 +22,7 @@
       <mat-icon>send</mat-icon>
     </button>
     @let questionError = questionForm.question().errors()[0];
-    @if (questionError) {
+    @if (questionError && sendAttempted()) {
       <mat-error>{{ questionError.message ?? '' | translate }}</mat-error>
     }
   </mat-form-field>
