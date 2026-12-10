@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { ChatModel, ChatModelsFacade } from '#kb-agent/chat/data-access/chat';
 import { ModelSelectComponent } from './model-select.component';
 
-const LABEL = { name: 'chat.model.label' };
+const CURRENT = { name: 'chat.model.current' };
 
 const FAST: ChatModel = {
   id: 'test-fast',
@@ -39,10 +39,10 @@ function fakeChatModelsFacade(models: readonly ChatModel[]) {
   };
 }
 
-function optionNames(group: HTMLElement): (string | undefined)[] {
-  return within(group)
-    .getAllByRole('option')
-    .map((option) => option.textContent?.trim());
+function itemsIn(group: HTMLElement, names: readonly string[]): HTMLElement[] {
+  return names.map((name) =>
+    within(group).getByRole('menuitemradio', { name }),
+  );
 }
 
 async function renderSelect(
@@ -60,17 +60,15 @@ describe('ModelSelectComponent', () => {
   it('shows the model that answers the next question', async () => {
     await renderSelect(fakeChatModelsFacade([FAST, ADVANCED]));
 
-    await vi.waitFor(() =>
-      expect(screen.getByRole('combobox', LABEL).textContent).toContain(
-        'Test Fast',
-      ),
+    expect(screen.getByRole('button', CURRENT).textContent).toContain(
+      'Test Fast',
     );
   });
 
   it('lists the models grouped by category, from the fastest', async () => {
     await renderSelect(fakeChatModelsFacade([ADVANCED, FAST, OPENAI]));
 
-    fireEvent.click(screen.getByRole('combobox', LABEL));
+    fireEvent.click(screen.getByRole('button', CURRENT));
 
     const fast = await screen.findByRole('group', {
       name: 'chat.model.categories.Fast',
@@ -81,17 +79,38 @@ describe('ModelSelectComponent', () => {
     expect(
       screen.queryByRole('group', { name: 'chat.model.categories.Balanced' }),
     ).toBeNull();
-    expect(optionNames(fast)).toEqual(['Test Fast', 'Test OpenAI']);
-    expect(optionNames(advanced)).toEqual(['Test Advanced']);
+    expect(within(fast).getAllByRole('menuitemradio')).toEqual(
+      itemsIn(fast, ['Test Fast', 'Test OpenAI']),
+    );
+    expect(within(advanced).getAllByRole('menuitemradio')).toEqual(
+      itemsIn(advanced, ['Test Advanced']),
+    );
+  });
+
+  it('marks the model that answers the next question', async () => {
+    await renderSelect(fakeChatModelsFacade([FAST, ADVANCED]));
+
+    fireEvent.click(screen.getByRole('button', CURRENT));
+
+    expect(
+      (
+        await screen.findByRole('menuitemradio', { name: 'Test Fast' })
+      ).getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(
+      screen
+        .getByRole('menuitemradio', { name: 'Test Advanced' })
+        .getAttribute('aria-checked'),
+    ).toBe('false');
   });
 
   it('chooses the model the user selects', async () => {
     const chatModelsFacade = fakeChatModelsFacade([FAST, ADVANCED]);
     await renderSelect(chatModelsFacade);
 
-    fireEvent.click(screen.getByRole('combobox', LABEL));
+    fireEvent.click(screen.getByRole('button', CURRENT));
     fireEvent.click(
-      await screen.findByRole('option', { name: 'Test Advanced' }),
+      await screen.findByRole('menuitemradio', { name: 'Test Advanced' }),
     );
 
     expect(chatModelsFacade.select).toHaveBeenCalledWith(ADVANCED.id);
@@ -100,6 +119,6 @@ describe('ModelSelectComponent', () => {
   it('is hidden when the user can use no model', async () => {
     await renderSelect(fakeChatModelsFacade([]));
 
-    expect(screen.queryByRole('combobox', LABEL)).toBeNull();
+    expect(screen.queryByRole('button', CURRENT)).toBeNull();
   });
 });

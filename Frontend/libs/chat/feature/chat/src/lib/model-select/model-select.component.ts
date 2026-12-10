@@ -1,12 +1,7 @@
 import { Component, computed } from '@angular/core';
-import {
-  MatFormField,
-  MatLabel,
-  MatPrefix,
-} from '@angular/material/form-field';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatOptgroup, MatOption } from '@angular/material/core';
-import { MatSelect, MatSelectChange } from '@angular/material/select';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   CHAT_MODEL_CATEGORIES,
@@ -24,19 +19,17 @@ interface ModelGroup {
 }
 
 /**
- * The model that answers the next questions, chosen among the models the user can use, grouped by category; hidden
- * when the user can use no model.
+ * The model that answers the next questions, shown on a button that opens the models the user can use, grouped by
+ * category, to choose another; hidden when the user can use no model.
  */
 @Component({
   selector: 'kb-model-select',
   imports: [
-    MatFormField,
+    MatButton,
     MatIcon,
-    MatLabel,
-    MatOptgroup,
-    MatOption,
-    MatPrefix,
-    MatSelect,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
     TranslatePipe,
   ],
   templateUrl: './model-select.component.html',
@@ -52,10 +45,15 @@ export class ModelSelectComponent {
         .filter((model) => model.category === category),
     })).filter((group) => group.models.length > 0),
   );
+  protected readonly selectedModel = computed(() =>
+    this._chatModelsFacade
+      .models()
+      .find((model) => model.id === this._chatModelsFacade.modelId()),
+  );
 
   constructor(private readonly _chatModelsFacade: ChatModelsFacade) {}
 
-  protected select(change: MatSelectChange<string>): void {
-    this._chatModelsFacade.select(change.value);
+  protected select(modelId: string): void {
+    this._chatModelsFacade.select(modelId);
   }
 }

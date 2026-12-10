@@ -539,7 +539,7 @@
       "hint": "Invio per inviare, Maiusc+Invio per andare a capo"
     },
     "model": {
-      "label": "Modello",
+      "current": "Modello: {{model}}",
       "categories": {
         "Fast": "Veloce",
         "Balanced": "Bilanciato",
