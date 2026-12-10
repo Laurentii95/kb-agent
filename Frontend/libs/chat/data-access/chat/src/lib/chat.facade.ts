@@ -42,6 +42,11 @@ export class ChatFacade {
   public readonly conversationId: Signal<string | null>;
 
   /**
+   * The title of the open conversation, or `null` before the first question of a new one and while it is loaded.
+   */
+  public readonly title: Signal<string | null>;
+
+  /**
    * The messages of the open conversation, in the order they were written.
    */
   public readonly messages: Signal<readonly ChatMessage[]>;
@@ -63,6 +68,7 @@ export class ChatFacade {
   private readonly _search = signal('');
   private readonly _loadingConversations = signal(false);
   private readonly _conversationId = signal<string | null>(null);
+  private readonly _title = signal<string | null>(null);
   private readonly _messages = signal<readonly ChatMessage[]>([]);
   private readonly _loadingMessages = signal(false);
   private readonly _pendingQuestion = signal<string | null>(null);
@@ -78,6 +84,7 @@ export class ChatFacade {
     this.search = this._search.asReadonly();
     this.loadingConversations = this._loadingConversations.asReadonly();
     this.conversationId = this._conversationId.asReadonly();
+    this.title = this._title.asReadonly();
     this.messages = this._messages.asReadonly();
     this.loadingMessages = this._loadingMessages.asReadonly();
     this.pendingQuestion = this._pendingQuestion.asReadonly();
@@ -115,6 +122,7 @@ export class ChatFacade {
       return;
     }
     this._conversationId.set(conversationId);
+    this._title.set(null);
     this._messages.set([]);
     this._chatModelsFacade.select(null);
     if (conversationId !== null) {
@@ -174,6 +182,7 @@ export class ChatFacade {
     this._totalCount.update((count) => count - 1);
     if (this._conversationId() === conversationId) {
       this._conversationId.set(null);
+      this._title.set(null);
       this._messages.set([]);
       this._chatModelsFacade.select(null);
     }
@@ -203,6 +212,7 @@ export class ChatFacade {
       const conversation =
         await this._chatApiService.getConversation(conversationId);
       if (this._conversationId() === conversationId) {
+        this._title.set(conversation.title);
         this._messages.set(conversation.messages);
         this._chatModelsFacade.select(conversation.modelId);
       }
@@ -214,6 +224,7 @@ export class ChatFacade {
   private _addTurn(askedIn: string | null, turn: ChatTurn): void {
     if (this._conversationId() === askedIn) {
       this._conversationId.set(turn.conversationId);
+      this._title.set(turn.title);
       this._chatModelsFacade.select(turn.modelId);
       this._messages.update((messages) => [
         ...messages,
