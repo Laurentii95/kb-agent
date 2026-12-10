@@ -9,30 +9,54 @@
     </p>
   </article>
 } @else {
-  <article [attr.aria-label]="'chat.message.answer' | translate">
-    @if (shown.hidden) {
-      <p
-        class="flex items-center gap-2 m-0 text-body-medium text-on-surface-variant"
-      >
-        <mat-icon>visibility_off</mat-icon>
-        {{ 'chat.message.hidden' | translate }}
-      </p>
-    } @else {
-      <div class="bubble px-4 py-1 rounded-lg surface-container-low">
+  <article
+    class="flex gap-3"
+    [attr.aria-label]="'chat.message.answer' | translate"
+  >
+    <span class="icon-tile tertiary-container shrink-0">
+      <mat-icon>auto_awesome</mat-icon>
+    </span>
+    <div class="grow min-w-0">
+      @if (shown.hidden) {
+        <p
+          class="flex items-center gap-2 m-0 pt-2 text-body-medium text-on-surface-variant"
+        >
+          <mat-icon>visibility_off</mat-icon>
+          {{ 'chat.message.hidden' | translate }}
+        </p>
+      } @else {
         <kb-markdown [content]="content()" [citations]="shown.citations" />
         @if (shown.citations.length > 0) {
-          <div class="flex flex-wrap items-center gap-2 mb-3">
-            <span class="text-label-medium text-on-surface-variant">{{
-              'chat.message.sources' | translate
-            }}</span>
+          @let sourcesId = 'sources-' + shown.id;
+          <p
+            class="m-0 mb-2 text-label-medium text-on-surface-variant"
+            [id]="sourcesId"
+          >
+            {{ 'chat.message.sources' | translate }}
+          </p>
+          <ul
+            class="sources flex flex-wrap gap-2 m-0 p-0"
+            [attr.aria-labelledby]="sourcesId"
+          >
             @for (citation of shown.citations; track citation.documentId) {
-              <kb-badge icon="description"
-                >{{ $index + 1 }}. {{ citation.documentName }}</kb-badge
+              <li
+                class="source flex items-center gap-2 min-w-0 py-1 pl-1 pr-3 rounded-lg surface-container-low"
               >
+                <span
+                  class="px-2 rounded-full secondary-container text-label-small"
+                  >{{ $index + 1 }}</span
+                >
+                <mat-icon class="icon-sm text-on-surface-variant"
+                  >description</mat-icon
+                >
+                <span class="source-name nowrap overflow-hidden">{{
+                  citation.documentName
+                }}</span>
+              </li>
             }
-          </div>
+          </ul>
         }
-      </div>
-    }
+      }
+    </div>
   </article>
 }

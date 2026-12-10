@@ -1,5 +1,5 @@
 import { provideTranslateService } from '@ngx-translate/core';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { ChatMessage } from '#kb-agent/chat/data-access/chat';
 import { ChatMessageComponent } from './chat-message.component';
 
@@ -45,8 +45,11 @@ describe('ChatMessageComponent', () => {
     expect(
       screen.getByRole('img', { name: 'Supplier contract.pdf' }).textContent,
     ).toBe('1');
-    expect(screen.getByText('chat.message.sources')).toBeTruthy();
-    expect(screen.getByText('1. Supplier contract.pdf')).toBeTruthy();
+    const source = within(
+      screen.getByRole('list', { name: 'chat.message.sources' }),
+    ).getByRole('listitem');
+    expect(within(source).getByText('1')).toBeTruthy();
+    expect(within(source).getByText('Supplier contract.pdf')).toBeTruthy();
   });
 
   it('shows only a neutral text for a hidden answer', async () => {
