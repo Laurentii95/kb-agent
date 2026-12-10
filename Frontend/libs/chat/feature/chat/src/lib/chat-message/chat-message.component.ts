@@ -2,7 +2,6 @@ import { Component, computed, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChatMessage } from '#kb-agent/chat/data-access/chat';
-import { BadgeComponent } from '#kb-agent/shared/ui/badge';
 import { MarkdownComponent } from '#kb-agent/shared/ui/markdown';
 
 /**
@@ -11,7 +10,7 @@ import { MarkdownComponent } from '#kb-agent/shared/ui/markdown';
  */
 @Component({
   selector: 'kb-chat-message',
-  imports: [BadgeComponent, MarkdownComponent, MatIcon, TranslatePipe],
+  imports: [MarkdownComponent, MatIcon, TranslatePipe],
   templateUrl: './chat-message.component.html',
   styleUrl: './chat-message.component.scss',
 })

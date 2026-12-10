@@ -1,4 +1,4 @@
-$_bubble-max-width: 85%;
+$_bubble-max-width: 75%;
 
 .bubble {
   max-width: $_bubble-max-width;
@@ -6,4 +6,16 @@ $_bubble-max-width: 85%;
 
 .question {
   white-space: pre-wrap;
+}
+
+.sources {
+  list-style: none;
+}
+
+.source {
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.source-name {
+  text-overflow: ellipsis;
 }
