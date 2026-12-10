@@ -5,3 +5,11 @@
 .message-log {
   overflow-y: auto;
 }
+
+.thread-header {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.thread-title {
+  text-overflow: ellipsis;
+}

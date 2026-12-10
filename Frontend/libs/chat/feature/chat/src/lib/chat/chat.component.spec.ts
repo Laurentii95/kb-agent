@@ -23,6 +23,7 @@ async function renderChat(url: string, handset: boolean) {
     search: signal('').asReadonly(),
     loadingConversations: signal(false).asReadonly(),
     conversationId: conversationId.asReadonly(),
+    title: signal(null).asReadonly(),
     messages: signal([]).asReadonly(),
     loadingMessages: signal(false).asReadonly(),
     pendingQuestion: signal(null).asReadonly(),
