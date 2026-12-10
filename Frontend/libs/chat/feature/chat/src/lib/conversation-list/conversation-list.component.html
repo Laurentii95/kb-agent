@@ -15,27 +15,14 @@
 >
   @for (conversation of conversations(); track conversation.id) {
     @let open = conversation.id === conversationId();
-    <div
-      class="flex items-center gap-1 pl-3 rounded-full"
+    <a
+      class="conversation-link px-3 py-2 rounded-full text-body-medium"
       [class.secondary-container]="open"
       [class.clickable]="!open"
+      [routerLink]="path(conversation)"
+      [attr.aria-current]="open ? 'page' : null"
+      >{{ conversation.title }}</a
     >
-      <a
-        class="conversation-link grow min-w-0 py-2 text-body-medium"
-        [routerLink]="path(conversation)"
-        [attr.aria-current]="open ? 'page' : null"
-        >{{ conversation.title }}</a
-      >
-      <button
-        matIconButton
-        type="button"
-        [attr.aria-label]="'chat.conversations.delete.action' | translate"
-        [matTooltip]="'chat.conversations.delete.action' | translate"
-        (click)="delete(conversation)"
-      >
-        <mat-icon>delete</mat-icon>
-      </button>
-    </div>
   } @empty {
     @if (!loading()) {
       <div

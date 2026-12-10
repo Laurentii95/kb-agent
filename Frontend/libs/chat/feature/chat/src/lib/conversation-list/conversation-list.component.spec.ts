@@ -1,10 +1,7 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { of } from 'rxjs';
 import {
   ChatConversationSummary,
   ChatFacade,
@@ -30,15 +27,12 @@ async function renderList(
     conversationId: signal(CONVERSATION.id).asReadonly(),
     searchConversations: vi.fn(() => Promise.resolve()),
     showMoreConversations: vi.fn(() => Promise.resolve()),
-    delete: vi.fn(() => Promise.resolve()),
   };
-  const dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
   await render(ConversationListComponent, {
     providers: [
       provideRouter([{ path: 'chat', children: [] }]),
       provideTranslateService(),
       { provide: ChatFacade, useValue: chatFacade },
-      { provide: MatDialog, useValue: dialog },
     ],
   });
   return chatFacade;
@@ -72,19 +66,6 @@ describe('ConversationListComponent', () => {
     );
 
     expect(chatFacade.showMoreConversations).toHaveBeenCalled();
-  });
-
-  it('deletes a conversation after the confirmation', async () => {
-    const chatFacade = await renderList([CONVERSATION]);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'chat.conversations.delete.action' }),
-    );
-
-    await vi.waitFor(() =>
-      expect(chatFacade.delete).toHaveBeenCalledWith(CONVERSATION.id),
-    );
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/chat'));
   });
 
   it('tells when no conversation matches the search', async () => {

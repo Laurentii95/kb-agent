@@ -1,3 +1,22 @@
+@let title = conversationTitle();
+@if (title !== null) {
+  <header class="thread-header flex items-center gap-2 pl-4 pr-2 py-1">
+    <h2
+      class="thread-title grow min-w-0 m-0 nowrap overflow-hidden text-title-medium"
+    >
+      {{ title }}
+    </h2>
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'chat.conversations.delete.action' | translate"
+      [matTooltip]="'chat.conversations.delete.action' | translate"
+      (click)="delete()"
+    >
+      <mat-icon>delete</mat-icon>
+    </button>
+  </header>
+}
 <div
   #messageLog
   class="message-log grow flex flex-col gap-4 p-4"

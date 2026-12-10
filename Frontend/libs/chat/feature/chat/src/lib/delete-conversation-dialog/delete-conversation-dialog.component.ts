@@ -8,10 +8,9 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ChatConversationSummary } from '#kb-agent/chat/data-access/chat';
 
 /**
- * Asks to confirm the deletion of a conversation; it closes with `true` when the user confirms.
+ * Asks to confirm the deletion of a conversation, named by its title; it closes with `true` when the user confirms.
  */
 @Component({
   selector: 'kb-delete-conversation-dialog',
@@ -29,6 +28,6 @@ import { ChatConversationSummary } from '#kb-agent/chat/data-access/chat';
 export class DeleteConversationDialogComponent {
   constructor(
     @Inject(MAT_DIALOG_DATA)
-    protected readonly conversation: ChatConversationSummary,
+    protected readonly title: string,
   ) {}
 }
