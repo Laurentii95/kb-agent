@@ -241,6 +241,12 @@
     },
     {
       "path": "./libs/admin/feature/audit/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/shared/ui/provider-logo/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/shared/ui/provider-logo/tsconfig.spec.json"
     }
   ]
 }

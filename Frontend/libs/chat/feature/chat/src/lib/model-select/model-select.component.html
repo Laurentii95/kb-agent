@@ -9,7 +9,9 @@
       'chat.model.current' | translate: { model: selected?.displayName ?? '' }
     "
   >
-    <mat-icon>smart_toy</mat-icon>
+    @if (selected) {
+      <mat-icon [svgIcon]="selected.provider | providerLogo" />
+    }
     {{ selected?.displayName }}
     <mat-icon iconPositionEnd>expand_more</mat-icon>
   </button>

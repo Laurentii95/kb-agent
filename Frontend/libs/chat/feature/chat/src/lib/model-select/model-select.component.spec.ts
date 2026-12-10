@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
@@ -50,6 +52,8 @@ async function renderSelect(
 ) {
   await render(ModelSelectComponent, {
     providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
       provideTranslateService(),
       { provide: ChatModelsFacade, useValue: chatModelsFacade },
     ],
@@ -63,6 +67,17 @@ describe('ModelSelectComponent', () => {
     expect(screen.getByRole('button', CURRENT).textContent).toContain(
       'Test Fast',
     );
+  });
+
+  it('shows the logo of the provider of the model', async () => {
+    const chatModelsFacade = fakeChatModelsFacade([FAST, OPENAI]);
+    chatModelsFacade.select(OPENAI.id);
+    await renderSelect(chatModelsFacade);
+
+    const logo = screen
+      .getByRole('button', CURRENT)
+      .querySelector('[data-mat-icon-namespace="llm-provider"]');
+    expect(logo?.getAttribute('data-mat-icon-name')).toBe('OpenAI');
   });
 
   it('lists the models grouped by category, from the fastest', async () => {
