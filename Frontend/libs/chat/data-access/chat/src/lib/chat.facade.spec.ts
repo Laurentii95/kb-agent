@@ -168,7 +168,16 @@ describe('ChatFacade', () => {
     await chatFacade.open(CONVERSATION_ID);
 
     expect(chatFacade.conversationId()).toBe(CONVERSATION_ID);
+    expect(chatFacade.title()).toBe(CONVERSATION.title);
     expect(chatFacade.messages()).toEqual([QUESTION, ANSWER]);
+  });
+
+  it('has no title for a new conversation', async () => {
+    await chatFacade.open(CONVERSATION_ID);
+
+    await chatFacade.open(null);
+
+    expect(chatFacade.title()).toBeNull();
   });
 
   it('does not read the open conversation again', async () => {
@@ -193,6 +202,7 @@ describe('ChatFacade', () => {
       conversationId: CONVERSATION_ID,
     });
     expect(chatFacade.conversationId()).toBe(CONVERSATION_ID);
+    expect(chatFacade.title()).toBe('Notice?');
     expect(chatFacade.messages()).toEqual([QUESTION, ANSWER]);
     expect(chatFacade.conversations().map((listed) => listed.id)).toEqual([
       CONVERSATION_ID,
@@ -348,6 +358,7 @@ describe('ChatFacade', () => {
 
     expect(chatApi.deleteConversation).toHaveBeenCalledWith(CONVERSATION_ID);
     expect(chatFacade.conversationId()).toBeNull();
+    expect(chatFacade.title()).toBeNull();
     expect(chatFacade.messages()).toEqual([]);
   });
 });
