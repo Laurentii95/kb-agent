@@ -29,6 +29,7 @@ Infra/
 | `mailpit` | `mailpit` | Fake SMTP server: catches every email the application sends, and shows it in a web UI | SMTP `localhost:1025`, UI <http://localhost:8025> | [Mailpit](https://mailpit.axllent.org/docs/) |
 | `seaweedfs` | `seaweedfs` | S3-compatible object storage for uploaded documents; the credentials are in `seaweedfs/s3.json` | S3 API `localhost:8333` | [SeaweedFS S3 API](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API) |
 | `seaweedfs-init` | `seaweedfs-init` | One-shot: creates the `kb-agent-local-documents` bucket if it does not exist, then exits; `api` and `worker` start only after it succeeds | | [SeaweedFS S3 buckets](https://github.com/seaweedfs/seaweedfs/wiki/S3-Bucket-Quota) |
+| `embeddings` | `embeddings` | Hugging Face Text Embeddings Inference running BGE-M3: embeds document chunks and questions. The model is downloaded into the `embeddings-models` volume on first start | `localhost:8081` | [Text Embeddings Inference](https://huggingface.co/docs/text-embeddings-inference/), [BGE-M3](https://huggingface.co/BAAI/bge-m3) |
 | `migrations` | `migrations` | One-shot: applies the EF Core migrations as the `migrations` role, then exits; `api` and `worker` start only after it succeeds | | [EF Core migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) |
 | `api` | `api` | The backend API, run with `dotnet watch` (hot reload) | <http://localhost:5000>, Swagger UI <http://localhost:5000/swagger> | [dotnet watch](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) |
 | `worker` | `worker` | The background worker, run with `dotnet watch`: runs the queued jobs and sends emails to Mailpit | health <http://localhost:5001/health/ready> | [dotnet watch](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) |
@@ -62,6 +63,24 @@ rm -r "$dir"
 ```
 
   To rotate it, move the current values to `DataProtection:PreviousCertificatePem` and `DataProtection:PreviousPrivateKeyPem`, then set a new certificate: the previous one is used only to read the keys it encrypted, and is removed once they have expired (90 days).
+
+## Secrets
+
+Secrets have no defaults, and a process stops at startup if one it needs is missing. All other settings are committed in the `appsettings*.json` files of `Backend/src/Backend.Api` and `Backend/src/Backend.Worker`.
+
+| Key | Required | Used by | Purpose | Local value |
+|---|---|---|---|---|
+| `DataProtection:CertificatePem`, `DataProtection:PrivateKeyPem` | yes | api | Certificate that encrypts the Data Protection keys, which protect sign-in cookies and tenants' LLM provider keys | user secrets (see Prerequisites) |
+| `DataProtection:PreviousCertificatePem`, `DataProtection:PreviousPrivateKeyPem` | only while rotating | api | The previous certificate, kept to decrypt keys it encrypted | not set |
+| `MediatR:LicenseKey` | in `Production` | api, worker | [MediatR](https://mediatr.io/) license key | not set |
+| `ConnectionStrings:Default` | yes | api, worker | PostgreSQL connection as the `application` role | `compose.yml` |
+| `ConnectionStrings:Migrations` | yes | migrations | PostgreSQL connection as the `migrations` role | `compose.yml` |
+| `ConnectionStrings:Valkey` | yes | api, worker | Valkey connection | `compose.yml` |
+| `ObjectStorage:AccessKey`, `ObjectStorage:SecretKey` | yes | api, worker | Object storage credentials | `appsettings.Development.json` (local SeaweedFS) |
+| `Email:Username`, `Email:Password` | if the SMTP server requires authentication | worker | SMTP credentials | not set (Mailpit needs none) |
+
+- The values in `compose.yml` and `appsettings.Development.json` are for local development only; real secrets belong in user secrets. In Kubernetes, secrets are read from Secrets (see Local Kubernetes, Deploying) and passed as environment variables, with `__` in place of `:`.
+- LLM provider API keys aren't configuration: each tenant owner adds them in the `admin` app, and they're stored encrypted in the database.
 
 ## Running locally
 
