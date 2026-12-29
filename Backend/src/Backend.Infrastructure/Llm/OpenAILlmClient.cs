@@ -6,11 +6,14 @@ using Backend.Domain.Llm;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OpenAI;
-using OpenAI.Chat;
+using OpenAI.Responses;
+
+// The Responses API is used despite being experimental in the SDK, because Chat Completions does not support tools with reasoning.
+#pragma warning disable OPENAI001
 
 namespace Backend.Infrastructure.Llm;
 
-/// <summary>Talks to the Chat Completions API of OpenAI, through the official OpenAI SDK, without storing the replies.</summary>
+/// <summary>Talks to the Responses API of OpenAI, through the official OpenAI SDK, without storing the replies.</summary>
 public sealed class OpenAILlmClient : ILlmProviderClient
 {
     /// <summary>The name of the HTTP client of the OpenAI API.</summary>
@@ -47,10 +50,9 @@ public sealed class OpenAILlmClient : ILlmProviderClient
     }
 
     public async Task<ChatResponse> GetResponseAsync(
-        LlmProviderRequest request, IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> messages, ChatOptions options,
-        CancellationToken cancellationToken)
+        LlmProviderRequest request, IReadOnlyList<ChatMessage> messages, ChatOptions options, CancellationToken cancellationToken)
     {
-        using var chatClient = CreateClient(request.ApiKey).GetChatClient(request.ModelId).AsIChatClient();
+        using var chatClient = CreateClient(request.ApiKey).GetResponsesClient().AsIChatClient(request.ModelId);
         var requestOptions = options.Clone();
         requestOptions.RawRepresentationFactory = _ => EndUserOptions(request);
         var response = await chatClient.GetResponseAsync(messages, requestOptions, cancellationToken);
@@ -69,24 +71,23 @@ public sealed class OpenAILlmClient : ILlmProviderClient
 
     private static void AddCacheWriteCount(ChatResponse response)
     {
-        if (response.Usage is not { } usage)
+        if (response is not { Usage: { } usage, RawRepresentation: ResponseResult result })
         {
             return;
         }
 
         usage.AdditionalCounts ??= [];
-        usage.AdditionalCounts[LlmUsageCounts.CacheWriteInputTokens] = 0;
+        usage.AdditionalCounts[LlmUsageCounts.CacheWriteInputTokens] = result.Usage?.InputTokenDetails?.CacheWriteTokenCount ?? 0;
     }
 
-    private static ChatCompletionOptions EndUserOptions(LlmProviderRequest request) =>
+    private static CreateResponseOptions EndUserOptions(LlmProviderRequest request) =>
         new()
         {
             MaxOutputTokenCount = request.MaxOutputTokens,
             // SafetyIdentifier is used despite being experimental, because it is the end-user identifier OpenAI recommends over the deprecated user field.
-#pragma warning disable OPENAI001
             SafetyIdentifier = request.UserId.ToString(),
-#pragma warning restore OPENAI001
             StoredOutputEnabled = false,
+            IncludedProperties = { IncludedResponseProperty.ReasoningEncryptedContent },
         };
 
     private static bool IsUnavailable(Exception exception, CancellationToken cancellationToken) =>
