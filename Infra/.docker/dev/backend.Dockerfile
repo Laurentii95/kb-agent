@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute
 
 # vsdbg is installed as "latest" despite the exact-version rule, because its install script no longer accepts
 # version numbers; this image never leaves the developer machine.
