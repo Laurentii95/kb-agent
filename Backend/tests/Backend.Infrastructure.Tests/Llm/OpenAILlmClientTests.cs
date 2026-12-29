@@ -24,9 +24,14 @@ public sealed class OpenAILlmClientTests : IDisposable
 
     private const string ModelsPath = "/v1/models";
 
-    private const string ChatCompletionsPath = "/v1/chat/completions";
+    private const string ResponsesPath = "/v1/responses";
 
     private const string ProviderModelId = "gpt-test-fast";
+
+    private const string TextOutput =
+        """
+        {"type":"message","id":"msg_1","status":"completed","role":"assistant","content":[{"type":"output_text","text":"Hello","annotations":[]}]}
+        """;
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
@@ -100,7 +105,7 @@ public sealed class OpenAILlmClientTests : IDisposable
     public async Task Sends_the_conversation_with_the_key_the_model_the_output_limit_and_the_user_id_without_storing_it()
     {
         var userId = Guid.CreateVersion7();
-        AnswerChatCompletions("""{"prompt_tokens":10,"completion_tokens":2,"total_tokens":12}""");
+        AnswerResponses("""{"input_tokens":10,"output_tokens":2,"total_tokens":12}""");
 
         var response = await SendAsync(userId);
 
@@ -111,22 +116,47 @@ public sealed class OpenAILlmClientTests : IDisposable
         var body = JsonNode.Parse(request.Body!)!;
         body["model"]!.GetValue<string>().Should().Be(ProviderModelId);
         body["safety_identifier"]!.GetValue<string>().Should().Be(userId.ToString());
-        body["max_completion_tokens"]!.GetValue<int>().Should().Be(100);
+        body["max_output_tokens"]!.GetValue<int>().Should().Be(100);
         body["store"]!.GetValue<bool>().Should().BeFalse();
-        body["messages"]!.ToJsonString().Should().Contain("Hi");
+        body["input"]!.ToJsonString().Should().Contain("Hi");
     }
 
     [Fact]
-    public async Task Reports_the_tokens_read_from_the_prompt_cache_and_none_written_to_it()
+    public async Task Reports_the_tokens_read_from_and_written_to_the_prompt_cache()
     {
-        AnswerChatCompletions("""
-            {"prompt_tokens":1010,"completion_tokens":2,"total_tokens":1012,"prompt_tokens_details":{"cached_tokens":700}}
+        AnswerResponses("""
+            {"input_tokens":1010,"output_tokens":2,"total_tokens":1012,"input_tokens_details":{"cached_tokens":700,"cache_write_tokens":300}}
             """);
 
         var response = await SendAsync(Guid.CreateVersion7());
 
         response.Usage.Should().BeEquivalentTo(new { InputTokenCount = 1010, OutputTokenCount = 2, CachedInputTokenCount = 700 });
-        response.Usage?.AdditionalCounts.Should().Contain(LlmUsageCounts.CacheWriteInputTokens, 0);
+        response.Usage?.AdditionalCounts.Should().Contain(LlmUsageCounts.CacheWriteInputTokens, 300);
+    }
+
+    [Fact]
+    public async Task Sends_back_the_encrypted_reasoning_with_the_tool_results()
+    {
+        AnswerResponses(
+            """{"input_tokens":10,"output_tokens":2,"total_tokens":12}""",
+            """
+            {"type":"reasoning","id":"rs_1","summary":[],"encrypted_content":"encrypted-reasoning"},
+            {"type":"function_call","id":"fc_1","call_id":"call_1","name":"search","arguments":"{}","status":"completed"}
+            """);
+        List<ChatMessage> messages = [new(ChatRole.User, "Hi")];
+        var first = await SendAsync(Guid.CreateVersion7(), messages);
+        messages.AddRange(first.Messages);
+        messages.Add(new ChatMessage(ChatRole.Tool, [new FunctionResultContent("call_1", "Found")]));
+
+        await SendAsync(Guid.CreateVersion7(), messages);
+
+        var requests = _server.LogEntries.Select(entry => JsonNode.Parse(entry.RequestMessage!.Body!)!).ToList();
+        requests.Should().HaveCount(2);
+        requests[0]["include"]!.AsArray().Select(item => item!.GetValue<string>()).Should().Equal("reasoning.encrypted_content");
+        var input = requests[1]["input"]!.AsArray();
+        input.Select(item => item!["type"]!.GetValue<string>())
+            .Should().Equal("message", "reasoning", "function_call", "function_call_output");
+        input[1]!["encrypted_content"]!.GetValue<string>().Should().Be("encrypted-reasoning");
     }
 
     private static IEnumerable<string> AuthorizationOf(IRequestMessage request) =>
@@ -136,21 +166,21 @@ public sealed class OpenAILlmClientTests : IDisposable
         _server.Given(Request.Create().WithPath(ModelsPath).UsingGet())
             .RespondWith(Response.Create().WithStatusCode(status).WithHeader("Content-Type", "application/json").WithBody(body));
 
-    private void AnswerChatCompletions(string usage) =>
-        _server.Given(Request.Create().WithPath(ChatCompletionsPath).UsingPost())
+    private void AnswerResponses(string usage, string output = TextOutput) =>
+        _server.Given(Request.Create().WithPath(ResponsesPath).UsingPost())
             .RespondWith(Response.Create().WithHeader("Content-Type", "application/json").WithBody($$"""
-                {"id":"chatcmpl-1","object":"chat.completion","created":1,"model":"{{ProviderModelId}}",
-                 "choices":[{"index":0,"message":{"role":"assistant","content":"Hello"},"finish_reason":"stop"}],
+                {"id":"resp_1","object":"response","created_at":1,"status":"completed","model":"{{ProviderModelId}}",
+                 "output":[{{output}}],"parallel_tool_calls":true,"tool_choice":"auto","tools":[],
                  "usage":{{usage}}}
                 """));
 
     private Task<LlmKeyCheck> CheckKeyAsync(TimeSpan? timeout = null) =>
         CreateClient(timeout).CheckKeyAsync(ApiKey, TestContext.Current.CancellationToken);
 
-    private Task<ChatResponse> SendAsync(Guid userId) =>
+    private Task<ChatResponse> SendAsync(Guid userId, IReadOnlyList<ChatMessage>? messages = null) =>
         CreateClient().GetResponseAsync(
             new LlmProviderRequest(ApiKey, ProviderModelId, MaxOutputTokens: 100, userId),
-            [new ChatMessage(ChatRole.User, "Hi")],
+            messages ?? [new ChatMessage(ChatRole.User, "Hi")],
             new ChatOptions { MaxOutputTokens = 100 },
             TestContext.Current.CancellationToken);
 
