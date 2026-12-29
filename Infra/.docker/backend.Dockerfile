@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute AS restore
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute AS restore
 ARG TARGETARCH
 WORKDIR /src
 COPY Backend/global.json Backend/Directory.Build.props Backend/Directory.Packages.props Backend/
@@ -22,13 +22,13 @@ RUN dotnet publish Backend/src/Backend.Api -a $TARGETARCH -c Release --no-restor
  && dotnet publish Backend/src/Backend.Worker -a $TARGETARCH -c Release --no-restore -o /out/worker \
       -p:SourceRevisionId=$GIT_SHA
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled-extra AS api
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled-extra AS api
 USER $APP_UID
 WORKDIR /app
 COPY --from=build /out/api /app
 ENTRYPOINT ["dotnet", "/app/Backend.Api.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled-extra AS worker
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled-extra AS worker
 USER $APP_UID
 WORKDIR /app
 COPY --from=build /out/worker /app
@@ -40,7 +40,7 @@ RUN rid="linux-$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "$TARGETARCH")" \
  && dotnet ef migrations bundle --project Backend/src/Backend.Infrastructure --configuration Release \
       --self-contained -r "$rid" -o /out/efbundle
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:11.0.0-resolute-chiseled-extra AS migrations
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0.1-resolute-chiseled-extra AS migrations
 USER $APP_UID
 WORKDIR /app
 COPY --from=migrations-build /out/efbundle /app/efbundle
