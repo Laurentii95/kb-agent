@@ -24,7 +24,7 @@ dotnet run --project Backend/tests/Backend.Agent.Evaluation
 dotnet run --project Backend/tests/Backend.Agent.Evaluation -- --Evaluation:CaseIds=present-probation-period,absent-ceo-salary
 
 # another model of the catalog, and its result accepted as the new baseline
-dotnet run --project Backend/tests/Backend.Agent.Evaluation -- --Evaluation:ModelId=claude-sonnet-5-5 --Evaluation:AcceptBaseline=true
+dotnet run --project Backend/tests/Backend.Agent.Evaluation -- --Evaluation:ModelId=claude-sonnet-5-6 --Evaluation:AcceptBaseline=true
 ```
 
 | Setting | Meaning |
