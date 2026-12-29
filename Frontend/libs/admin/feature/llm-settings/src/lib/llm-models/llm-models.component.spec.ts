@@ -27,9 +27,9 @@ const SETTINGS: LlmSettings = {
       category: 'Fast',
     },
     {
-      id: 'claude-opus-5-5',
+      id: 'claude-opus-5-6',
       provider: 'Anthropic',
-      displayName: 'Claude Opus 5.5',
+      displayName: 'Claude Opus 5.6',
       category: 'Advanced',
     },
   ],
@@ -99,13 +99,13 @@ describe('LlmModelsComponent', () => {
     const { llmSettingsFacade } = await renderSection(SETTINGS);
 
     toggle(/Opus/);
-    await chooseDefault(/Claude Opus 5.5/);
+    await chooseDefault(/Claude Opus 5.6/);
     fireEvent.click(screen.getByRole('button', SAVE));
 
     await vi.waitFor(() =>
       expect(llmSettingsFacade.saveModels).toHaveBeenCalledWith(
-        ['claude-haiku-5-5', 'claude-opus-5-5'],
-        'claude-opus-5-5',
+        ['claude-haiku-5-5', 'claude-opus-5-6'],
+        'claude-opus-5-6',
       ),
     );
   });
@@ -130,7 +130,7 @@ describe('LlmModelsComponent', () => {
   it('asks for another default model when the default one is disabled', async () => {
     const { llmSettingsFacade } = await renderSection({
       ...SETTINGS,
-      enabledModelIds: ['claude-haiku-5-5', 'claude-opus-5-5'],
+      enabledModelIds: ['claude-haiku-5-5', 'claude-opus-5-6'],
     });
 
     toggle(/Haiku/);
